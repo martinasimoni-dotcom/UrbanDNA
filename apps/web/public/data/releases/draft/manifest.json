@@ -1,0 +1,67 @@
+{
+  "release_id": "draft",
+  "built_at": "2026-11-23T23:51:07+00:00",
+  "method_version": "1.0.0",
+  "grid": {
+    "version": "grid-1.0.0",
+    "size_m": 250,
+    "sensitivity_size_m": 500,
+    "origin_rule": "snap_to_multiples_of_250m_in_city_analysis_crs",
+    "note": "Le celle sono quadrati nella proiezione locale della città, con origine fissata dalla regola sopra e versionata. Il confronto internazionale avviene fra indicatori con definizioni omogenee, non fra celle geometricamente identiche.\n"
+  },
+  "routing_defaults": {
+    "network_buffer_km": 2.0,
+    "transit_network_buffer_km": 10.0,
+    "walk_speed_kmh": 4.8,
+    "walk_speed_sensitivity_kmh": 3.6,
+    "snap_distance_m": 50,
+    "walk_speed_note": "Assunzione progettuale dichiarata, con analisi di sensibilità. Non è una velocità universale e non si applica a persone con disabilità.\n"
+  },
+  "city_ids": [
+    "rotterdam",
+    "barcelona",
+    "krakow",
+    "sao-paulo",
+    "singapore",
+    "tirana",
+    "skopje",
+    "zagreb",
+    "bogota",
+    "nairobi",
+    "jakarta"
+  ],
+  "counts": {
+    "cities": 11,
+    "categories": 10,
+    "indicators": 70,
+    "coverage_rows": 1177,
+    "records": 1177,
+    "records_with_value": 0,
+    "indicators_implemented": 0
+  },
+  "missing_by_reason": {
+    "access_blocked": 19,
+    "license_pending": 63,
+    "not_sourced": 1095
+  },
+  "layers": [],
+  "layers_note": "Nessun layer pubblicato: nessun input è stato acquisito e validato. Il primo layer previsto è G01 copertura vegetata da WorldCover.",
+  "default_indicator_id": "G01",
+  "attribution": [
+    "© OpenStreetMap contributors (ODbL) — quando il layer OSM sarà pubblicato",
+    "ESA WorldCover 2021 v200 (CC BY 4.0) — quando il layer sarà pubblicato"
+  ],
+  "basemap": {
+    "configured": false,
+    "note": "MapLibre non fornisce una basemap globale di produzione: configurare VITE_BASEMAP_STYLE_URL con un servizio dalle proprie condizioni d'uso e conservarne l'attribuzione."
+  },
+  "artefacts": [
+    "manifest.json",
+    "cities.json",
+    "indicators.json",
+    "sources.json",
+    "records.json",
+    "coverage.csv"
+  ],
+  "disclaimer": "Release tracciabile di sola struttura: 11 città, 10 categorie e 70 indicatori con stati mancanti motivati. Nessun valore urbano è stato calcolato o pubblicato."
+}

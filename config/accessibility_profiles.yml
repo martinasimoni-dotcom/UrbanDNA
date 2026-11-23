@@ -1,0 +1,79 @@
+# Profili di accessibilità (§3 della specifica)
+#
+# ATTENZIONE: nessuna soglia qui è una certificazione normativa. Il profilo
+# `wheelchair` richiede una concertazione con competenze di accessibilità prima
+# di essere usato in produzione: larghezza, pendenza, cordoli, superficie,
+# ostacoli e continuità vanno verificati sul campo. Finché `status` è
+# `draft_requires_expert_review`, i routing basati su questo profilo si
+# pubblicano solo come intervallo informativo stretto/permissivo.
+#
+# Regola invariante: ignoto resta ignoto. Un attributo assente non diventa "sì"
+# nello scenario permissivo né "no" nello scenario stretto; produce una terza
+# categoria `unknown` che resta visibile nell'interfaccia.
+
+schema_version: "1.0.0"
+
+profiles:
+  - id: pedestrian_default
+    status: project_assumption
+    label: Pedonale ordinario
+    speed_kmh: 4.8
+    speed_sensitivity_kmh: 3.6
+    snap_distance_m: 50
+    note: >
+      Velocità dichiarata come assunzione, con analisi di sensibilità. Non è una
+      velocità universale e non si applica a persone con disabilità.
+    impedance:
+      slope: declared_when_dtm_available
+      crossing: declared_when_tagged
+      surface: declared_when_tagged
+      opening_hours: declared_when_tagged
+
+  - id: wheelchair
+    status: draft_requires_expert_review
+    label: Carrozzina
+    requires_audit: true
+    speed_kmh: null
+    speed_note: "Non riusare 4.8 km/h. Nessuna velocità assunta senza rilievo."
+    attributes_required:
+      - wheelchair
+      - width
+      - incline
+      - kerb
+      - surface
+      - smoothness
+    scenarios:
+      strict:
+        include: [confirmed_compliant]
+        exclude: [unknown, non_compliant]
+      permissive:
+        include: [confirmed_compliant, unknown]
+        exclude: [non_compliant]
+    reporting: >
+      Pubblicare la quota raggiungibile nei due scenari come intervallo
+      informativo, non probabilistico. Distinguere "non raggiungibile sulla rete
+      nota" da "accertato non accessibile".
+
+  - id: step_free
+    status: draft_requires_expert_review
+    label: Senza gradini
+    requires_audit: true
+    attributes_required:
+      - step_count
+      - elevator
+      - elevator_operational_status
+    note: >
+      Distinto dalla piena fruibilità in carrozzina: un itinerario senza gradini
+      non garantisce larghezze e manovre adeguate.
+
+  - id: blind_low_vision
+    status: draft_requires_expert_review
+    label: Supporti per persone cieche o ipovedenti
+    requires_audit: true
+    attributes_required:
+      - tactile_paving
+      - "traffic_signals:sound"
+    note: >
+      Requisiti e rilievi diversi da quelli del profilo wheelchair: non riusarlo.
+      Tattili e segnali acustici restano serie separate e non certificano un
+      itinerario autonomo.

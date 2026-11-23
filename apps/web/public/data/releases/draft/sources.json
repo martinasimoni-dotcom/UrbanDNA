@@ -1,0 +1,594 @@
+{
+  "verification_date": "2026-11-23",
+  "status_legend": {
+    "V": "Pagina o scheda ufficiale aperta e leggibile; non certifica il download",
+    "R": "Risorsa dati aperta dal verificatore; non equivale a QA completa",
+    "L": "Collegamento al file risolto; formato non interpretato",
+    "I": "Fonte individuata con accesso incompleto (403, 502, timeout)",
+    "N": "Non verificato; nessuna disponibilità promessa"
+  },
+  "sources": [
+    {
+      "source_id": "src-G01-ghsl",
+      "ref": "G01",
+      "scope": "global",
+      "producer": "European Commission JRC — Global Human Settlement Layer",
+      "landing_url": "https://human-settlement.emergency.copernicus.eu/download.php",
+      "documentation_urls": [
+        "https://human-settlement.emergency.copernicus.eu/downloadWizard.php",
+        "https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php",
+        "https://human-settlement.emergency.copernicus.eu/documents/GHSL_Data_Package_2023.pdf"
+      ],
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": false,
+      "license": "Riuso autorizzato con riconoscimento della fonte (da archiviare in versione integrale)",
+      "license_status": "V",
+      "products": [
+        "GHS-BUILT-S",
+        "GHS-BUILT-H",
+        "GHS-BUILT-V",
+        "GHS-POP"
+      ],
+      "release": "R2023A",
+      "native_support": "raster",
+      "notes": "Prodotti distinti con epoche e risoluzioni da scegliere nel catalogo. L'altezza 2018 R2023A è una stima raster. Le epoche proiettate non vanno trattate come osservate. Acquisizione: selezionare prodotto ed epoca, intersecare le tile con l'AOI e salvare gli URL restituiti dal wizard, senza inventare nomi di file. GHS-AGE e GHS-OBAT non sono necessari al MVP e qui non se ne certifica schema o disponibilità.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-G02-worldcover",
+      "ref": "G02",
+      "scope": "global",
+      "producer": "ESA WorldCover",
+      "landing_url": "https://esa-worldcover.org/en/data-access",
+      "documentation_urls": [
+        "https://registry.opendata.aws/esa-worldcover/",
+        "https://doi.org/10.5281/zenodo.7254221"
+      ],
+      "resource_url": "s3://esa-worldcover/v200/2021/map/",
+      "resource_kind": "s3_prefix",
+      "verification_status": "V",
+      "auth_required": false,
+      "license": "CC BY 4.0",
+      "license_status": "V",
+      "format": "COG",
+      "crs": "EPSG:4326",
+      "native_resolution_m": 10,
+      "reference_year": 2021,
+      "release": "v200",
+      "notes": "11 classi. Il progetto documenta anche 2020 v100: fra i due anni cambia anche l'algoritmo, quindi il confronto diretto non produce una tendenza ecologica. Estrarre solo le tile che intersecano l'AOI. I servizi WMS/WMTS RGB servono alla visualizzazione, non ai conteggi: il colore mostrato non è il codice di classe. Verificare NoData e maschera terra/acqua nel manuale.",
+      "adapter_available": true
+    },
+    {
+      "source_id": "src-G03-landsat-st",
+      "ref": "G03",
+      "scope": "global",
+      "producer": "USGS — Landsat Collection 2 Level-2 Surface Temperature",
+      "landing_url": "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature",
+      "documentation_urls": [
+        "https://doi.org/10.5066/P9OGBGM6"
+      ],
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": true,
+      "license": "Uso senza restrizioni dichiarate nella pagina; citazione richiesta",
+      "license_status": "V",
+      "native_resolution_m": 30,
+      "notes": "Scena e data sono parte del dato. Usare la banda termica del prodotto corretto con QA_PIXEL e i metadati di qualità; Landsat 8/9 pubblica a 30 m ma la risoluzione termica effettiva è più grossolana. Scegliere finestre stagionali locali senza confondere emisferi e clima equatoriale. Il DOI è un accesso al prodotto, non il download di una scena già selezionata.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-G04-overture",
+      "ref": "G04",
+      "scope": "global",
+      "producer": "Overture Maps Foundation",
+      "landing_url": "https://docs.overturemaps.org/getting-data/",
+      "documentation_urls": [
+        "https://docs.overturemaps.org/guides/buildings/",
+        "https://stac.overturemaps.org/catalog.json"
+      ],
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": false,
+      "license": "Per tema e fonte: da conservare separatamente, non una sola licenza per tutto Overture",
+      "license_status": "N",
+      "format": "GeoParquet",
+      "notes": "Estrazione per bounding box, poi filtro al vero AOI. Congelare release e schema: non dipendere da `latest` nei risultati pubblicati. Geometrie e attributi provengono da fonti diverse, quindi P come base globale e O solo dove la provenienza lo giustifica. Altezza e piani non sono garantiti. Non sommare Overture e OSM: deduplicare o fissare una priorità per città.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-G05-osm",
+      "ref": "G05",
+      "scope": "global",
+      "producer": "OpenStreetMap contributors",
+      "landing_url": "https://www.openstreetmap.org/copyright",
+      "documentation_urls": [
+        "https://wiki.openstreetmap.org/wiki/Map_features",
+        "https://www.openstreetmap.org/export"
+      ],
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": false,
+      "license": "ODbL 1.0",
+      "license_status": "V",
+      "attribution_text": "© OpenStreetMap contributors",
+      "candidate_attributes": [
+        "highway",
+        "foot",
+        "access",
+        "sidewalk",
+        "crossing",
+        "kerb",
+        "incline",
+        "surface",
+        "smoothness",
+        "width",
+        "wheelchair",
+        "tactile_paving",
+        "traffic_signals:sound",
+        "lit",
+        "opening_hours"
+      ],
+      "notes": "\"Ufficiale del progetto\" non significa dato di un governo. O parziale per gli oggetti mappati, P per accessibilità e densità territoriali. Per città intere usare snapshot PBF o un'estrazione autorizzata con cache: nessun download massivo dal server cartografico e nessuna API live a ogni movimento della mappa.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-G06-era5-land",
+      "ref": "G06",
+      "scope": "global",
+      "producer": "Copernicus Climate Data Store — ERA5-Land",
+      "landing_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land?tab=overview",
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": true,
+      "license": "Condizioni del dataset da scaricare insieme al prodotto",
+      "license_status": "N",
+      "native_resolution_deg": 0.1,
+      "notes": "Rianalisi oraria dal 1950: un modello condizionato indirettamente dalle osservazioni, non una misura di strada o isolato. La precipitazione è accumulata e richiede interpretazione dell'accumulo: vietato sommare cumulati sovrapposti. Il vento a quota standard non equivale alla ventilazione pedonale. Nessuna acquisizione autenticata è stata eseguita.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-G07-worldpop",
+      "ref": "G07",
+      "scope": "global",
+      "producer": "WorldPop",
+      "landing_url": "https://www.worldpop.org/datacatalog/",
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": false,
+      "license": "Da registrare dal prodotto selezionato",
+      "license_status": "N",
+      "notes": "Popolazione e demografia modellate: selezionare esplicitamente prodotto, paese, anno, constrained/unconstrained e risoluzione. Il catalogo segnala Global 2 con anni fino al 2030, ma le proiezioni non sono osservazioni. Stato P. Non alternare WorldPop e GHSL fra quartieri della stessa città per colmare buchi senza una metodologia dichiarata.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-G08-elevation",
+      "ref": "G08",
+      "scope": "global",
+      "producer": "Copernicus — Digital Elevation Model",
+      "landing_url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",
+      "resource_url": null,
+      "verification_status": "I",
+      "access_error": "timeout",
+      "auth_required": null,
+      "license": "Da verificare",
+      "license_status": "N",
+      "notes": "Prodotto e condizioni di accesso da verificare. Un DSM include gli oggetti sopra il terreno: non è un rilievo dei cordoli né una certificazione di percorribilità. Preferire i DTM comunali; W06 resta P grossolano o M. Non attivare routing wheelchair su questa sola base.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-G09-gtfs-standard",
+      "ref": "G09",
+      "scope": "standard",
+      "producer": "MobilityData — GTFS Schedule",
+      "landing_url": "https://gtfs.org/documentation/schedule/reference/",
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": false,
+      "license": "Standard di specifica; la licenza riguarda i singoli feed",
+      "license_status": "V",
+      "notes": "GTFS è uno standard, non un dataset globale disponibile per tutte le città. Richiedere al produttore un feed con licenza, calendario e validità. `stops`, `trips`, `stop_times`, `calendar`, `calendar_dates` e, se presenti, `frequencies` e `pathways` alimentano T02–T07. I valori sconosciuti e le regole di ereditarietà per l'accessibilità si interpretano secondo lo standard: un flag assente non diventa \"no\".",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L01-cbs-wijk-buurt",
+      "ref": "L01",
+      "scope": "local",
+      "city_ids": [
+        "rotterdam"
+      ],
+      "producer": "CBS — Kerncijfers wijken en buurten 2024",
+      "landing_url": "https://www.cbs.nl/nl-nl/cijfers/detail/85984NED",
+      "resource_url": "https://datasets.cbs.nl/CSV/CBS/nl/85984NED",
+      "geometry_url": "https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/wijk-en-buurtkaart-2024",
+      "verification_status": "L",
+      "landing_verification_status": "V",
+      "auth_required": false,
+      "license": "CC BY 4.0",
+      "license_status": "V",
+      "license_catalog_url": "https://data.overheid.nl/dataset/ae1f9113-9a72-4d2b-9459-729d19bd8897",
+      "native_support": "gemeenten/wijken/buurten",
+      "reference_table_year": 2024,
+      "feeds_indicators": [
+        "H01",
+        "H04",
+        "H05",
+        "H07",
+        "F05"
+      ],
+      "notes": "Filtrare Rotterdam con un codice territoriale verificato e unire al confine dello stesso anno. WOZ non equivale al prezzo di compravendita; l'energia è aggregata, non per edificio. L'anno di ciascuna variabile va letto nella tabella e sono possibili soppressioni. Affitto/reddito abbinato, EPC per edificio e accessibilità universale restano M in questo audit.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L02-gencat-lloguers",
+      "ref": "L02",
+      "scope": "local",
+      "city_ids": [
+        "barcelona"
+      ],
+      "producer": "Generalitat de Catalunya / INCASÒL — Lloguers Barcelona per districtes i barris",
+      "landing_url": "https://habitatge.gencat.cat/ca/dades/indicadors_estadistiques/estadistiques_de_construccio_i_mercat_immobiliari/mercat_de_lloguer/lloguers-barcelona-per-districtes-i-barris/",
+      "resource_url": "https://habitatge.gencat.cat/web/.content/home/dades/estadistiques/01_Estadistiques_de_construccio_i_mercat_immobiliari/03_Mercat_de_lloguer/03_Lloguers_Barcelona_per_districtes_i_barris/trimestral_bcn_lloguer.xlsx",
+      "verification_status": "L",
+      "landing_verification_status": "V",
+      "auth_required": false,
+      "license": "Riutilizzo da verificare nell'avviso del produttore",
+      "license_status": "N",
+      "format": "XLSX",
+      "periodicity": "trimestrale",
+      "native_support": "districtes (dal 2000), barris (dal 2013)",
+      "feeds_indicators": [
+        "F07"
+      ],
+      "related": [
+        {
+          "url": "https://opendata-ajuntament.barcelona.cat/data/ca/dataset/est-mercat-immobiliari-lloguer-mitja-mensual",
+          "verification_status": "I",
+          "note": "Scheda municipale alternativa, accesso non riuscito. Non inventare resource UUID."
+        },
+        {
+          "url": "https://developer.tmb.cat/data",
+          "verification_status": "N",
+          "note": "Non accessibile al verificatore: feed e credenziali non accertati."
+        }
+      ],
+      "notes": "Medie di nuovi contratti/depositi, non la mediana dello stock di affittuari: alimenta i livelli di affitto in F07 solo come media disponibile, senza inventare P10/P50/P90. F01 richiede un reddito familiare compatibile e resta M fino all'acquisizione.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L03-krakow-cas",
+      "ref": "L03",
+      "scope": "local",
+      "city_ids": [
+        "krakow"
+      ],
+      "producer": "Urząd Miasta Krakowa — Centra Aktywności Seniora",
+      "landing_url": "https://otwartedane.um.krakow.pl/zbiory-danych/centra-aktywnosci-seniora-w-krakowie",
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": false,
+      "license": "Condizioni di riuso della singola risorsa da acquisire",
+      "license_status": "N",
+      "declared_formats": [
+        "CSV",
+        "XLSX",
+        "JSON"
+      ],
+      "data_date": "2026-06-11",
+      "update_frequency": "semestrale",
+      "feeds_indicators": [
+        "A06"
+      ],
+      "related": [
+        {
+          "url": "https://otwartedane.um.krakow.pl/zbiory-danych",
+          "verification_status": "V",
+          "note": "Catalogo comunale."
+        }
+      ],
+      "notes": "Elenco di centri per anziani: utilizzabile come servizio aggiuntivo in A06 e come contesto di inclusione, ma non misura partecipazione, capacità o accessibilità fisica. L'endpoint concreto va ricavato dall'API della scheda e non è verificato qui. Per piani, verde e confini il collegamento municipale MSIP è un percorso di ricerca, non una disponibilità accertata. Housing, affitto/reddito e consumi restano M.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L04-ibge-censo-2022",
+      "ref": "L04",
+      "scope": "local",
+      "city_ids": [
+        "sao-paulo"
+      ],
+      "producer": "IBGE — Censo 2022, Agregados por Setores Censitários",
+      "landing_url": "https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html?edicao=41852&t=downloads",
+      "geometry_url": "https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html?edicao=41851&t=resultados",
+      "resource_url": null,
+      "verification_status": "I",
+      "access_error": "HTTP 403",
+      "auth_required": null,
+      "license": "Non verificata",
+      "license_status": "N",
+      "native_support": "setor censitário",
+      "feeds_indicators": [
+        "H01",
+        "H05"
+      ],
+      "notes": "Popolazione e domicílios per settore, potenziali denominatori sociali. Acquisire il dizionario e un codice comunale verificato, allineando le geometrie definitive con la revisione delle tabelle. La ricerca ufficiale non verifica che reddito, spese o disabilità esistano alla stessa scala.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L05-geosampa",
+      "ref": "L05",
+      "scope": "local",
+      "city_ids": [
+        "sao-paulo"
+      ],
+      "producer": "Prefeitura de São Paulo — GeoSampa",
+      "landing_url": "https://download.geosampa.prefeitura.sp.gov.br/",
+      "resource_url": null,
+      "verification_status": "V",
+      "verification_scope": "solo interfaccia del portale",
+      "auth_required": null,
+      "license": "Non verificata",
+      "license_status": "N",
+      "notes": "Possibile ingresso ai layer comunali, ma nessun layer edilizio o energetico è dichiarato disponibile sulla sola base del portale: servono risoluzione del servizio e metadati. Affitti, consumi individuali e accessibilità universale restano M.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L06-hdb-resale",
+      "ref": "L06",
+      "scope": "local",
+      "city_ids": [
+        "singapore"
+      ],
+      "producer": "HDB / data.gov.sg — Resale flat prices (da gennaio 2017)",
+      "landing_url": "https://data.gov.sg/datasets?resultId=d_8b84c4ee58e3cfc0ece0d773c8ca6abc",
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": false,
+      "license": "Singapore Open Data Licence",
+      "license_status": "V",
+      "license_note": "Testo e versione da archiviare dalla pagina",
+      "period_from": "2017-01",
+      "feeds_indicators": [
+        "F07",
+        "F02"
+      ],
+      "notes": "Transazioni HDB: prezzi osservati per il mercato coperto, non tutti gli immobili e non gli affitti. La scheda dichiara l'esclusione di alcune transazioni non rappresentative del pieno prezzo di mercato. Unità temporale e campi da verificare nel file prima del mapping. F02 solo con un reddito abbinabile e una tipologia di riferimento. La geocodifica del blocco non è la coordinata certa dell'appartamento.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L07-lta-datamall",
+      "ref": "L07",
+      "scope": "local",
+      "city_ids": [
+        "singapore"
+      ],
+      "producer": "LTA — DataMall",
+      "landing_url": "https://datamall.lta.gov.sg/content/datamall/en/dynamic-data.html",
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": true,
+      "auth_note": "Richiesta di accesso API esplicita; nessuna credenziale usata, nessuna chiamata dati verificata",
+      "license": "Non verificata",
+      "license_status": "N",
+      "documented_datasets": [
+        "Bus Stops",
+        "Bus Routes",
+        "Bus Services"
+      ],
+      "feeds_indicators": [
+        "T01",
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "notes": "La documentazione riporta coordinate, prime/ultime corse e frequenze per fasce. Non assumere che sia un GTFS. Energia dell'alloggio, reddito microterritoriale abbinato e l'intera catena di accessibilità restano M.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L08-instat-cens-2023",
+      "ref": "L08",
+      "scope": "local",
+      "city_ids": [
+        "tirana"
+      ],
+      "producer": "INSTAT — Cens 2023 Tirana",
+      "landing_url": "https://www.instat.gov.al/media/14323/cens-2023-tirana.pdf",
+      "resource_url": "https://www.instat.gov.al/media/14323/cens-2023-tirana.pdf",
+      "verification_status": "V",
+      "verification_scope": "PDF leggibile",
+      "auth_required": false,
+      "license": "Restrizione di riproduzione dichiarata nel PDF",
+      "license_status": "V",
+      "redistribution": "restricted",
+      "format": "PDF",
+      "native_support": "prefettura / municipi / alcune unità amministrative",
+      "feeds_indicators": [
+        "H01",
+        "H05"
+      ],
+      "notes": "Popolazione e abitazioni come contesto O, con granularità specifica per tabella: il dato di prefettura non si usa come quartiere. Estrarre le tabelle con controllo manuale di intestazioni e totali, registrando pagina e unità. Non ripubblicare il file integrale né grandi estratti: verificare i termini prima di distribuire dataset derivati. Affitti, energia per edificio e rete accessibile restano M. Non assumere aggiornamento annuale.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L09-makstat-dwellings",
+      "ref": "L09",
+      "scope": "local",
+      "city_ids": [
+        "skopje"
+      ],
+      "producer": "MAKSTAT — Occupied dwellings by number of rooms and inhabitants, Census 2021",
+      "landing_url": "https://makstat.stat.gov.mk/PXWeb/pxweb/en/MakStat/MakStat__Popisi__Popis2021__NaselenieVkupno__Stanovi/T3004P21.px/",
+      "resource_url": null,
+      "verification_status": "V",
+      "auth_required": false,
+      "license": "Copyright indicato; termini di riuso da verificare",
+      "license_status": "N",
+      "native_support": "municipalità",
+      "updated_at": "2022-07-27",
+      "feeds_indicators": [
+        "H03",
+        "H02"
+      ],
+      "related": [
+        {
+          "url": "https://makstat.stat.gov.mk/PXWeb/pxweb/en/MakStat/MakStat__Popisi__Popis2021__NaselenieVkupno__Stanovi/T3002P21.px/",
+          "verification_status": "V",
+          "note": "Tabella superficie utile, candidata per H02."
+        }
+      ],
+      "notes": "Esportare la selezione da PxWeb conservando i metadati; l'endpoint POST non è verificato. La città comprende dieci municipalità: non sommare anche il totale \"City of Skopje\". Redditi, energia, tariffe e accessibilità fisica della rete restano M.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L10-zagreb-zet-stops",
+      "ref": "L10",
+      "scope": "local",
+      "city_ids": [
+        "zagreb"
+      ],
+      "producer": "Grad Zagreb — Autobusna stajališta ZET",
+      "landing_url": "https://data.zagreb.hr/hr/dataset/autobusna-stajalista-zet",
+      "resource_url": "https://data.zagreb.hr/dataset/cc7e45ae-4bad-4a07-bca2-25e82f1e082c/resource/3b12a182-afa3-4b07-833f-17d8bcf80ea9/download/data.geojson",
+      "verification_status": "R",
+      "auth_required": false,
+      "license": "Otvorena dozvola (OD)",
+      "license_status": "V",
+      "format": "GeoJSON",
+      "update_frequency": "ogni 90 giorni (dichiarato)",
+      "landing_modified": "2026-10-30",
+      "feeds_indicators": [
+        "T01"
+      ],
+      "notes": "Fermate autobus come dato O. Alimenta T01 con routing, non la frequenza né l'accessibilità.",
+      "adapter_available": true
+    },
+    {
+      "source_id": "src-L11-zagreb-vrtici",
+      "ref": "L11",
+      "scope": "local",
+      "city_ids": [
+        "zagreb"
+      ],
+      "producer": "Grad Zagreb — Gradski vrtići Grada Zagreba",
+      "landing_url": "https://data.zagreb.hr/hr/dataset/gradski_vrtici_grada_zagreba",
+      "resource_url": "https://data.zagreb.hr/dataset/10f10ce2-44a0-4a2c-96f5-249f218b3d21/resource/2773b849-6783-491d-a4d2-3a63c5d2bfe5/download/data.csv",
+      "verification_status": "L",
+      "landing_verification_status": "V",
+      "auth_required": false,
+      "license": "Otvorena dozvola (OD)",
+      "license_status": "V",
+      "format": "CSV",
+      "feeds_indicators": [
+        "A02"
+      ],
+      "notes": "Elenco di asili con indirizzo/quartiere e tipo: alimenta A02 solo dopo una geocodifica verificata, e non fornisce la capacità. Housing, affitto/reddito ed energia non sono verificati in questo audit, quindi M.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L12-dadep-espacio-publico",
+      "ref": "L12",
+      "scope": "local",
+      "city_ids": [
+        "bogota"
+      ],
+      "producer": "DADEP — Indicador Espacio Público por Localidad",
+      "landing_url": "https://datosabiertos.bogota.gov.co/dataset/indicador-espacio-publico-localidad-bogota-d-c",
+      "resource_url": null,
+      "verification_status": "I",
+      "access_error": "timeout",
+      "auth_required": null,
+      "license": "Da acquisire",
+      "license_status": "N",
+      "native_support": "localidad",
+      "feeds_indicators": [
+        "R01",
+        "R02"
+      ],
+      "notes": "Indicatore locale di spazio pubblico: verificare definizione del numeratore, anno e popolazione al denominatore prima di qualsiasi confronto. Non è automaticamente la geometria di tutti i parchi. I metadati indicizzati rimandano a dizionario e qualità; file e licenza da acquisire.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L13-dane-cnpv-2018",
+      "ref": "L13",
+      "scope": "local",
+      "city_ids": [
+        "bogota"
+      ],
+      "producer": "DANE — CNPV 2018",
+      "landing_url": "https://geoportal.dane.gov.co/geovisores/sociedad/cnpv-2018/",
+      "resource_url": null,
+      "verification_status": "I",
+      "access_error": "HTTP 502",
+      "auth_required": null,
+      "license": "Non verificata",
+      "license_status": "N",
+      "native_support": "manzana (negli strumenti del produttore)",
+      "feeds_indicators": [
+        "H01"
+      ],
+      "notes": "Popolazione, abitazioni e famiglie possono supportare H01 e le analisi sociali, ma campi esatti e risorsa vanno verificati. Non usare proiezioni recenti per sostituire automaticamente le misure 2018. Affitti, consumi e percorsi accessibili restano M.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L14-knbs-census-2019",
+      "ref": "L14",
+      "scope": "local",
+      "city_ids": [
+        "nairobi"
+      ],
+      "producer": "KNBS — Kenya Population and Housing Census 2019",
+      "landing_url": "https://www.knbs.or.ke/reports/kenya-census-2019/",
+      "resource_url": null,
+      "report_url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Analytical-Report-on-Housing-Conditions-and-Amenities.pdf",
+      "verification_status": "I",
+      "access_error": "HTTP 502 / timeout",
+      "auth_required": null,
+      "license": "Condizioni di riuso da verificare",
+      "license_status": "N",
+      "phenomenon_year": 2019,
+      "feeds_indicators": [
+        "H05",
+        "H01"
+      ],
+      "notes": "Scala da controllare tabella per tabella: dati 2019 con report tematico pubblicato successivamente. Candidati O per housing e denominatori demografici, non una conferma di dati completi per isolato. Non estrarre valori dai grafici senza la tabella e un controllo. Reddito/affitto abbinati, energia e accessibilità restano M. I servizi informali non sono necessariamente rappresentati in OSM.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L15-bps-dki-population",
+      "ref": "L15",
+      "scope": "local",
+      "city_ids": [
+        "jakarta"
+      ],
+      "producer": "BPS Provinsi DKI Jakarta — popolazione per kabupaten/kota",
+      "landing_url": "https://jakarta.bps.go.id/id/statistics-table/2/MTI3MCMy/jumlahpendudukmenurut-kabupaten-kota-di-provinsi-dki-jakarta-.html",
+      "resource_url": null,
+      "verification_status": "I",
+      "access_error": "HTTP 403",
+      "auth_required": null,
+      "license": "Non verificata",
+      "license_status": "N",
+      "native_support": "kabupaten/kota",
+      "notes": "Contesto demografico, non reddito né qualità abitativa. Registrare periodo e natura del dato (censuaria, proiezione o registro): fonti diverse non sono intercambiabili.",
+      "adapter_available": false
+    },
+    {
+      "source_id": "src-L16-satudata-kependudukan",
+      "ref": "L16",
+      "scope": "local",
+      "city_ids": [
+        "jakarta"
+      ],
+      "producer": "Satu Data Indonesia / Satu Data Jakarta — Data Kependudukan",
+      "landing_url": "https://data.go.id/dataset/dataset/data-kependudukan3",
+      "local_landing_url": "https://satudata.jakarta.go.id/open-data/detail/data-kependudukan",
+      "resource_url": null,
+      "verification_status": "I",
+      "auth_required": null,
+      "license": "Non verificata",
+      "license_status": "N",
+      "native_support": "kecamatan/kelurahan di Jakarta Pusat",
+      "notes": "La descrizione riguarda solo Jakarta Pusat: non estendere a Jakarta Sud, Nord, Est, Ovest o alle isole. Endpoint, file, anno e licenza da verificare. Housing, affordability e rete accessibile restano M.",
+      "adapter_available": false
+    }
+  ]
+}

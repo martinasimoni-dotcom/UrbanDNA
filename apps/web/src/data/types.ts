@@ -1,0 +1,235 @@
+/**
+ * Tipi degli artefatti di release, prodotti da `python -m moreless export`.
+ * Il frontend non possiede una copia del catalogo indicatori o del registro
+ * fonti: li legge da questi file, così non possono divergere dai config.
+ */
+
+export type EvidenceType = "observed" | "proxy" | "missing";
+
+/** Codice della natura attesa del valore, come nel catalogo: O, P, M o O/P. */
+export type EvidenceCode = "O" | "P" | "M" | "O/P";
+
+export type MissingReason =
+  | "not_sourced"
+  | "access_blocked"
+  | "license_pending"
+  | "insufficient_coverage"
+  | "not_applicable"
+  | "suppressed"
+  | "incompatible_period"
+  | "incompatible_geography"
+  | "download_failed";
+
+/** Stato di verifica della fonte: distinto dalla natura del valore. */
+export type VerificationStatus = "V" | "R" | "L" | "I" | "N";
+
+export interface LabelPoint {
+  lon: number;
+  lat: number;
+  evidence_type: EvidenceType;
+  provenance: string;
+  note?: string | null;
+}
+
+export interface CityPerimeter {
+  kind: string | null;
+  official_boundary: string | null;
+  boundary_version: string | null;
+  missing_reason: MissingReason | null;
+  includes_islands?: string | null;
+  note: string | null;
+  candidate_source_ids: string[];
+}
+
+export interface City {
+  id: string;
+  name: string;
+  country: string;
+  country_code: string | null;
+  timezone: string;
+  analysis_crs: string;
+  territorial_code: {
+    scheme: string;
+    value: string;
+    verification_status: VerificationStatus;
+  } | null;
+  perimeter: CityPerimeter;
+  center: { lon: number; lat: number } | null;
+  label_point: LabelPoint;
+  local_source_ids: string[];
+}
+
+export interface Subseries {
+  id: string;
+  evidence_default?: EvidenceCode;
+  default_missing_reason?: MissingReason;
+}
+
+export interface Indicator {
+  id: string;
+  name: string;
+  formula: string;
+  unit: string | null;
+  support: string | null;
+  evidence_default: EvidenceCode;
+  default_missing_reason: MissingReason | null;
+  sources: string[];
+  limits: string;
+  subseries: Subseries[];
+  compute_implemented: boolean;
+}
+
+export interface Category {
+  id: string;
+  key: string;
+  name: string;
+  color: string;
+  indicators: Indicator[];
+}
+
+export interface IndicatorCatalogue {
+  method_version: string;
+  categories: Category[];
+  palette_note: string;
+}
+
+export interface Source {
+  source_id: string;
+  ref?: string;
+  scope: "global" | "local" | "standard";
+  city_ids?: string[];
+  producer: string;
+  landing_url: string;
+  documentation_urls?: string[];
+  resource_url: string | null;
+  resource_kind?: string;
+  geometry_url?: string;
+  report_url?: string;
+  local_landing_url?: string;
+  verification_status: VerificationStatus;
+  landing_verification_status?: VerificationStatus;
+  verification_scope?: string;
+  access_error?: string;
+  auth_required: boolean | null;
+  auth_note?: string;
+  license: string;
+  license_status: VerificationStatus;
+  license_note?: string;
+  license_catalog_url?: string;
+  attribution_text?: string;
+  format?: string;
+  crs?: string;
+  native_support?: string;
+  native_resolution_m?: number;
+  native_resolution_deg?: number;
+  reference_year?: number;
+  phenomenon_year?: number;
+  release?: string;
+  products?: string[];
+  declared_formats?: string[];
+  documented_datasets?: string[];
+  feeds_indicators?: string[];
+  candidate_attributes?: string[];
+  periodicity?: string;
+  update_frequency?: string;
+  data_date?: string;
+  updated_at?: string;
+  landing_modified?: string;
+  period_from?: string;
+  reference_table_year?: number;
+  redistribution?: string;
+  related?: Array<{ url: string; verification_status: VerificationStatus; note: string }>;
+  notes: string | null;
+  adapter_available: boolean;
+}
+
+export interface SourceRegistry {
+  verification_date: string;
+  status_legend: Record<VerificationStatus, string>;
+  sources: Source[];
+}
+
+/** Una riga del contratto dati (§7). */
+export interface IndicatorRecord {
+  city_id: string;
+  area_id: string;
+  indicator_id: string;
+  subseries: string | null;
+  period: string | null;
+  value: number | string | null;
+  unit: string | null;
+  evidence_type: EvidenceType;
+  source_ids: string[];
+  source_period: string | null;
+  native_support: string | null;
+  native_resolution_m: number | null;
+  aggregation_method: string | null;
+  coverage_fraction: number | null;
+  sample_n: number | null;
+  numerator: number | null;
+  denominator: number | null;
+  missing_reason: MissingReason | null;
+  method_version: string;
+  computed_at: string | null;
+  release_id: string;
+  known_fraction?: number | null;
+  scenario?: "strict" | "permissive" | null;
+}
+
+export interface MapLayerDescriptor {
+  id: string;
+  indicator_id: string;
+  city_id: string;
+  kind: "pmtiles-vector" | "xyz-raster" | "geojson";
+  url: string;
+  source_layer?: string;
+  feature_id_property?: string;
+  min_zoom?: number;
+  max_zoom?: number;
+  attribution?: string;
+  legend?: {
+    kind: "sequential" | "diverging" | "categorical";
+    stops: Array<{ value: number; color: string; label?: string }>;
+    center?: number;
+  };
+}
+
+export interface Manifest {
+  release_id: string;
+  built_at: string;
+  method_version: string;
+  grid: {
+    version: string;
+    size_m: number;
+    sensitivity_size_m: number;
+    origin_rule: string;
+    note: string;
+  };
+  routing_defaults: Record<string, unknown>;
+  city_ids: string[];
+  counts: {
+    cities: number;
+    categories: number;
+    indicators: number;
+    coverage_rows: number;
+    records: number;
+    records_with_value: number;
+    indicators_implemented: number;
+  };
+  missing_by_reason: Record<string, number>;
+  layers: MapLayerDescriptor[];
+  layers_note: string;
+  default_indicator_id: string;
+  attribution: string[];
+  basemap: { configured: boolean; note: string };
+  artefacts: string[];
+  disclaimer: string;
+}
+
+export interface Release {
+  manifest: Manifest;
+  cities: City[];
+  catalogue: IndicatorCatalogue;
+  sources: SourceRegistry;
+  records: IndicatorRecord[];
+}

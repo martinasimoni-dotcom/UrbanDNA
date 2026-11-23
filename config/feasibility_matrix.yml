@@ -1,0 +1,41 @@
+# Matrice di fattibilità città × dimensione (§4 della specifica)
+#
+# Questa NON è una tabella di dati acquisiti. Codici:
+#   P     = percorso globale plausibile documentato, da estrarre e validare localmente
+#   O*    = almeno una fonte ufficiale pertinente individuata e verificata nel registro
+#   M     = nessuna fonte sufficiente verificata per completare la dimensione
+#   M/P   = metodo potenziale senza dati locali verificati
+#   O*/P  = fonte locale individuata su una parte della dimensione, resto globale/proxy
+#
+# La presenza di una fonte non rende disponibili tutti e sette gli indicatori:
+# ogni casella resta parziale. Il coverage esecutivo (770 righe città × indicatore)
+# è generato dalla pipeline e inizializzato a null.
+
+schema_version: "1.0.0"
+
+caveats:
+  climate: >
+    Climate P copre solo C01–C04 e il ramo precipitazione di C07. C05, C06 e
+    l'hazard alluvionale restano M senza fonti specifiche.
+  transit: >
+    Transit P riguarda essenzialmente T01, non T02–T07.
+  public_realm: >
+    Public Realm P riguarda geometrie e oggetti mappati, non qualità, ombra o
+    sicurezza percepita.
+  inclusion: >
+    Inclusion P indica un metodo di analisi potenziale, non dati completi sulla
+    disabilità. Non è stata verificata una rete universale accessibile completa
+    in nessuna delle undici città.
+
+matrix:
+  rotterdam:   { morphology: P, green_blue: P, climate: P, walkability: P, transit: P,    amenities: P,    housing: "O*", affordability: "O*", inclusion: M/P,  public_realm: P }
+  barcelona:   { morphology: P, green_blue: P, climate: P, walkability: P, transit: P,    amenities: P,    housing: M,    affordability: "O*", inclusion: M/P,  public_realm: P }
+  krakow:      { morphology: P, green_blue: P, climate: P, walkability: P, transit: P,    amenities: O*/P, housing: M,    affordability: M,    inclusion: O*/P, public_realm: P }
+  sao-paulo:   { morphology: P, green_blue: P, climate: P, walkability: P, transit: P,    amenities: P,    housing: "O*", affordability: M,    inclusion: O*/P, public_realm: P }
+  singapore:   { morphology: P, green_blue: P, climate: P, walkability: P, transit: O*/P, amenities: P,    housing: "O*", affordability: "O*", inclusion: M/P,  public_realm: P }
+  tirana:      { morphology: P, green_blue: P, climate: P, walkability: P, transit: P,    amenities: P,    housing: "O*", affordability: M,    inclusion: O*/P, public_realm: P }
+  skopje:      { morphology: P, green_blue: P, climate: P, walkability: P, transit: P,    amenities: P,    housing: "O*", affordability: M,    inclusion: M/P,  public_realm: P }
+  zagreb:      { morphology: P, green_blue: P, climate: P, walkability: P, transit: O*/P, amenities: O*/P, housing: M,    affordability: M,    inclusion: M/P,  public_realm: P }
+  bogota:      { morphology: P, green_blue: P, climate: P, walkability: P, transit: P,    amenities: P,    housing: "O*", affordability: M,    inclusion: O*/P, public_realm: "O*" }
+  nairobi:     { morphology: P, green_blue: P, climate: P, walkability: P, transit: P,    amenities: P,    housing: "O*", affordability: M,    inclusion: M/P,  public_realm: P }
+  jakarta:     { morphology: P, green_blue: P, climate: P, walkability: P, transit: P,    amenities: P,    housing: M,    affordability: M,    inclusion: O*/P, public_realm: P }

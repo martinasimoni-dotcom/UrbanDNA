@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moreless.city/schemas/indicator-record.schema.json",
+  "title": "Moreless City indicator record",
+  "description": "Una riga per city_id + area_id + indicator_id + subseries + period + method_version (§7). Usare null, mai zero, per mancante, soppresso, non applicabile, errore o copertura insufficiente.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "city_id",
+    "area_id",
+    "indicator_id",
+    "subseries",
+    "period",
+    "value",
+    "unit",
+    "evidence_type",
+    "source_ids",
+    "source_period",
+    "native_support",
+    "native_resolution_m",
+    "aggregation_method",
+    "coverage_fraction",
+    "sample_n",
+    "numerator",
+    "denominator",
+    "missing_reason",
+    "method_version",
+    "computed_at",
+    "release_id"
+  ],
+  "properties": {
+    "city_id": {
+      "type": "string",
+      "enum": [
+        "rotterdam",
+        "barcelona",
+        "krakow",
+        "sao-paulo",
+        "singapore",
+        "tirana",
+        "skopje",
+        "zagreb",
+        "bogota",
+        "nairobi",
+        "jakarta"
+      ]
+    },
+    "area_id": {
+      "type": "string",
+      "description": "Identificatore stabile dell'area: 'city' per il totale cittadino, altrimenti ID della cella o dell'unità statistica nativa."
+    },
+    "indicator_id": {
+      "type": "string",
+      "pattern": "^(M|G|C|W|T|A|H|F|S|R)0[1-7]$"
+    },
+    "subseries": {
+      "type": ["string", "null"],
+      "description": "null quando l'indicatore non ha sottoserie."
+    },
+    "period": {
+      "type": ["string", "null"],
+      "description": "Periodo del fenomeno misurato. Distinto da source_period (pubblicazione/revisione della fonte) e da computed_at."
+    },
+    "value": {
+      "type": ["number", "string", "null"],
+      "description": "null per mancante. Zero è ammesso solo se il territorio è stato rilevato con completezza adeguata per quel fenomeno."
+    },
+    "unit": { "type": ["string", "null"] },
+    "evidence_type": {
+      "description": "Natura del valore. Non può essere 'observed' per un routing o una disaggregazione modellata.",
+      "type": "string",
+      "enum": ["observed", "proxy", "missing"]
+    },
+    "source_ids": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^src-" },
+      "description": "ID prefissati del registro fonti, per non collidere con gli ID indicatore."
+    },
+    "source_period": { "type": ["string", "null"] },
+    "native_support": {
+      "type": ["string", "null"],
+      "enum": ["grid_250m", "grid_500m", "statistical_unit", "raster", "network", "point", "city", null]
+    },
+    "native_resolution_m": { "type": ["number", "null"] },
+    "aggregation_method": {
+      "type": ["string", "null"],
+      "description": "Per le percentuali si aggregano numeratore e denominatore, non si fa la media delle percentuali."
+    },
+    "coverage_fraction": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "sample_n": { "type": ["integer", "null"], "minimum": 0 },
+    "numerator": { "type": ["number", "null"] },
+    "denominator": { "type": ["number", "null"] },
+    "missing_reason": {
+      "type": ["string", "null"],
+      "enum": [
+        "not_sourced",
+        "access_blocked",
+        "license_pending",
+        "insufficient_coverage",
+        "not_applicable",
+        "suppressed",
+        "incompatible_period",
+        "incompatible_geography",
+        "download_failed",
+        null
+      ]
+    },
+    "method_version": { "type": "string" },
+    "computed_at": { "type": ["string", "null"], "format": "date-time" },
+    "release_id": { "type": "string" },
+    "lineage": {
+      "type": "array",
+      "description": "Tipo di evidenza dei singoli input, conservato anche quando il risultato è aggregato.",
+      "items": {
+        "type": "object",
+        "required": ["source_id", "evidence_type"],
+        "properties": {
+          "source_id": { "type": "string" },
+          "evidence_type": { "type": "string", "enum": ["observed", "proxy", "missing"] },
+          "resource_url": { "type": ["string", "null"] },
+          "sha256": { "type": ["string", "null"] },
+          "downloaded_at": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "known_fraction": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Per attributi di rete e POI: quota con stato noto. Non misura la completezza dell'universo reale."
+    },
+    "scenario": {
+      "type": ["string", "null"],
+      "enum": ["strict", "permissive", null],
+      "description": "Per gli indicatori di accessibilità: intervallo informativo, non probabilistico."
+    },
+    "qa_flags": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "evidence_type": { "const": "missing" } } },
+      "then": {
+        "properties": {
+          "value": { "const": null },
+          "missing_reason": { "type": "string" }
+        },
+        "required": ["missing_reason"]
+      }
+    },
+    {
+      "if": { "properties": { "value": { "type": ["number", "string"] } } },
+      "then": {
+        "properties": { "missing_reason": { "const": null } }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1178 @@
+city_id,city_name,category_key,category_name,indicator_id,indicator_name,subseries,unit,feasibility_code,planned_evidence,value_state,missing_reason,candidate_source_ids,candidate_source_status,compute_implemented,method_version
+rotterdam,Rotterdam,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+rotterdam,Rotterdam,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+rotterdam,Rotterdam,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+rotterdam,Rotterdam,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+rotterdam,Rotterdam,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+rotterdam,Rotterdam,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+rotterdam,Rotterdam,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+rotterdam,Rotterdam,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+rotterdam,Rotterdam,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+rotterdam,Rotterdam,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+rotterdam,Rotterdam,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+rotterdam,Rotterdam,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+rotterdam,Rotterdam,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+rotterdam,Rotterdam,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+rotterdam,Rotterdam,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+rotterdam,Rotterdam,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+rotterdam,Rotterdam,transit,Transit Access,T03,Span del servizio,,ore,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+rotterdam,Rotterdam,transit,Transit Access,T04,Accesso alla rete frequente,,%,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+rotterdam,Rotterdam,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+rotterdam,Rotterdam,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H01,Densità di alloggi,,alloggi/ha,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,O*,O,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H03,Affollamento,,rapporto e %,O*,O,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H05,Vacanza e condizioni carenti,,%,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F01,Affitto su reddito,,%,O*,O/P,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,O*,O/P,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,O*,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F04,Peso della spesa energetica,,%,O*,O/P,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,O*,O,missing,not_sourced,src-L01-cbs-wijk-buurt,src-L01-cbs-wijk-buurt=L,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F06,Povertà relativa,,%,O*,O,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,O*,O,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,O*,O,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,O*,O,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,O*,O,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,O*,O,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,M/P,P,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,M/P,O,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,M/P,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,M/P,O,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",P,M,missing,not_sourced,,,false,1.0.0
+rotterdam,Rotterdam,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+rotterdam,Rotterdam,public_realm,Public Realm,R07,Sicurezza percepita,,%,P,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+barcelona,Barcelona,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+barcelona,Barcelona,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+barcelona,Barcelona,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+barcelona,Barcelona,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+barcelona,Barcelona,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+barcelona,Barcelona,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+barcelona,Barcelona,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+barcelona,Barcelona,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+barcelona,Barcelona,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+barcelona,Barcelona,transit,Transit Access,T03,Span del servizio,,ore,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+barcelona,Barcelona,transit,Transit Access,T04,Accesso alla rete frequente,,%,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+barcelona,Barcelona,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+barcelona,Barcelona,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,housing,Housing,H01,Densità di alloggi,,alloggi/ha,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H03,Affollamento,,rapporto e %,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H05,Vacanza e condizioni carenti,,%,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F01,Affitto su reddito,,%,O*,O/P,missing,license_pending,src-L02-gencat-lloguers,src-L02-gencat-lloguers=L,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,O*,O/P,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,O*,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F04,Peso della spesa energetica,,%,O*,O/P,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,O*,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F06,Povertà relativa,,%,O*,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,O*,O,missing,license_pending,src-L02-gencat-lloguers,src-L02-gencat-lloguers=L,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,O*,O,missing,license_pending,src-L02-gencat-lloguers,src-L02-gencat-lloguers=L,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,O*,O,missing,license_pending,src-L02-gencat-lloguers,src-L02-gencat-lloguers=L,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,O*,O,missing,license_pending,src-L02-gencat-lloguers,src-L02-gencat-lloguers=L,false,1.0.0
+barcelona,Barcelona,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,O*,O,missing,license_pending,src-L02-gencat-lloguers,src-L02-gencat-lloguers=L,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,M/P,P,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,M/P,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,M/P,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,M/P,O,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",P,M,missing,not_sourced,,,false,1.0.0
+barcelona,Barcelona,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+barcelona,Barcelona,public_realm,Public Realm,R07,Sicurezza percepita,,%,P,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+krakow,Kraków,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+krakow,Kraków,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+krakow,Kraków,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+krakow,Kraków,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+krakow,Kraków,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+krakow,Kraków,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+krakow,Kraków,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+krakow,Kraków,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+krakow,Kraków,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+krakow,Kraków,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+krakow,Kraków,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+krakow,Kraków,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+krakow,Kraków,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+krakow,Kraków,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+krakow,Kraków,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+krakow,Kraków,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+krakow,Kraków,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+krakow,Kraków,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+krakow,Kraków,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+krakow,Kraków,transit,Transit Access,T03,Span del servizio,,ore,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+krakow,Kraków,transit,Transit Access,T04,Accesso alla rete frequente,,%,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+krakow,Kraków,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+krakow,Kraków,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+krakow,Kraków,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+krakow,Kraków,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+krakow,Kraków,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,O*/P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,O*/P,P,missing,not_sourced,src-G05-osm src-L03-krakow-cas,src-G05-osm=V src-L03-krakow-cas=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,O*/P,P,missing,not_sourced,src-G05-osm src-L03-krakow-cas,src-G05-osm=V src-L03-krakow-cas=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,O*/P,P,missing,not_sourced,src-G05-osm src-L03-krakow-cas,src-G05-osm=V src-L03-krakow-cas=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,O*/P,P,missing,not_sourced,src-G05-osm src-L03-krakow-cas,src-G05-osm=V src-L03-krakow-cas=V,false,1.0.0
+krakow,Kraków,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,housing,Housing,H01,Densità di alloggi,,alloggi/ha,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H03,Affollamento,,rapporto e %,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H05,Vacanza e condizioni carenti,,%,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F01,Affitto su reddito,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,M,O/P,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,M,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F04,Peso della spesa energetica,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F06,Povertà relativa,,%,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,O*/P,P,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,O*/P,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,O*/P,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,O*/P,O,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",P,M,missing,not_sourced,,,false,1.0.0
+krakow,Kraków,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+krakow,Kraków,public_realm,Public Realm,R07,Sicurezza percepita,,%,P,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+sao-paulo,São Paulo,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+sao-paulo,São Paulo,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+sao-paulo,São Paulo,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+sao-paulo,São Paulo,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+sao-paulo,São Paulo,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+sao-paulo,São Paulo,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+sao-paulo,São Paulo,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+sao-paulo,São Paulo,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+sao-paulo,São Paulo,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+sao-paulo,São Paulo,transit,Transit Access,T03,Span del servizio,,ore,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+sao-paulo,São Paulo,transit,Transit Access,T04,Accesso alla rete frequente,,%,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+sao-paulo,São Paulo,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+sao-paulo,São Paulo,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H01,Densità di alloggi,,alloggi/ha,O*,O,missing,access_blocked,src-L04-ibge-censo-2022,src-L04-ibge-censo-2022=I,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,O*,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H03,Affollamento,,rapporto e %,O*,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H05,Vacanza e condizioni carenti,,%,O*,O,missing,access_blocked,src-L04-ibge-censo-2022,src-L04-ibge-censo-2022=I,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,O*,O,missing,access_blocked,src-L04-ibge-censo-2022,src-L04-ibge-censo-2022=I,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,O*,O,missing,access_blocked,src-L04-ibge-censo-2022,src-L04-ibge-censo-2022=I,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F01,Affitto su reddito,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,M,O/P,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,M,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F04,Peso della spesa energetica,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,M,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F06,Povertà relativa,,%,M,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,O*/P,P,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,O*/P,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,O*/P,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,O*/P,O,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",P,M,missing,not_sourced,,,false,1.0.0
+sao-paulo,São Paulo,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+sao-paulo,São Paulo,public_realm,Public Realm,R07,Sicurezza percepita,,%,P,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+singapore,Singapore,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+singapore,Singapore,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+singapore,Singapore,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+singapore,Singapore,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+singapore,Singapore,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+singapore,Singapore,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+singapore,Singapore,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+singapore,Singapore,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+singapore,Singapore,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+singapore,Singapore,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+singapore,Singapore,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+singapore,Singapore,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+singapore,Singapore,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+singapore,Singapore,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+singapore,Singapore,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+singapore,Singapore,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+singapore,Singapore,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+singapore,Singapore,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+singapore,Singapore,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,O*/P,P,missing,not_sourced,src-G05-osm src-L07-lta-datamall,src-G05-osm=V src-L07-lta-datamall=V,false,1.0.0
+singapore,Singapore,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,O*/P,P,missing,not_sourced,src-G09-gtfs-standard src-L07-lta-datamall,src-G09-gtfs-standard=V src-L07-lta-datamall=V,false,1.0.0
+singapore,Singapore,transit,Transit Access,T03,Span del servizio,,ore,O*/P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+singapore,Singapore,transit,Transit Access,T04,Accesso alla rete frequente,,%,O*/P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+singapore,Singapore,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,O*/P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+singapore,Singapore,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,O*/P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+singapore,Singapore,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,O*/P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+singapore,Singapore,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,O*/P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+singapore,Singapore,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,O*/P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,housing,Housing,H01,Densità di alloggi,,alloggi/ha,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H03,Affollamento,,rapporto e %,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H05,Vacanza e condizioni carenti,,%,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,affordability,Affordability,F01,Affitto su reddito,,%,O*,O/P,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,O*,O/P,missing,not_sourced,src-L06-hdb-resale,src-L06-hdb-resale=V,false,1.0.0
+singapore,Singapore,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,O*,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,affordability,Affordability,F04,Peso della spesa energetica,,%,O*,O/P,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,affordability,Affordability,F06,Povertà relativa,,%,O*,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,O*,O,missing,not_sourced,src-L06-hdb-resale,src-L06-hdb-resale=V,false,1.0.0
+singapore,Singapore,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,O*,O,missing,not_sourced,src-L06-hdb-resale,src-L06-hdb-resale=V,false,1.0.0
+singapore,Singapore,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,O*,O,missing,not_sourced,src-L06-hdb-resale,src-L06-hdb-resale=V,false,1.0.0
+singapore,Singapore,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,O*,O,missing,not_sourced,src-L06-hdb-resale,src-L06-hdb-resale=V,false,1.0.0
+singapore,Singapore,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,O*,O,missing,not_sourced,src-L06-hdb-resale,src-L06-hdb-resale=V,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,M/P,P,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,M/P,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,M/P,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,M/P,O,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",P,M,missing,not_sourced,,,false,1.0.0
+singapore,Singapore,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+singapore,Singapore,public_realm,Public Realm,R07,Sicurezza percepita,,%,P,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+tirana,Tirana,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+tirana,Tirana,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+tirana,Tirana,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+tirana,Tirana,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+tirana,Tirana,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+tirana,Tirana,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+tirana,Tirana,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+tirana,Tirana,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+tirana,Tirana,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+tirana,Tirana,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+tirana,Tirana,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+tirana,Tirana,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+tirana,Tirana,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+tirana,Tirana,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+tirana,Tirana,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+tirana,Tirana,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+tirana,Tirana,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+tirana,Tirana,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+tirana,Tirana,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+tirana,Tirana,transit,Transit Access,T03,Span del servizio,,ore,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+tirana,Tirana,transit,Transit Access,T04,Accesso alla rete frequente,,%,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+tirana,Tirana,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+tirana,Tirana,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+tirana,Tirana,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+tirana,Tirana,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+tirana,Tirana,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,housing,Housing,H01,Densità di alloggi,,alloggi/ha,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H03,Affollamento,,rapporto e %,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H05,Vacanza e condizioni carenti,,%,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F01,Affitto su reddito,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,M,O/P,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,M,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F04,Peso della spesa energetica,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,M,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F06,Povertà relativa,,%,M,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,O*/P,P,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,O*/P,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,O*/P,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,O*/P,O,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",P,M,missing,not_sourced,,,false,1.0.0
+tirana,Tirana,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+tirana,Tirana,public_realm,Public Realm,R07,Sicurezza percepita,,%,P,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+skopje,Skopje,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+skopje,Skopje,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+skopje,Skopje,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+skopje,Skopje,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+skopje,Skopje,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+skopje,Skopje,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+skopje,Skopje,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+skopje,Skopje,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+skopje,Skopje,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+skopje,Skopje,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+skopje,Skopje,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+skopje,Skopje,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+skopje,Skopje,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+skopje,Skopje,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+skopje,Skopje,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+skopje,Skopje,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+skopje,Skopje,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+skopje,Skopje,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+skopje,Skopje,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+skopje,Skopje,transit,Transit Access,T03,Span del servizio,,ore,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+skopje,Skopje,transit,Transit Access,T04,Accesso alla rete frequente,,%,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+skopje,Skopje,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+skopje,Skopje,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+skopje,Skopje,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+skopje,Skopje,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+skopje,Skopje,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,housing,Housing,H01,Densità di alloggi,,alloggi/ha,O*,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,O*,O,missing,license_pending,src-L09-makstat-dwellings,src-L09-makstat-dwellings=V,false,1.0.0
+skopje,Skopje,housing,Housing,H03,Affollamento,,rapporto e %,O*,O,missing,license_pending,src-L09-makstat-dwellings,src-L09-makstat-dwellings=V,false,1.0.0
+skopje,Skopje,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H05,Vacanza e condizioni carenti,,%,O*,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,O*,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,O*,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F01,Affitto su reddito,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,M,O/P,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,M,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F04,Peso della spesa energetica,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,M,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F06,Povertà relativa,,%,M,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,M/P,P,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,M/P,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,M/P,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,M/P,O,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",P,M,missing,not_sourced,,,false,1.0.0
+skopje,Skopje,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+skopje,Skopje,public_realm,Public Realm,R07,Sicurezza percepita,,%,P,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+zagreb,Zagreb,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+zagreb,Zagreb,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+zagreb,Zagreb,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+zagreb,Zagreb,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+zagreb,Zagreb,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+zagreb,Zagreb,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+zagreb,Zagreb,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+zagreb,Zagreb,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+zagreb,Zagreb,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,O*/P,P,missing,not_sourced,src-G05-osm src-L10-zagreb-zet-stops,src-G05-osm=V src-L10-zagreb-zet-stops=R,false,1.0.0
+zagreb,Zagreb,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,O*/P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+zagreb,Zagreb,transit,Transit Access,T03,Span del servizio,,ore,O*/P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+zagreb,Zagreb,transit,Transit Access,T04,Accesso alla rete frequente,,%,O*/P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+zagreb,Zagreb,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,O*/P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,O*/P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,O*/P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,O*/P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+zagreb,Zagreb,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,O*/P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,O*/P,P,missing,not_sourced,src-G05-osm src-L11-zagreb-vrtici,src-G05-osm=V src-L11-zagreb-vrtici=L,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,O*/P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,housing,Housing,H01,Densità di alloggi,,alloggi/ha,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H03,Affollamento,,rapporto e %,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H05,Vacanza e condizioni carenti,,%,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F01,Affitto su reddito,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,M,O/P,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,M,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F04,Peso della spesa energetica,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F06,Povertà relativa,,%,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,M/P,P,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,M/P,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,M/P,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,M/P,O,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",P,M,missing,not_sourced,,,false,1.0.0
+zagreb,Zagreb,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+zagreb,Zagreb,public_realm,Public Realm,R07,Sicurezza percepita,,%,P,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+bogota,Bogotá,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+bogota,Bogotá,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+bogota,Bogotá,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+bogota,Bogotá,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+bogota,Bogotá,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+bogota,Bogotá,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+bogota,Bogotá,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+bogota,Bogotá,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+bogota,Bogotá,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+bogota,Bogotá,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+bogota,Bogotá,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+bogota,Bogotá,transit,Transit Access,T03,Span del servizio,,ore,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+bogota,Bogotá,transit,Transit Access,T04,Accesso alla rete frequente,,%,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+bogota,Bogotá,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+bogota,Bogotá,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+bogota,Bogotá,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+bogota,Bogotá,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+bogota,Bogotá,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,housing,Housing,H01,Densità di alloggi,,alloggi/ha,O*,O,missing,access_blocked,src-L13-dane-cnpv-2018,src-L13-dane-cnpv-2018=I,false,1.0.0
+bogota,Bogotá,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H03,Affollamento,,rapporto e %,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H05,Vacanza e condizioni carenti,,%,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F01,Affitto su reddito,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,M,O/P,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,M,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F04,Peso della spesa energetica,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,M,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F06,Povertà relativa,,%,M,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,O*/P,P,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,O*/P,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,O*/P,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,O*/P,O,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,O*,O/P,missing,not_sourced,src-L12-dadep-espacio-publico src-G05-osm,src-L12-dadep-espacio-publico=I src-G05-osm=V,false,1.0.0
+bogota,Bogotá,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,O*,O/P,missing,not_sourced,src-L12-dadep-espacio-publico src-G05-osm,src-L12-dadep-espacio-publico=I src-G05-osm=V,false,1.0.0
+bogota,Bogotá,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,O*,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",O*,M,missing,not_sourced,,,false,1.0.0
+bogota,Bogotá,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,O*,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,O*,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,O*,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,O*,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+bogota,Bogotá,public_realm,Public Realm,R07,Sicurezza percepita,,%,O*,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+nairobi,Nairobi,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+nairobi,Nairobi,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+nairobi,Nairobi,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+nairobi,Nairobi,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+nairobi,Nairobi,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+nairobi,Nairobi,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+nairobi,Nairobi,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+nairobi,Nairobi,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+nairobi,Nairobi,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+nairobi,Nairobi,transit,Transit Access,T03,Span del servizio,,ore,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+nairobi,Nairobi,transit,Transit Access,T04,Accesso alla rete frequente,,%,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+nairobi,Nairobi,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+nairobi,Nairobi,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,housing,Housing,H01,Densità di alloggi,,alloggi/ha,O*,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,O*,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H03,Affollamento,,rapporto e %,O*,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,O*,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H05,Vacanza e condizioni carenti,,%,O*,O,missing,access_blocked,src-L14-knbs-census-2019,src-L14-knbs-census-2019=I,false,1.0.0
+nairobi,Nairobi,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,O*,O,missing,access_blocked,src-L14-knbs-census-2019,src-L14-knbs-census-2019=I,false,1.0.0
+nairobi,Nairobi,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,O*,O,missing,access_blocked,src-L14-knbs-census-2019,src-L14-knbs-census-2019=I,false,1.0.0
+nairobi,Nairobi,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,O*,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,O*,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F01,Affitto su reddito,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,M,O/P,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,M,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F04,Peso della spesa energetica,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,M,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F06,Povertà relativa,,%,M,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,M/P,P,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,M/P,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,M/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,M/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,M/P,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,M/P,O,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",P,M,missing,not_sourced,,,false,1.0.0
+nairobi,Nairobi,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+nairobi,Nairobi,public_realm,Public Realm,R07,Sicurezza percepita,,%,P,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M01,Copertura edilizia,,%,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture src-G05-osm,src-G01-ghsl=V src-G04-overture=V src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M02,FAR (Floor Area Ratio),,m²/m²,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M03,Altezza media pesata,,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M03,Altezza media pesata,mean,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M03,Altezza media pesata,p10,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M03,Altezza media pesata,p50,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M03,Altezza media pesata,p90,m,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M04,Intensità volumetrica,,m³/m²,P,P,missing,not_sourced,src-G01-ghsl src-G04-overture,src-G01-ghsl=V src-G04-overture=V,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M05,Area mediana degli isolati chiusi dalla rete,,m²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M06,Compattezza degli edifici,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,morphology,Morphology,M07,Diversità morfologica,,0–1,P,P,missing,not_sourced,src-G04-overture src-G05-osm,src-G04-overture=V src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,green_blue,Green and Blue,G01,Copertura vegetata,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+jakarta,Jakarta,green_blue,Green and Blue,G02,Copertura della classe arborea,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+jakarta,Jakarta,green_blue,Green and Blue,G03,Copertura d'acqua,,%,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+jakarta,Jakarta,green_blue,Green and Blue,G04,Residenti entro 300 m pedonali da un ingresso di verde pubblico,,%,P,P,missing,not_sourced,src-G05-osm src-G01-ghsl src-G07-worldpop,src-G05-osm=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+jakarta,Jakarta,green_blue,Green and Blue,G05,Verde pubblico per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm src-G07-worldpop,src-G05-osm=V src-G07-worldpop=V,false,1.0.0
+jakarta,Jakarta,green_blue,Green and Blue,G06,Frammentazione delle patch vegetali,,patch/km²,P,P,missing,not_sourced,src-G02-worldcover,src-G02-worldcover=V,false,1.0.0
+jakarta,Jakarta,green_blue,Green and Blue,G07,Superficie impermeabile,,%,P,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C01,Temperatura superficiale (LST),,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C02,Anomalia superficiale,,°C,P,P,missing,not_sourced,src-G03-landsat-st,src-G03-landsat-st=V,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C03,Temperatura dell'aria,,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C03,Temperatura dell'aria,mean,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C03,Temperatura dell'aria,p95,°C,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C04,Esposizione della popolazione al calore superficiale,,% popolazione,P,P,missing,not_sourced,src-G03-landsat-st src-G01-ghsl src-G07-worldpop,src-G03-landsat-st=V src-G01-ghsl=V src-G07-worldpop=V,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C05,Radiazione e ombra,,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C05,Radiazione e ombra,radiation_kwh_m2,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C05,Radiazione e ombra,shaded_share,kWh/m² e %,P,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C06,Ventilazione e comfort,,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C06,Ventilazione e comfort,pedestrian_wind,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C06,Ventilazione e comfort,utci_hours,m/s e ore,P,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,precipitation,mm/periodo e %,P,P,missing,license_pending,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+jakarta,Jakarta,climate,Urban Climate,C07,Precipitazione ed esposizione alluvionale,flood_exposure,mm/periodo e %,P,M,missing,not_sourced,src-G06-era5-land,src-G06-era5-land=V,false,1.0.0
+jakarta,Jakarta,walkability,Walkability,W01,Densità di intersezioni pedonali,,n/km²,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,walkability,Walkability,W02,Lunghezza mediana dei segmenti tra intersezioni,,m,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,walkability,Walkability,W03,Continuità della rete pedonale,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,walkability,Walkability,W04,Marciapiedi con presenza confermata,,% e copertura,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,walkability,Walkability,W05,Attraversamenti mappati,,n/km,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,walkability,Walkability,W06,Pendenza dei percorsi,,%,P,O/P,missing,access_blocked,src-G08-elevation,src-G08-elevation=I,false,1.0.0
+jakarta,Jakarta,walkability,Walkability,W07,Detour ratio,,rapporto ≥1,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,transit,Transit Access,T01,Residenti entro 500 m pedonali da una fermata,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,transit,Transit Access,T02,Frequenza del servizio,,partenze/ora,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+jakarta,Jakarta,transit,Transit Access,T03,Span del servizio,,ore,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+jakarta,Jakarta,transit,Transit Access,T04,Accesso alla rete frequente,,%,P,P,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+jakarta,Jakarta,transit,Transit Access,T05,Opportunità raggiungibili,,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,transit,Transit Access,T05,Opportunità raggiungibili,t30,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,transit,Transit Access,T05,Opportunità raggiungibili,t45,n e quota,P,P,missing,not_sourced,src-G09-gtfs-standard src-G05-osm,src-G09-gtfs-standard=V src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,transit,Transit Access,T06,Fermate e stazioni accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+jakarta,Jakarta,transit,Transit Access,T07,Viaggi con mezzi accessibili,,% e copertura,P,O,missing,not_sourced,src-G09-gtfs-standard,src-G09-gtfs-standard=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A01,Accesso alla scuola primaria,,% residenti; anche min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A02,Accesso agli asili,,%; capacità/100 bambini se nota,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A03,Accesso alla sanità primaria,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A03,Accesso alla sanità primaria,primary_care,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A03,Accesso alla sanità primaria,hospital,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A04,Accesso agli alimentari,,% e min,P,P,missing,not_sourced,src-G05-osm src-G04-overture,src-G05-osm=V src-G04-overture=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A05,Accesso alla farmacia,,% e min,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",sport,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",culture,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A06,"Accesso a sport, cultura e ricreazione",recreation,tre quote %,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,amenities,Daily Amenities,A07,Mix di prossimità,,% classi,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,housing,Housing,H01,Densità di alloggi,,alloggi/ha,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H02,Superficie abitativa per persona,,m²/persona,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H03,Affollamento,,rapporto e %,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H04,Epoca e tipologia degli alloggi,,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H04,Epoca e tipologia degli alloggi,period_class,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H04,Epoca e tipologia degli alloggi,dwelling_type,% per classe,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H05,Vacanza e condizioni carenti,,%,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H05,Vacanza e condizioni carenti,vacancy,%,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H05,Vacanza e condizioni carenti,poor_conditions,%,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H06,Prestazione energetica certificata,,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H06,Prestazione energetica certificata,epc_class_share,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H06,Prestazione energetica certificata,theoretical_intensity,% e kWh/m²/anno,M,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H07,Consumi energetici misurati,,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H07,Consumi energetici misurati,electricity,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,housing,Housing,H07,Consumi energetici misurati,gas,kWh/m²/anno,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F01,Affitto su reddito,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F02,Prezzo su reddito,,anni di reddito,M,O/P,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F03,Sovraccarico dei costi abitativi,,% famiglie,M,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F04,Peso della spesa energetica,,%,M,O/P,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F05,Reddito disponibile mediano equivalente,,valuta/persona equivalente/anno,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F06,Povertà relativa,,%,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F07,Distribuzione di prezzi e affitti,,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p50,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,affordability,Affordability,F07,Distribuzione di prezzi e affitti,p90_p10,valuta e rapporto,M,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S01,Divario di accesso,,punti percentuali,O*/P,P,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S02,Indice di dissimilarità,,0–1,O*/P,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,strict,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S03,Accessibilità in carrozzina,permissive,% e intervallo,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S04,Accesso senza gradini,,% e copertura,O*/P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,tactile_paving,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S05,Supporti per persone cieche o ipovedenti,acoustic_signals,% e copertura,O*/P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S06,Servizi economicamente accessibili,,%,O*/P,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,inclusion,Social Inclusion,S07,Partecipazione e inclusione percepita,,scala e %,O*/P,O,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,public_realm,Public Realm,R01,Spazio pubblico fruibile per abitante,,m²/persona,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,public_realm,Public Realm,R02,Quota di suolo pubblico fruibile,,%,P,O/P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,public_realm,Public Realm,R03,Continuità degli spazi pubblici,,%,P,P,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,public_realm,Public Realm,R04,Ombra dello spazio pubblico,,"%, con ora e data",P,M,missing,not_sourced,,,false,1.0.0
+jakarta,Jakarta,public_realm,Public Realm,R05,Sedute e illuminazione,,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,public_realm,Public Realm,R05,Sedute e illuminazione,benches_per_km,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,public_realm,Public Realm,R05,Sedute e illuminazione,lit_share,n/km e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,public_realm,Public Realm,R06,Bagni pubblici accessibili,,n/10.000 e %,P,O,missing,not_sourced,src-G05-osm,src-G05-osm=V,false,1.0.0
+jakarta,Jakarta,public_realm,Public Realm,R07,Sicurezza percepita,,%,P,O,missing,not_sourced,,,false,1.0.0

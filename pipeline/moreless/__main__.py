@@ -1,0 +1,177 @@
+"""CLI della pipeline: `python -m moreless <comando>`.
+
+    python -m moreless audit --all-cities
+    python -m moreless fetch --city zagreb --source src-L10-zagreb-zet-stops
+    python -m moreless build --city rotterdam --indicators G01,G02,G03
+    python -m moreless validate --release draft
+    python -m moreless export --release draft
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Any
+
+from . import audit, config, records
+from .adapters import ADAPTERS, GapError
+from .export import release as release_module
+from .indicators import registry
+from .paths import release_dir
+from .quality import validate as validate_module
+
+
+def _print(payload: Any) -> None:
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+
+
+def cmd_audit(args: argparse.Namespace) -> int:
+    path = audit.write_csv()
+    _print({"written": path, **audit.summary()})
+    if args.all_cities:
+        matrix = config.feasibility_config()["matrix"]
+        _print({"feasibility_matrix": matrix})
+    return 0
+
+
+def cmd_fetch(args: argparse.Namespace) -> int:
+    adapter = ADAPTERS.get(args.source)
+    if adapter is None:
+        _print(
+            {
+                "source_id": args.source,
+                "status": "no_adapter",
+                "detail": (
+                    "Nessun adapter registrato. Le fonti con stato I richiedono "
+                    "verifica manuale prima di scrivere un adapter."
+                ),
+                "adapters_available": sorted(ADAPTERS),
+            }
+        )
+        return 1
+    try:
+        if args.source == "src-G02-worldcover":
+            result = adapter(args.city)
+        else:
+            result = adapter()
+    except GapError as error:
+        _print(
+            {
+                "source_id": error.source_id or args.source,
+                "status": "gap",
+                "missing_reason": error.reason,
+                "detail": error.detail,
+            }
+        )
+        return 1
+    _print({"status": "ok", **result})
+    return 0
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    """Esegue solo gli indicatori con funzione registrata e input eleggibili."""
+    requested = (
+        [item.strip() for item in args.indicators.split(",") if item.strip()]
+        if args.indicators
+        else [indicator.id for indicator in config.indicators()]
+    )
+    config.city(args.city)
+
+    computed: list[str] = []
+    skipped: list[dict[str, str]] = []
+    for indicator_id in requested:
+        indicator = config.indicator(indicator_id)
+        if registry.get(indicator_id) is None:
+            skipped.append(
+                {
+                    "indicator_id": indicator_id,
+                    "reason": "compute_not_implemented",
+                    "missing_reason": records.infer_missing_reason(indicator, args.city),
+                }
+            )
+            continue
+        computed.append(indicator_id)
+
+    _print(
+        {
+            "city_id": args.city,
+            "requested": requested,
+            "computed": computed,
+            "skipped": skipped,
+            "note": (
+                "Nessun valore è stato scritto: gli indicatori senza funzione "
+                "registrata o senza input validati restano record mancanti."
+            ),
+        }
+    )
+    return 0
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    path = release_dir(args.release) / "records.json"
+    if not path.exists():
+        _print({"status": "error", "detail": f"release non trovata: {path}"})
+        return 1
+    record_list = json.loads(path.read_text(encoding="utf-8"))
+    report = validate_module.validate_records(record_list)
+    _print(report)
+    return 0 if report["invalid_records"] == 0 else 1
+
+
+def cmd_export(args: argparse.Namespace) -> int:
+    result = release_module.build_release(args.release)
+    report = validate_module.validate_records(
+        json.loads((release_dir(args.release) / "records.json").read_text(encoding="utf-8"))
+    )
+    if report["invalid_records"]:
+        _print({"status": "invalid", "validation": report})
+        return 1
+    _print(
+        {
+            "status": "ok",
+            "release_dir": result["release_dir"],
+            "counts": result["manifest"]["counts"],
+            "missing_by_reason": result["manifest"]["missing_by_reason"],
+        }
+    )
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="moreless", description="The Moreless City pipeline")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    audit_parser = sub.add_parser("audit", help="Audit del registro fonti")
+    audit_parser.add_argument("--all-cities", action="store_true")
+    audit_parser.set_defaults(func=cmd_audit)
+
+    fetch_parser = sub.add_parser("fetch", help="Acquisizione di una fonte")
+    fetch_parser.add_argument("--city", required=False, default=None)
+    fetch_parser.add_argument("--source", required=True)
+    fetch_parser.set_defaults(func=cmd_fetch)
+
+    build_parser_ = sub.add_parser("build", help="Calcolo degli indicatori eleggibili")
+    build_parser_.add_argument("--city", required=True)
+    build_parser_.add_argument("--indicators", default=None)
+    build_parser_.set_defaults(func=cmd_build)
+
+    validate_parser = sub.add_parser("validate", help="Validazione di una release")
+    validate_parser.add_argument("--release", default="draft")
+    validate_parser.set_defaults(func=cmd_validate)
+
+    export_parser = sub.add_parser("export", help="Esportazione atomica della release")
+    export_parser.add_argument("--release", default="draft")
+    export_parser.set_defaults(func=cmd_export)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
