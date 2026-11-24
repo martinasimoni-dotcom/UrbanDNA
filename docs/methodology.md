@@ -10,83 +10,225 @@ prodotto.
 
 ## 1 Cosa contiene questa release
 
-La release `draft` pubblica la **struttura** del progetto e **non contiene
-nessun valore urbano**:
-
 | Elemento | Stato |
 |---|---|
 | Città | 11, con ID immutabili |
+| Città con perimetro ufficiale acquisito | 1 (Rotterdam) |
 | Categorie | 10, con palette identitaria |
 | Indicatori di primo livello | 70 |
+| Indicatori con funzione di calcolo | 4 (G01, G02, G03, G06) |
 | Righe del contratto dati | 1177 (770 di primo livello + 407 sottoserie) |
-| Record con un valore | 0 |
-| Layer di mappa pubblicati | 0 |
-| Indicatori con funzione di calcolo registrata | 0 |
+| Record con un valore pubblicato | 4, tutti per Rotterdam |
+| Celle della griglia a 250 m pubblicate | 18.562 su 4 indicatori |
+| Layer di mappa pubblicati | 4 |
 
-Non è un difetto dell'implementazione: nessun input è stato acquisito e
-validato, quindi ogni record nasce mancante con un `missing_reason` motivato.
-Promuovere un record senza l'input corrispondente produrrebbe esattamente la
-falsa completezza che la specifica vieta.
+I 1173 record restanti sono mancanti con un motivo registrato: 1091
+`not_sourced`, 63 `license_pending`, 19 `access_blocked`. Dieci dimensioni su
+dieci restano visibili nell'interfaccia; nove su dieci non hanno alcun valore, e
+lo dichiarano.
 
-Distribuzione dei motivi di lacuna nella release corrente:
+## 2 Fase 2: la catena di acquisizione eseguita
 
-| Motivo | Record | Significato |
+### 2.1 Il perimetro viene prima di tutto
+
+Nessun indicatore raster è calcolabile senza un AOI, e un AOI richiede un
+confine. L'ordine seguito è stato: confine ufficiale → copertura del suolo →
+griglia → indicatori → pubblicazione.
+
+L'URL del file CBS non è stato costruito per convenzione: è stato risolto
+leggendo la pagina ufficiale della Wijk- en Buurtkaart 2024, che pubblica
+`WijkBuurtkaart_2024_v2.zip` (104 MB, GeoPackage) e dichiara la condizione di
+riuso, cioè la citazione di CBS e Kadaster. La fonte è registrata come
+`src-L17-cbs-wijkbuurtkaart-2024`, distinta dalla tabella statistica 85984NED
+(L01), perché sono due prodotti diversi.
+
+Il GeoPackage viene letto con `sqlite3` più Shapely, senza GeoPandas né Fiona: un
+GeoPackage è un database SQLite e i nomi dei layer si leggono da
+`gpkg_contents`, non si indovinano. Questo tiene la pipeline installabile anche
+dove le ruote geospaziali non esistono.
+
+### 2.2 Due righe per comune, e una è tutta soppressa
+
+Il layer `gemeenten` contiene **due** righe per Rotterdam:
+
+| Riga | Area geometrica | Attributi |
 |---|---|---|
-| `not_sourced` | 1095 | Fonte individuata ma nessun file scaricato e validato |
-| `license_pending` | 63 | Licenza o condizioni di riuso non accertate |
-| `access_blocked` | 19 | Pagina ufficiale irraggiungibile (403, 502, timeout) |
+| parte statistica | 294,03 km² | reali (670.610 abitanti, 324.597 alloggi) |
+| acqua esterna | 30,11 km² | tutti a `-99997` |
 
-## 2 Decisioni che modificano le formule
+`-99997` è un codice di soppressione del produttore, non un numero: trattarlo
+come valore darebbe aree e popolazioni negative. Viene letto come `null`.
 
-### 2.1 Centro delle città
+**Decisione che cambia i denominatori**: il perimetro di analisi è la sola parte
+statistica (294,03 km²). L'acqua esterna entra nel perimetro amministrativo
+(324,14 km²) ma non nei denominatori, perché è una superficie senza popolazione e
+senza statistiche.
 
-La specifica richiede che il centro derivi dalla geometria del perimetro. Nessun
-perimetro ufficiale è acquisito, quindi `center` resta `null` per tutte e undici
-le città. L'interfaccia posiziona i marker su `label_point`, un **punto di
-etichetta approssimato** marcato `evidence_type: proxy` e
-`provenance: approximate_label_point`. Non è un centroide e non va usato per
-calcoli: serve solo a collocare un'etichetta nella mappa mondiale.
+**Controllo di massa**: 294,03 + 30,11 = 324,14 km², che riproduce
+`oppervlakte_totaal_in_ha` con uno scarto di 0,41 ha su 32.414. L'adapter
+rifiuta di salvare l'AOI se lo scarto supera un ettaro.
 
-### 2.2 CRS di analisi per città
+### 2.3 A_land non è l'area del perimetro
+
+L'area ufficiale di terra è 218,42 km², mentre il perimetro di analisi misura
+294,03 km²: la differenza sono 75,6 km² di acque interne, porto compreso.
+Confondere i due valori gonfierebbe del 35% il denominatore di ogni indicatore
+di copertura.
+
+`A_land` viene quindi derivato dalla classificazione del suolo, come area valida
+meno la classe acqua, e **confrontato** con il valore ufficiale come controllo di
+qualità, non corretto su di esso:
+
+| Grandezza | Valore |
+|---|---|
+| A_land da WorldCover | 219,83 km² |
+| A_land ufficiale CBS | 218,42 km² |
+| Scarto | +0,65% |
+
+Uno scarto sotto l'uno percento fra una classificazione satellitare a 10 m e una
+misura catastale è un risultato atteso, e il fatto che sia piccolo è la prova che
+riproiezione, ritaglio e conteggio sono allineati. Lo scarto resta pubblicato nel
+manifest: non viene assorbito.
+
+### 2.4 Nomi delle tile risolti, non indovinati
+
+Le tile WorldCover sono distribuite su un prefisso S3. La convenzione di
+denominazione potrebbe cambiare fra release, e indovinarla produrrebbe 404
+silenziosi o, peggio, il file di un'altra epoca. L'adapter elenca il bucket
+pubblico, mette in cache il listing e risolve il nome della tile che serve; se
+una tile richiesta dall'AOI non compare nel listing, dichiara una lacuna.
+
+Per Rotterdam serve una sola tile, `N51E003`, 54,6 MB, con SHA256 registrato.
+
+### 2.5 Conteggi nel CRS metrico, non in gradi
+
+Il raster arriva in EPSG:4326. Prima di contare qualunque pixel viene
+riproiettato in EPSG:28992, il CRS metrico locale di Rotterdam, con **nearest
+neighbour**, perché è un raster categorico e una media di codici di classe non
+significa nulla.
+
+La griglia di destinazione è allineata a multipli di 250 m nel CRS di analisi,
+così ogni cella contiene esattamente 25×25 pixel da 10 m: nessun pixel viene
+spalmato fra due celle. La rasterizzazione dell'AOI produce 2.940.356 pixel
+interni, cioè 294,04 km² contro i 294,03 km² della geometria: la maschera è
+fedele al perimetro.
+
+### 2.6 Denominatori distinti per indicatore
+
+| Indicatore | Numeratore | Denominatore | Valore per Rotterdam |
+|---|---|---|---|
+| G01 copertura vegetata | classi 10, 20, 30, 40, 90, 95, 100 | superficie terrestre valida | 44,45% |
+| G02 copertura arborea | classe 10 | superficie terrestre valida | 19,89% |
+| G03 copertura d'acqua | classe 80 | area valida **totale** | 25,24% |
+| G06 frammentazione | patch vegetali | A_land in km² | 35,59 patch/km² |
+
+G03 usa un denominatore diverso da G01 e G02, come prescrive il catalogo.
+Usare lo stesso per tutti darebbe numeri plausibili e sbagliati.
+
+G01 **include i coltivi** (classe 40, 1,79% dell'area): è una scelta del
+catalogo e l'interfaccia la dichiara, perché "verde" e "vegetazione agricola"
+non sono la stessa cosa per chi legge una mappa urbana.
+
+### 2.7 Celle pubblicate e celle in lacuna
+
+Delle 5.081 celle che intersecano l'AOI, 5.008 superano le soglie di
+pubblicazione e 73 no. Le soglie sono progettuali e da validare con analisi di
+sensibilità:
+
+- copertura minima dell'80% della parte interna all'AOI con classificazione
+  valida;
+- almeno 25 pixel di AOI nella cella, cioè il 4% della sua superficie, perché
+  una scheggia di perimetro produce un valore rumoroso.
+
+Per G01 le celle con valore sono 4.518 e 563 restano in lacuna: oltre alle 73
+sotto soglia, sono celle **interamente d'acqua**, dove la superficie terrestre è
+zero. Il denominatore nullo produce `null`, non 0%: non esiste terra su cui
+misurare il verde. È lo stesso motivo per cui G06 è nullo in quelle celle,
+mentre G03 vale 100%.
+
+### 2.8 G06 e il taglio al bordo della cella
+
+Le patch vegetali si contano con connettività a 8 vicini e area minima di 100 m²,
+che a 10 m di risoluzione è un pixel. Le patch vengono **tagliate al bordo della
+cella**: una macchia che attraversa due celle viene contata in entrambe. È la
+convenzione dichiarata per il supporto di cella; il valore cittadino, 35,59
+patch/km², è invece calcolato su tutto l'AOI con 7.824 patch e non è la media
+delle celle.
+
+### 2.9 Un bug trovato dalla validazione
+
+La validazione dei file per cella, aggiunta prima della pubblicazione, ha
+intercettato un difetto reale: numeratori e denominatori venivano arrotondati a
+un decimale fisso. Per G06 il denominatore è l'area di una cella in km², cioè
+circa 0,0287, che arrotondato diventa `0.0`. La release avrebbe pubblicato 1.473
+celle con un denominatore zero accanto a un valore valido.
+
+La correzione arrotonda a sei cifre significative invece che a decimali fissi,
+perché le quattro grandezze vivono su scale che differiscono di sei ordini di
+grandezza. Il caso è coperto da un test di regressione.
+
+## 3 Decisioni che modificano le formule
+
+### 3.1 Centro delle città
+
+Il centro deve derivare dalla geometria. Per Rotterdam è ora il centroide del
+perimetro di analisi, 4,3046 E 51,9269 N, marcato
+`centroid_of_analysis_geometry`. È sensibilmente a ovest del punto di etichetta
+usato prima (4,4777 E) perché il comune si estende lungo il porto fino a
+Maasvlakte: è esattamente il tipo di errore che il punto di etichetta proxy
+poteva introdurre, e per cui era marcato come proxy.
+
+Le altre dieci città non hanno perimetro, quindi `center` resta `null` e
+l'interfaccia usa `label_point`, dichiarato proxy. La mappa mondiale distingue i
+due casi nella didascalia e nella tabella.
+
+I config non vengono riscritti dalla pipeline: `boundary_version` e `center`
+restano `null` in `config/cities.yml`, e il valore acquisito vive
+nell'artefatto AOI in `data/processed/aoi/`. Rotterdam dichiara soltanto
+`acquired_by_adapter`.
+
+### 3.2 CRS di analisi per città
 
 Le aree non si calcolano in EPSG:4326 né in EPSG:3857. Ogni città dichiara un
-CRS metrico locale in `config/cities.yml`. Dove esiste un sistema nazionale
-consolidato è stato preferito (Rotterdam EPSG:28992, Kraków EPSG:2180, Zagreb
-EPSG:3765, Singapore EPSG:3414, São Paulo EPSG:31983); altrove è stata scelta la
-zona UTM corrispondente (Tirana e Skopje EPSG:32634, Bogotá EPSG:32618, Nairobi
-EPSG:32737, Jakarta EPSG:32748, Barcelona EPSG:25831). Queste scelte vanno
-riviste con il perimetro ufficiale alla mano: una zona UTM ai margini introduce
-distorsioni che per ora non sono state quantificate.
+CRS metrico locale. Dove esiste un sistema nazionale consolidato è stato
+preferito (Rotterdam EPSG:28992, Kraków EPSG:2180, Zagreb EPSG:3765, Singapore
+EPSG:3414, São Paulo EPSG:31983); altrove è stata scelta la zona UTM
+corrispondente. Queste scelte vanno riviste con il perimetro alla mano: per
+Rotterdam il CRS dichiarato coincide con quello del file CBS, e l'adapter si
+rifiuta di procedere se i due divergono.
 
-### 2.3 Griglia
+### 3.3 Griglia
 
-Celle di 250 m con analisi di sensibilità a 500 m, origine fissata dalla regola
-`snap_to_multiples_of_250m_in_city_analysis_crs` e versionata come
-`grid-1.0.0`. La regola è dichiarata come tale perché l'origine assoluta dipende
-dal CRS di ciascuna città: non esiste una griglia comune alle undici città, e il
-confronto internazionale avviene fra indicatori con definizioni omogenee, non
-fra celle geometricamente identiche.
+Celle di 250 m con sensibilità a 500 m, origine allineata a multipli di 250 m nel
+CRS di analisi, versione `grid-1.0.0`. Gli ID di cella derivano dalle coordinate
+assolute (`g250-273-1786`), non dalla posizione nel bbox: restano stabili fra
+release anche se il perimetro cambia, come richiede il join fra tile e dettaglio.
 
-### 2.4 Righe di primo livello e sottoserie
+Non esiste una griglia comune alle undici città: il confronto internazionale
+avviene fra indicatori con definizioni omogenee, non fra celle geometricamente
+identiche.
+
+### 3.4 Righe di primo livello e sottoserie
 
 La specifica chiede 770 righe città × indicatore e righe *aggiuntive* per le
-sottoserie. L'implementazione mantiene quindi sempre la riga di primo livello
-(`subseries: null`) e aggiunge una riga per ciascuna sottoserie dichiarata nel
-catalogo — anche quando la sottoserie scompone completamente l'indicatore, come
-in C07 (precipitazione ed esposizione alluvionale) o H07 (elettricità e gas).
+sottoserie. La riga di primo livello (`subseries: null`) resta sempre presente.
 
-### 2.5 Sottoserie con natura diversa dall'indicatore
+Quando un indicatore viene calcolato, il suo segnaposto mancante viene
+**sostituito**, non affiancato: l'abbinamento ignora `period` e
+`method_version`, perché il segnaposto nasce senza periodo mentre il record
+calcolato porta quello del fenomeno. Confrontare la chiave completa lascerebbe in
+release due righe per lo stesso indicatore, una vuota e una piena.
 
-C07 è l'unico indicatore in cui due sottoserie hanno natura diversa: il ramo
+### 3.5 Sottoserie con natura diversa dall'indicatore
+
+C07 è l'unico indicatore con due sottoserie di natura diversa: il ramo
 precipitazione è P da ERA5-Land, il ramo esposizione alluvionale è M senza mappa
-di hazard, scenario e tempo di ritorno. Il catalogo lo registra a livello di
-sottoserie (`evidence_default` e `default_missing_reason` per singola serie), non
-a livello di indicatore, così il ramo disponibile non eredita la lacuna
-dell'altro e viceversa.
+di hazard. Il catalogo lo registra a livello di sottoserie, così il ramo
+disponibile non eredita la lacuna dell'altro.
 
-### 2.6 Indicatori strutturalmente mancanti
+### 3.6 Indicatori strutturalmente mancanti
 
-Sette indicatori restano `M` per limite metodologico, non per mancanza di
+Sette indicatori restano `M` per limite metodologico, non per mancata
 acquisizione, e lo restano in tutte le città anche dopo il download delle fonti:
 
 | ID | Perché |
@@ -100,90 +242,120 @@ acquisizione, e lo restano in tutte le città anche dopo il download delle fonti
 | R04 | L'ombra non si deduce dalla copertura arborea |
 
 `infer_missing_reason` dà priorità a questi limiti su qualunque stato di
-accesso, perché un download non li risolve.
+accesso, perché un download non li risolve. In particolare G07 resta M **anche
+ora** che WorldCover è acquisito: la classe built-up è il 39,96% dell'area di
+Rotterdam, ma "costruito" non è "impermeabile".
 
-### 2.7 Pertinenza delle fonti locali
+### 3.7 Pertinenza delle fonti locali
 
 Una fonte locale non vale per le altre città: `applicable_sources` filtra per
 `city_ids`, altrimenti citare L11 (asili di Zagabria) renderebbe A02
 apparentemente fattibile a Nairobi. È coperto da test.
 
-### 2.8 Zero e null
+### 3.8 Zero e null
 
 Un conteggio pari a zero è ammesso solo con copertura dichiarata: la validazione
-rifiuta `value: 0` senza `coverage_fraction`. Nessun POI in OSM significa nessun
-POI mappato, non assenza certa di servizi.
+rifiuta `value: 0` senza `coverage_fraction`. Nelle celle pubblicate uno zero è
+una misura reale, per esempio G02 a zero dove non c'è un solo pixel di chioma, e
+la copertura della cella è registrata accanto al valore.
 
-## 3 Accessibilità
+## 4 Accessibilità
 
 I profili in `config/accessibility_profiles.yml` hanno stato
 `draft_requires_expert_review` e non sono utilizzabili in produzione: nessuna
 soglia proposta è una certificazione normativa. Il profilo `wheelchair` non
-dichiara alcuna velocità, perché riusare i 4.8 km/h del profilo pedonale
-ordinario sarebbe un errore di sostanza.
+dichiara alcuna velocità, perché riusare i 4,8 km/h del profilo pedonale
+sarebbe un errore di sostanza.
 
 Ignoto resta ignoto: nello scenario stretto gli attributi sconosciuti sono
 esclusi, nel permissivo sono inclusi, e in nessuno dei due un elemento non
 conforme diventa raggiungibile. La coppia stretto/permissivo è un **intervallo
 informativo, non probabilistico**. Il profilo per persone cieche o ipovedenti ha
-attributi e rilievi propri e non riusa quello wheelchair.
+attributi propri e non riusa quello wheelchair.
 
-## 4 Confronto e indice
+## 5 Confronto e indice
 
 Il confronto fra città viene **rifiutato** quando differiscono versione di
 metodo, periodo del fenomeno, unità o supporto nativo, oppure quando meno di due
-città hanno un valore pubblicato. È implementato in `compatibility()` e coperto
-da test.
+città hanno un valore pubblicato. Oggi solo Rotterdam ha valori, quindi ogni
+confronto è rifiutato per quest'ultimo motivo: è il comportamento corretto.
 
-L'Urban Quality Index è disattivato e non implementato, come previsto dal primo
-rilascio. La normalizzazione descrittiva `robust_normalise` esiste nel modulo
-matematico ma non è usata da nessun artefatto: quando q95 = q05 restituisce
-`null`, cioè dichiara la variabile costante invece di produrre una classifica.
-Nessun ranking delle undici città è previsto prima dell'armonizzazione.
+L'Urban Quality Index è disattivato e non implementato. La normalizzazione
+descrittiva `robust_normalise` esiste nel modulo matematico ma non è usata da
+nessun artefatto: con q95 uguale a q05 restituisce `null`, cioè dichiara la
+variabile costante invece di produrre una classifica. Nessun ranking delle undici
+città è previsto prima dell'armonizzazione.
 
-## 5 Scelte dell'interfaccia
+## 6 Scelte dell'interfaccia
 
-- **Basemap**: MapLibre non fornisce una basemap globale di produzione. Senza
-  `VITE_BASEMAP_STYLE_URL` la mappa usa uno stile vuoto dichiarato
-  nell'interfaccia. Non è stato inserito nessun servizio di tile di default, per
-  non vincolare il progetto a condizioni d'uso non lette.
-- **Perimetro**: non viene disegnata nessuna bounding box al posto del confine,
-  perché una bounding box non è la città. La mappa urbana dichiara il perimetro
-  come non acquisito.
-- **Dato mancante**: grigio tratteggiato con il testo "Dato non disponibile" più
-  il motivo. Le bande del DNA senza dati mostrano una traccia tratteggiata
-  vuota, mai una barra piena né uno zero.
+- **Basemap**: senza `VITE_BASEMAP_STYLE_URL` la mappa usa uno stile vuoto
+  dichiarato nell'interfaccia. Nessun servizio di tile di default, per non
+  vincolare il progetto a condizioni d'uso non lette.
+- **Una sola sorgente per città**: la geometria della griglia è un file,
+  riusato dai quattro indicatori. Nelle proprietà di ogni cella viaggiano l'ID e
+  i valori pubblicati; unità, fonte, periodo e metodo stanno una volta sola nel
+  manifest e nei file di dettaglio. Cambiare indicatore aggiorna filtri ed
+  espressioni di colore, non riscarica le celle.
+- **Dato mancante in mappa**: una cella senza valore non ha la proprietà
+  corrispondente, viene esclusa dal filtro della scala e disegnata in grigio con
+  bordo tratteggiato. Resta cliccabile, perché il motivo della lacuna è parte del
+  risultato.
+- **Scale**: sequenziali, con break fissi per le percentuali e sui quantili delle
+  celle pubblicate per le altre unità. La base dei break è dichiarata nella
+  legenda, perché i quantili dipendono da questa release.
 - **Colore**: la palette identifica le dimensioni e non è una scala basso–alto;
-  ogni categoria porta sempre ID e etichetta accanto al colore.
+  ogni categoria porta sempre ID ed etichetta accanto al colore.
+- **Selezione**: `feature-state` per la cella attiva, così cambiare indicatore
+  non perde la selezione; la cella sta nella URL e un link la ripristina.
+- **Perimetro**: non viene disegnata nessuna bounding box al posto del confine.
 - **Landing**: la struttura DNA è etichettata "Schema illustrativo"; la geometria
-  è deterministica e non deriva da dati, così non può essere letta come un
-  valore.
+  è deterministica e non deriva da dati.
 - **Stati distinti**: caricamento, errore di rete e assenza di dato hanno tre
-  presentazioni diverse. Un errore `fetch` non viene mai mostrato come "nessun
-  dato".
-- **Fallback**: vista tabellare sempre disponibile, attivata automaticamente
-  quando WebGL non è disponibile.
+  presentazioni diverse.
+- **Fallback**: vista tabellare sempre disponibile, automatica senza WebGL.
 
-## 6 Cosa manca per la Fase 2
+## 7 Release atomica su Windows
+
+Il primo tentativo di pubblicazione è fallito con `PermissionError` perché il
+server di sviluppo teneva aperta la directory `public/`. Lo scambio ora sposta la
+release precedente da parte, mette la nuova al suo posto e solo allora cancella
+la vecchia, con pochi tentativi ravvicinati sui lock temporanei e un rollback se
+il secondo spostamento non riesce. Una release parziale è lo scenario che la
+pubblicazione atomica deve escludere.
+
+## 8 Cosa manca per la Fase 3
 
 In ordine di dipendenza:
 
-1. Confine amministrativo ufficiale per almeno una città, con versione. Senza
-   AOI nessun adapter raster può selezionare le tile.
-2. Popolazione (GHSL o WorldPop, scelta dichiarata e non alternata fra
-   quartieri) come denominatore di ogni indicatore di accesso.
-3. WorldCover 2021 v200 sull'AOI per G01–G03 e G06: è il primo layer previsto e
-   l'indicatore comune della prima mappa.
-4. Snapshot OSM o Overture congelato per la rete e i servizi, con
-   deduplicazione dichiarata.
-5. Tile raster XYZ o PMTiles per il browser: un COG non va passato a un normale
-   source raster MapLibre.
+1. **Popolazione di riferimento** (GHSL GHS-POP o WorldPop, scelta dichiarata e
+   non alternata fra quartieri): è il denominatore di G04, G05, C04 e di ogni
+   indicatore di accesso. È il prossimo passo con il maggior effetto.
+2. **GHSL** per M01, M03 e M04: la morfologia è la dimensione con il percorso
+   globale più diretto dopo la copertura del suolo.
+3. **Snapshot OSM o Overture** congelato per rete e servizi, con deduplicazione
+   dichiarata: sblocca W01–W03, A01–A07 e T01.
+4. **Statistiche CBS** per Rotterdam: il file L17 già scaricato contiene
+   `woningvoorraad`, `percentage_onbewoond`, `gemiddeld_aardgasverbruik` e
+   `gemiddelde_elektriciteitslevering` a livello di buurt, cioè H01, H05 e H07
+   su unità statistica nativa. Vanno pubblicati sul loro supporto, non
+   trasferiti alle celle.
+5. **Altre città**: il perimetro è il collo di bottiglia. Zagreb e Barcelona
+   sono le candidate successive per fonti locali verificate.
+6. **PMTiles** al posto del GeoJSON quando le città pubblicate saranno più di
+   due: 1,5 MB per città è accettabile, undici no.
 
-## 7 Limiti di questa verifica
+## 9 Limiti di questa verifica
 
-L'audit del 23 novembre 2026 ha letto pagine, schede e documentazione; non ha
-eseguito bulk download, non ha usato credenziali LTA o CDS e non ha validato
-statisticamente alcun corpus. Dieci fonti su venticinque hanno accesso
-incompleto o licenza non accertata. L'audit va rieseguito prima della prima
-release e a ogni aggiornamento dei dati, con snapshot e changelog: una modifica
-al metodo o a una fonte non deve riscrivere silenziosamente vecchie mappe.
+L'audit delle fonti è del 23 novembre 2026 e non garantisce la disponibilità
+futura dei servizi. Dieci fonti su ventisei hanno accesso incompleto o licenza
+non accertata. Nessuna acquisizione autenticata (LTA, CDS) è stata eseguita.
+
+I valori pubblicati riguardano **una sola città e quattro indicatori su
+settanta**, da una classificazione satellitare, quindi `proxy`. Non sono stati
+confrontati con rilievi locali di verde urbano, non c'è analisi di sensibilità
+sulla griglia a 500 m e le soglie di pubblicazione non sono state validate. Il
+confronto con l'area terrestre ufficiale è l'unico controllo esterno eseguito.
+
+L'audit va rieseguito prima di ogni release, con snapshot e changelog: una
+modifica al metodo o a una fonte non deve riscrivere silenziosamente vecchie
+mappe.

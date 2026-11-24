@@ -7,7 +7,7 @@
  * degli indicatori pubblicati.
  */
 
-import { categoryStatus, findRecord, useStore } from "../data/store";
+import { categoryStatus, cellRecord, findRecord, useStore } from "../data/store";
 import type { Category, Release } from "../data/types";
 import { IndicatorDetail } from "./IndicatorDetail";
 
@@ -20,6 +20,7 @@ interface Props {
 export function DNAProfile({ release, cityId, areaId }: Props) {
   const expandedCategory = useStore((state) => state.expandedCategory);
   const toggleCategory = useStore((state) => state.toggleCategory);
+  const isCell = areaId !== "city";
 
   return (
     <section className="dna-profile" aria-labelledby="dna-profile-title">
@@ -29,6 +30,13 @@ export function DNAProfile({ release, cityId, areaId }: Props) {
         mostrano quanti indicatori hanno un valore pubblicato e, per ciascuno, la
         natura del dato.
       </p>
+      {isCell ? (
+        <p className="notice notice--inline">
+          Profilo della cella <code>{areaId}</code> della griglia a{" "}
+          {release.manifest.grid.size_m} m. Gli indicatori calcolati su altri
+          supporti restano al totale cittadino e lo dichiarano.
+        </p>
+      ) : null}
 
       <ul className="bands">
         {release.catalogue.categories.map((category) => (
@@ -62,7 +70,24 @@ function Band({
   expanded: boolean;
   onToggle: () => void;
 }) {
-  const status = categoryStatus(release, cityId, category, areaId);
+  const cellDetails = useStore((state) => state.cellDetails);
+
+  /**
+   * Record da mostrare per un indicatore.
+   *
+   * Con una cella selezionata si usa il record ricomposto dal dettaglio; se
+   * quell'indicatore non è calcolato su griglia si ricade sul totale
+   * cittadino, perché inventare un valore per cella sarebbe falso.
+   */
+  const recordFor = (indicatorId: string) => {
+    if (areaId !== "city") {
+      const fromCell = cellRecord(cellDetails[`${cityId}/${indicatorId}`], areaId);
+      if (fromCell) return fromCell;
+    }
+    return findRecord(release, cityId, indicatorId, null, "city");
+  };
+
+  const status = categoryStatus(release, cityId, category, areaId, recordFor);
   const panelId = `band-panel-${category.key}`;
   const empty = status.withValue === 0;
 
@@ -106,10 +131,10 @@ function Band({
               release={release}
               category={category}
               indicator={indicator}
-              record={findRecord(release, cityId, indicator.id, null, areaId)}
+              record={recordFor(indicator.id)}
               subseriesRecords={indicator.subseries.map((sub) => ({
                 subseries: sub,
-                record: findRecord(release, cityId, indicator.id, sub.id, areaId),
+                record: findRecord(release, cityId, indicator.id, sub.id, "city"),
               }))}
             />
           ))}

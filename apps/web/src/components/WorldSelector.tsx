@@ -1,10 +1,10 @@
 /**
  * Mappa mondiale con gli undici marker.
  *
- * Ogni marker riporta nome, stato di elaborazione e copertura. I marker sono
- * posizionati sul `label_point` della città, che è un punto di etichetta
- * approssimato (proxy) e non il centroide del perimetro: il perimetro ufficiale
- * non è acquisito per nessuna città e la didascalia lo dichiara.
+ * Ogni marker riporta nome, stato di elaborazione e copertura. La posizione è
+ * il centroide della geometria quando il perimetro ufficiale è stato acquisito,
+ * e altrimenti il `label_point`, che è un punto di etichetta approssimato e
+ * marcato proxy. La didascalia dichiara quale dei due si sta guardando.
  *
  * La vista tabellare non è un ripiego per browser rotti: è un'alternativa
  * sempre disponibile alla mappa, usabile da tastiera.
@@ -36,6 +36,9 @@ export function WorldSelector({ release, onSelect }: Props) {
 
     for (const city of release.cities) {
       const status = cityStatus(release, city.id);
+      // Centroide della geometria quando il perimetro e stato acquisito,
+      // altrimenti punto di etichetta proxy: i due non si confondono.
+      const point = city.center ?? city.label_point;
       const element = document.createElement("button");
       element.type = "button";
       element.className = "marker";
@@ -56,7 +59,7 @@ export function WorldSelector({ release, onSelect }: Props) {
 
       markersRef.current.push(
         new maplibregl.Marker({ element, anchor: "left" })
-          .setLngLat([city.label_point.lon, city.label_point.lat])
+          .setLngLat([point.lon, point.lat])
           .addTo(map),
       );
     }
@@ -75,9 +78,10 @@ export function WorldSelector({ release, onSelect }: Props) {
         <div>
           <h2 id="world-title">Undici città</h2>
           <p className="muted">
-            I marker usano un punto di etichetta approssimato, non il centroide
-            del perimetro: nessun confine amministrativo ufficiale è stato
-            acquisito in questa release.
+            Dove il confine ufficiale è stato acquisito il marker sta sul
+            centroide del perimetro; altrove su un punto di etichetta
+            approssimato, marcato proxy. Non sono la stessa cosa: la tabella
+            distingue le città con e senza perimetro.
           </p>
         </div>
         <label className="toggle">

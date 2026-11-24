@@ -28,7 +28,7 @@ from .. import config
 from ..paths import raw_dir
 
 USER_AGENT = "MorelessCity-pipeline/1.0 (+ricerca urbana; contatto nel README)"
-TIMEOUT_S = 60
+TIMEOUT_S = 120
 MAX_ATTEMPTS = 3
 BACKOFF_BASE_S = 2.0
 
@@ -74,7 +74,8 @@ def looks_like_html(data: bytes) -> bool:
     return any(head.startswith(prefix.lower()) for prefix in HTML_SNIFF_PREFIXES)
 
 
-def _request(url: str) -> tuple[bytes, str | None]:
+def http_get(url: str, *, source_id: str = "") -> tuple[bytes, str | None]:
+    """GET con retry limitati, backoff e timeout. Nessun tentativo illimitato."""
     last_error: Exception | None = None
     for attempt in range(1, MAX_ATTEMPTS + 1):
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -85,7 +86,63 @@ def _request(url: str) -> tuple[bytes, str | None]:
             last_error = error
             if attempt < MAX_ATTEMPTS:
                 time.sleep(BACKOFF_BASE_S ** attempt)
-    raise GapError("", "download_failed", f"{url}: {last_error}")
+    raise GapError(source_id, "download_failed", f"{url}: {last_error}")
+
+
+def _request(url: str) -> tuple[bytes, str | None]:
+    return http_get(url)
+
+
+def fetch_url(
+    url: str,
+    *,
+    source_id: str,
+    subdir: str | None = None,
+    expect_html: bool = False,
+) -> FetchResult:
+    """Scarica un URL già risolto da un listing o da una pagina ufficiale.
+
+    Serve per le fonti in cui una sola `resource_url` non basta, come le tile di
+    un raster globale. L'URL deve arrivare da una risoluzione verificabile: qui
+    non si costruiscono nomi di file.
+    """
+    target_dir = raw_dir(source_id) / subdir if subdir else raw_dir(source_id)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / _filename_from_url(url)
+    meta_path = target.with_suffix(target.suffix + ".meta.json")
+
+    if target.exists() and meta_path.exists():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        # La cache è immutabile: si fida dell'hash registrato invece di
+        # rileggere centinaia di megabyte a ogni avvio della pipeline.
+        if meta.get("bytes") == target.stat().st_size:
+            return FetchResult(**{**meta, "from_cache": True})
+
+    data, content_type = http_get(url, source_id=source_id)
+    if not data:
+        raise GapError(source_id, "download_failed", f"risposta vuota per {url}")
+    if looks_like_html(data) and not expect_html:
+        raise GapError(
+            source_id,
+            "download_failed",
+            f"la risposta per {url} è una pagina HTML, non il file dati atteso",
+        )
+
+    result = FetchResult(
+        source_id=source_id,
+        resource_url=url,
+        path=str(target),
+        sha256=_sha256(data),
+        bytes=len(data),
+        content_type=content_type,
+        downloaded_at=_utcnow(),
+        from_cache=False,
+    )
+    target.write_bytes(data)
+    meta = asdict(result)
+    meta.pop("from_cache")
+    meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    return result
 
 
 def fetch(

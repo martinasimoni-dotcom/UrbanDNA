@@ -7,6 +7,10 @@ solo dopo si aggiorna il puntatore `active.json`.
 Il frontend non contiene il catalogo degli indicatori né il registro fonti: li
 legge da qui, così una modifica a `config/*.yml` non può divergere dalla
 visualizzazione.
+
+L'esportazione NON calcola: unisce i bundle già prodotti da `moreless build` ai
+record mancanti generati dal contratto dati. Un record calcolato sostituisce
+quello mancante solo sulla sua chiave esatta.
 """
 
 from __future__ import annotations
@@ -14,14 +18,18 @@ from __future__ import annotations
 import csv
 import json
 import shutil
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .. import config, records
 from ..adapters import ADAPTERS
-from ..indicators import registry
+from ..geometry import aoi as aoi_module
+from ..indicators import registry, store
 from ..paths import DOCS_DIR, RELEASES_DIR, release_dir
+from ..quality import validate as validate_module
+from . import layers as layers_module
 
 ARTEFACTS = (
     "manifest.json",
@@ -46,41 +54,68 @@ def _write_json(path: Path, payload: Any) -> None:
 def build_cities_payload() -> list[dict[str, Any]]:
     """Città per l'interfaccia, con lo stato reale del perimetro.
 
-    `center` resta null finché il perimetro ufficiale non è acquisito: la mappa
-    mondiale usa `label_point`, dichiarato come punto di etichetta proxy.
+    Quando l'AOI è stato acquisito, `center` è il centroide della geometria di
+    analisi: un valore derivato, che sostituisce il punto di etichetta proxy
+    usato finché il perimetro non esiste.
     """
     payload: list[dict[str, Any]] = []
     for city in config.cities():
         perimeter = city.get("perimeter") or {}
-        payload.append(
-            {
-                "id": city["id"],
-                "name": city["name"],
-                "country": city["country"],
-                "country_code": city.get("country_code"),
-                "timezone": city["timezone"],
-                "analysis_crs": city["analysis_crs"],
-                "territorial_code": city.get("territorial_code"),
-                "perimeter": {
-                    "kind": perimeter.get("kind"),
-                    "official_boundary": perimeter.get("official_boundary"),
-                    "boundary_version": perimeter.get("boundary_version"),
-                    "missing_reason": perimeter.get("missing_reason"),
-                    "includes_islands": perimeter.get("includes_islands"),
-                    "note": (perimeter.get("note") or "").strip() or None,
-                    "candidate_source_ids": perimeter.get("candidate_source_ids") or [],
-                },
-                "center": city.get("center"),
-                "label_point": city.get("label_point"),
-                "local_source_ids": city.get("local_source_ids") or [],
+        aoi = aoi_module.load(city["id"])
+
+        entry: dict[str, Any] = {
+            "id": city["id"],
+            "name": city["name"],
+            "country": city["country"],
+            "country_code": city.get("country_code"),
+            "timezone": city["timezone"],
+            "analysis_crs": city["analysis_crs"],
+            "territorial_code": city.get("territorial_code"),
+            "perimeter": {
+                "kind": perimeter.get("kind"),
+                "official_boundary": perimeter.get("official_boundary"),
+                "boundary_version": perimeter.get("boundary_version"),
+                "missing_reason": perimeter.get("missing_reason"),
+                "includes_islands": perimeter.get("includes_islands"),
+                "note": (perimeter.get("note") or "").strip() or None,
+                "candidate_source_ids": perimeter.get("candidate_source_ids") or [],
+            },
+            "center": city.get("center"),
+            "label_point": city.get("label_point"),
+            "local_source_ids": city.get("local_source_ids") or [],
+        }
+
+        if aoi is not None:
+            entry["perimeter"] = {
+                **entry["perimeter"],
+                "kind": aoi.boundary_kind,
+                "official_boundary": aoi.source_id,
+                "boundary_version": aoi.boundary_version,
+                "missing_reason": None,
+                "evidence_type": aoi.evidence_type,
+                "analysis_area_km2": round(aoi.analysis_area_m2 / 1e6, 3),
+                "admin_area_km2": round(aoi.admin_area_m2 / 1e6, 3),
+                "official_areas_ha": aoi.official_areas_ha,
+                "analysis_perimeter_rule": aoi.qa.get("analysis_perimeter_rule"),
+                "a_land_note": aoi.qa.get("a_land_note"),
+                "mass_balance_delta_ha": aoi.qa.get("mass_balance_delta_ha"),
+                "acquired_at": aoi.acquired_at,
             }
-        )
+            entry["center"] = {
+                "lon": round(aoi.center_wgs84[0], 6),
+                "lat": round(aoi.center_wgs84[1], 6),
+                "provenance": "centroid_of_analysis_geometry",
+            }
+            entry["bbox_wgs84"] = [round(value, 6) for value in aoi.bbox_wgs84]
+
+        payload.append(entry)
     return payload
 
 
 def build_indicators_payload() -> dict[str, Any]:
     """Catalogo per categoria, con formula, limiti e stato di implementazione."""
     implemented = set(registry.implemented())
+    declared = set(registry.declared())
     categories: list[dict[str, Any]] = []
     for category in config.categories():
         entries: list[dict[str, Any]] = []
@@ -100,6 +135,7 @@ def build_indicators_payload() -> dict[str, Any]:
                     "limits": indicator.limits,
                     "subseries": [dict(entry) for entry in indicator.subseries],
                     "compute_implemented": indicator.id in implemented,
+                    "compute_declared": indicator.id in declared,
                 }
             )
         categories.append(
@@ -151,6 +187,56 @@ def build_sources_payload() -> dict[str, Any]:
     }
 
 
+def load_computed_bundles() -> list[dict[str, Any]]:
+    """Bundle prodotti da `moreless build`, pronti per la pubblicazione."""
+    bundles: list[dict[str, Any]] = []
+    for city_id, bundle in store.available():
+        payload = store.load(city_id, bundle)
+        if payload is None:
+            continue
+        payload["_bundle"] = bundle
+        bundles.append(payload)
+    return bundles
+
+
+def merge_records(
+    base: list[dict[str, Any]], bundles: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], int]:
+    """Sostituisce i segnaposto mancanti con i record calcolati.
+
+    L'abbinamento ignora deliberatamente `period` e `method_version`: il
+    segnaposto nasce senza periodo, mentre il record calcolato porta quello del
+    fenomeno. Confrontare la chiave completa lascerebbe in release DUE righe per
+    lo stesso indicatore, una vuota e una piena, e il conteggio delle lacune
+    resterebbe gonfiato.
+
+    Un record calcolato che non trova il proprio segnaposto viene aggiunto:
+    scartarlo in silenzio sarebbe peggio.
+    """
+
+    def slot(record: dict[str, Any]) -> tuple[str, str, str, str | None]:
+        return (
+            record["city_id"],
+            record["area_id"],
+            record["indicator_id"],
+            record["subseries"],
+        )
+
+    index = {slot(record): position for position, record in enumerate(base)}
+    merged = list(base)
+    replaced = 0
+    for bundle in bundles:
+        for record in bundle["city_records"]:
+            key = slot(record)
+            if key in index:
+                merged[index[key]] = record
+                replaced += 1
+            else:
+                merged.append(record)
+                index[key] = len(merged) - 1
+    return merged, replaced
+
+
 def build_coverage_rows(record_list: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Una riga per città × indicatore × sottoserie, con stato reale e fattibilità."""
     matrix = config.feasibility_config()["matrix"]
@@ -160,6 +246,7 @@ def build_coverage_rows(record_list: list[dict[str, Any]]) -> list[dict[str, Any
         indicator = config.indicator(record["indicator_id"])
         sub_entry = indicator.subseries_entry(record["subseries"]) or {}
         candidates = records.applicable_sources(indicator, record["city_id"])
+        has_value = record["value"] is not None
         rows.append(
             {
                 "city_id": record["city_id"],
@@ -174,8 +261,15 @@ def build_coverage_rows(record_list: list[dict[str, Any]]) -> list[dict[str, Any
                 "planned_evidence": sub_entry.get(
                     "evidence_default", indicator.evidence_default
                 ),
-                "value_state": "missing",
-                "missing_reason": record["missing_reason"],
+                "value_state": "published" if has_value else "missing",
+                "evidence_type": record["evidence_type"],
+                "value": "" if not has_value else record["value"],
+                "period": record["period"] or "",
+                "coverage_fraction": (
+                    "" if record["coverage_fraction"] is None else record["coverage_fraction"]
+                ),
+                "missing_reason": record["missing_reason"] or "",
+                "source_ids": " ".join(record["source_ids"]),
                 "candidate_source_ids": " ".join(
                     entry["source_id"] for entry in candidates
                 ),
@@ -183,8 +277,8 @@ def build_coverage_rows(record_list: list[dict[str, Any]]) -> list[dict[str, Any
                     f"{entry['source_id']}={entry.get('verification_status')}"
                     for entry in candidates
                 ),
-                "compute_implemented": str(
-                    registry.get(indicator.id) is not None
+                "compute_declared": str(
+                    registry.bundle_name(indicator.id) is not None
                 ).lower(),
                 "method_version": record["method_version"],
             }
@@ -201,15 +295,119 @@ def _write_coverage_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
+def write_bundle_artefacts(
+    staging: Path, bundles: list[dict[str, Any]], release_id: str
+) -> list[dict[str, Any]]:
+    """Griglia, dettagli per cella e descrittori di layer per ogni bundle."""
+    descriptors: list[dict[str, Any]] = []
+
+    for bundle in bundles:
+        city_id = bundle["city_id"]
+        grid = bundle["grid"]
+        series = bundle["series"]
+        gaps = bundle["gaps"]
+        qa = bundle["qa"]
+
+        grid_path = staging / "layers" / city_id / f"grid-{grid['size_m']}m.geojson"
+        grid_stats = layers_module.write_grid_geojson(
+            target=grid_path, grid=grid, series=series
+        )
+
+        attribution = sorted(
+            {
+                entry["source_id"]
+                for entry in bundle.get("lineage", [])
+                if entry.get("source_id")
+            }
+        )
+
+        for indicator_id in bundle["indicator_ids"]:
+            indicator = config.indicator(indicator_id)
+            city_record = next(
+                record
+                for record in bundle["city_records"]
+                if record["indicator_id"] == indicator_id
+            )
+            values = [entry["v"] for entry in series[indicator_id].values()]
+
+            # I valori per cella vengono verificati prima di essere pubblicati:
+            # una release non deve contenere una parte non validata.
+            cell_errors = validate_module.validate_cell_series(
+                indicator_id=indicator_id,
+                unit=indicator.unit,
+                cells=series[indicator_id],
+                gaps=gaps[indicator_id],
+                coverage_threshold=qa["coverage_threshold"],
+            )
+            if cell_errors:
+                raise RuntimeError(
+                    f"valori per cella non validi, nessuna pubblicazione: "
+                    f"{cell_errors[:3]} ({len(cell_errors)} errori)"
+                )
+
+            layers_module.write_cell_details(
+                target_dir=staging / "cells" / city_id,
+                city_id=city_id,
+                indicator_id=indicator_id,
+                unit=indicator.unit,
+                period=city_record["period"],
+                source_ids=city_record["source_ids"],
+                aggregation_method=city_record["aggregation_method"],
+                native_resolution_m=city_record["native_resolution_m"],
+                grid_size_m=grid["size_m"],
+                coverage_threshold=qa["coverage_threshold"],
+                cells=series[indicator_id],
+                gaps=gaps[indicator_id],
+                method_version=city_record["method_version"],
+                release_id=release_id,
+            )
+
+            descriptors.append(
+                {
+                    "id": f"{city_id}-{indicator_id}-grid{grid['size_m']}",
+                    "indicator_id": indicator_id,
+                    "city_id": city_id,
+                    "kind": "geojson",
+                    "url": f"data/releases/{release_id}/layers/{city_id}/grid-{grid['size_m']}m.geojson",
+                    "details_url": f"data/releases/{release_id}/cells/{city_id}/{indicator_id}.json",
+                    "value_property": indicator_id,
+                    "feature_id_property": "id",
+                    "features": grid_stats["features"],
+                    "published_cells": len(series[indicator_id]),
+                    "gap_cells": len(gaps[indicator_id]),
+                    "native_support": f"grid_{grid['size_m']}m",
+                    "native_resolution_m": city_record["native_resolution_m"],
+                    "period": city_record["period"],
+                    "unit": indicator.unit,
+                    "attribution": attribution,
+                    "legend": layers_module.legend_for(indicator_id, indicator.unit, values),
+                }
+            )
+
+    return descriptors
+
+
 def build_manifest(
-    release_id: str, record_list: list[dict[str, Any]], coverage_rows: list[dict[str, Any]]
+    release_id: str,
+    record_list: list[dict[str, Any]],
+    coverage_rows: list[dict[str, Any]],
+    descriptors: list[dict[str, Any]],
+    bundles: list[dict[str, Any]],
 ) -> dict[str, Any]:
     cities_config = config.cities_config()
     missing_by_reason: dict[str, int] = {}
     for row in coverage_rows:
+        if row["value_state"] != "missing":
+            continue
         reason = row["missing_reason"] or "unknown"
         missing_by_reason[reason] = missing_by_reason.get(reason, 0) + 1
 
+    attribution = [
+        "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster — confine amministrativo",
+        "ESA WorldCover 2021 v200 (CC BY 4.0) — copertura del suolo",
+    ]
+
+    acquired = aoi_module.acquired_city_ids()
     return {
         "release_id": release_id,
         "built_at": _utcnow(),
@@ -217,6 +415,7 @@ def build_manifest(
         "grid": cities_config["grid"],
         "routing_defaults": cities_config["routing_defaults"],
         "city_ids": config.city_ids(),
+        "cities_with_boundary": acquired,
         "counts": {
             "cities": len(config.city_ids()),
             "categories": len(config.categories()),
@@ -227,18 +426,44 @@ def build_manifest(
                 1 for record in record_list if record["value"] is not None
             ),
             "indicators_implemented": len(registry.implemented()),
+            "layers": len(descriptors),
+            "published_cells": sum(entry["published_cells"] for entry in descriptors),
         },
         "missing_by_reason": dict(sorted(missing_by_reason.items())),
-        "layers": [],
+        "layers": descriptors,
         "layers_note": (
-            "Nessun layer pubblicato: nessun input è stato acquisito e validato. "
-            "Il primo layer previsto è G01 copertura vegetata da WorldCover."
+            "Nessun layer pubblicato per questo indicatore in questa città: la "
+            "lacuna è dichiarata nel profilo con il suo motivo."
+            if not descriptors
+            else (
+                "I layer pubblicati sono griglie a 250 m calcolate nel CRS metrico "
+                "locale. Una cella priva del valore non ha la proprietà e viene "
+                "disegnata come dato non disponibile."
+            )
         ),
+        "qa": {
+            bundle["city_id"]
+            + "/"
+            + bundle["_bundle"]: {
+                key: bundle["qa"][key]
+                for key in (
+                    "aoi_area_km2",
+                    "rasterised_aoi_km2",
+                    "derived_land_km2",
+                    "official_land_km2",
+                    "land_delta_percent",
+                    "coverage_fraction",
+                    "coverage_threshold",
+                    "cells_with_aoi",
+                    "cells_published",
+                    "class_shares_percent",
+                )
+                if key in bundle["qa"]
+            }
+            for bundle in bundles
+        },
         "default_indicator_id": "G01",
-        "attribution": [
-            "© OpenStreetMap contributors (ODbL) — quando il layer OSM sarà pubblicato",
-            "ESA WorldCover 2021 v200 (CC BY 4.0) — quando il layer sarà pubblicato",
-        ],
+        "attribution": attribution,
         "basemap": {
             "configured": False,
             "note": (
@@ -249,24 +474,78 @@ def build_manifest(
         },
         "artefacts": list(ARTEFACTS),
         "disclaimer": (
-            "Release tracciabile di sola struttura: 11 città, 10 categorie e 70 "
-            "indicatori con stati mancanti motivati. Nessun valore urbano è "
-            "stato calcolato o pubblicato."
+            "Release tracciabile: 11 città, 10 categorie e 70 indicatori con stati "
+            "mancanti motivati. I valori pubblicati riguardano la copertura del "
+            "suolo di Rotterdam da ESA WorldCover 2021, classificazione "
+            "satellitare quindi proxy, sul perimetro amministrativo CBS 2024."
+            if descriptors
+            else "Release di sola struttura: nessun valore urbano calcolato."
         ),
     }
 
 
+def _rename_with_retry(source: Path, target: Path, attempts: int = 5) -> None:
+    """Rinomina insistendo brevemente sui lock temporanei di Windows.
+
+    Un server di sviluppo che osserva `public/`, un indicizzatore o un antivirus
+    possono tenere aperta la directory per frazioni di secondo. Senza retry la
+    pubblicazione fallirebbe a metà, che è lo scenario che la release atomica
+    deve escludere.
+    """
+    last_error: OSError | None = None
+    for attempt in range(attempts):
+        try:
+            source.rename(target)
+            return
+        except OSError as error:
+            last_error = error
+            time.sleep(0.2 * (attempt + 1))
+    raise RuntimeError(
+        f"impossibile rinominare {source.name} in {target.name}: {last_error}"
+    ) from last_error
+
+
+def _swap_into_place(staging: Path, target: Path) -> None:
+    """Sostituzione atomica con rollback: mai una release parziale pubblicata.
+
+    La vecchia directory viene spostata da parte, non cancellata, finché la
+    nuova non è al suo posto. Se il secondo rename fallisce, la precedente
+    viene ripristinata.
+    """
+    previous: Path | None = None
+    if target.exists():
+        previous = target.with_name(f".{target.name}.previous")
+        if previous.exists():
+            shutil.rmtree(previous, ignore_errors=True)
+        _rename_with_retry(target, previous)
+
+    try:
+        _rename_with_retry(staging, target)
+    except RuntimeError:
+        if previous is not None and not target.exists():
+            _rename_with_retry(previous, target)
+        raise
+
+    if previous is not None:
+        shutil.rmtree(previous, ignore_errors=True)
+
+
 def build_release(release_id: str = "draft", *, activate: bool = True) -> dict[str, Any]:
-    record_list = records.initial_records(release_id)
+    bundles = load_computed_bundles()
+    base_records = records.initial_records(release_id)
+    record_list, replaced = merge_records(base_records, bundles)
     records.assert_unique(record_list)
     coverage_rows = build_coverage_rows(record_list)
-    manifest = build_manifest(release_id, record_list, coverage_rows)
 
     target = release_dir(release_id)
     staging = target.with_name(f".{release_id}.staging")
     if staging.exists():
         shutil.rmtree(staging)
     staging.mkdir(parents=True)
+
+    descriptors = write_bundle_artefacts(staging, bundles, release_id)
+    manifest = build_manifest(release_id, record_list, coverage_rows, descriptors, bundles)
+    manifest["counts"]["records_replaced_by_compute"] = replaced
 
     _write_json(staging / "manifest.json", manifest)
     _write_json(staging / "cities.json", build_cities_payload())
@@ -280,9 +559,7 @@ def build_release(release_id: str = "draft", *, activate: bool = True) -> dict[s
         shutil.rmtree(staging)
         raise RuntimeError(f"Release incompleta, nessuna pubblicazione: {missing}")
 
-    if target.exists():
-        shutil.rmtree(target)
-    staging.rename(target)
+    _swap_into_place(staging, target)
 
     if activate:
         RELEASES_DIR.mkdir(parents=True, exist_ok=True)

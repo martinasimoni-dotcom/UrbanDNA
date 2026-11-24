@@ -72,11 +72,24 @@ class TestGeografia:
                 assert city["label_point"]["evidence_type"] == "proxy"
                 assert city["label_point"]["provenance"] == "approximate_label_point"
 
-    def test_perimetro_mancante_ha_un_motivo(self) -> None:
+    def test_perimetro_mancante_ha_un_motivo_o_un_adapter(self) -> None:
+        # Un perimetro senza confine dichiarato deve o spiegare perche manca, o
+        # indicare l'adapter che lo acquisisce: non puo restare ambiguo.
         for city in config.cities():
             perimeter = city["perimeter"]
-            if perimeter["official_boundary"] is None:
-                assert perimeter["missing_reason"] in records.MISSING_REASONS
+            if perimeter["official_boundary"] is not None:
+                continue
+            if perimeter.get("acquired_by_adapter"):
+                assert perimeter["missing_reason"] is None, city["id"]
+            else:
+                assert perimeter["missing_reason"] in records.MISSING_REASONS, city["id"]
+
+    def test_il_confine_acquisito_non_viene_scritto_nei_config(self) -> None:
+        # La versione del confine e il centroide sono dati derivati: stanno
+        # nell'artefatto AOI, non in un file mantenuto a mano.
+        for city in config.cities():
+            assert city["perimeter"]["boundary_version"] is None, city["id"]
+            assert city["center"] is None, city["id"]
 
     def test_griglia_dichiara_origine_e_versione(self) -> None:
         grid = config.cities_config()["grid"]
@@ -225,11 +238,27 @@ class TestFonti:
 
 
 class TestRegistroCalcolo:
-    def test_nessun_indicatore_e_dichiarato_calcolabile_senza_input(self) -> None:
-        # Se questo test inizia a fallire, significa che è stata registrata una
-        # funzione di calcolo: va aggiornato insieme ai suoi test di qualità.
-        assert registry.implemented() == []
-        assert len(registry.pending()) == 70
+    # Indicatori calcolati dalla Fase 2: copertura del suolo da WorldCover.
+    LANDCOVER = ["G01", "G02", "G03", "G06"]
+
+    def test_solo_gli_indicatori_di_copertura_sono_dichiarati(self) -> None:
+        # Aggiungere una funzione di calcolo richiede di aggiornare questo
+        # elenco insieme ai test di qualità del nuovo indicatore.
+        assert registry.declared() == self.LANDCOVER
+
+    def test_gli_altri_sessantasei_restano_non_calcolabili(self) -> None:
+        pending = registry.pending()
+        assert len(pending) == 70 - len(self.LANDCOVER)
+        assert not set(pending) & set(self.LANDCOVER)
+
+    def test_gli_indicatori_dello_stesso_bundle_condividono_una_lettura(self) -> None:
+        # Separarli costringerebbe a riproiettare gli stessi pixel quattro volte.
+        grouped = registry.bundles_for(self.LANDCOVER)
+        assert grouped == {"landcover": self.LANDCOVER}
+
+    def test_un_indicatore_non_dichiarato_non_ha_bundle(self) -> None:
+        assert registry.bundle_name("M01") is None
+        assert registry.bundles_for(["M01", "H06"]) == {}
 
     def test_registrare_un_id_inesistente_solleva(self) -> None:
         with pytest.raises(KeyError):

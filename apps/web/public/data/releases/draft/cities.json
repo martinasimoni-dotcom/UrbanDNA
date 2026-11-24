@@ -12,17 +12,34 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "administrative_municipality",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "not_sourced",
+      "kind": "administrative_municipality_statistical_part",
+      "official_boundary": "src-L17-cbs-wijkbuurtkaart-2024",
+      "boundary_version": "2024v2+sha256:9e8b66815431",
+      "missing_reason": null,
       "includes_islands": null,
-      "note": "Il perimetro comunale va distinto dall'urban centre GHSL, che resta un secondo perimetro separato e non sostituisce quello amministrativo.",
+      "note": "Il perimetro comunale va distinto dall'urban centre GHSL, che resta un secondo perimetro separato e non sostituisce quello amministrativo. Il perimetro di analisi usa la sola parte statistica: l'acqua esterna ha ogni attributo soppresso dal produttore.",
       "candidate_source_ids": [
+        "src-L17-cbs-wijkbuurtkaart-2024",
         "src-L01-cbs-wijk-buurt"
-      ]
+      ],
+      "evidence_type": "observed",
+      "analysis_area_km2": 294.032,
+      "admin_area_km2": 324.144,
+      "official_areas_ha": {
+        "oppervlakte_totaal_in_ha": 32414.0,
+        "oppervlakte_land_in_ha": 21842.0,
+        "oppervlakte_water_in_ha": 10572.0
+      },
+      "analysis_perimeter_rule": "solo le parti statistiche; l'acqua esterna ha ogni attributo soppresso dal produttore e non entra nei denominatori",
+      "a_land_note": "oppervlakte_land_in_ha è la superficie terrestre ufficiale e NON coincide con l'area del perimetro di analisi, che comprende le acque interne. A_land degli indicatori si deriva dalla classificazione del suolo e si confronta con questo valore.",
+      "mass_balance_delta_ha": 0.4102388335959404,
+      "acquired_at": "2026-11-24T00:12:38+00:00"
     },
-    "center": null,
+    "center": {
+      "lon": 4.304552,
+      "lat": 51.926921,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": 4.4777,
       "lat": 51.9244,
@@ -31,7 +48,14 @@
       "note": "Punto di etichetta per la mappa mondiale, non centroide del perimetro."
     },
     "local_source_ids": [
+      "src-L17-cbs-wijkbuurtkaart-2024",
       "src-L01-cbs-wijk-buurt"
+    ],
+    "bbox_wgs84": [
+      3.966102,
+      51.837806,
+      4.601219,
+      52.005781
     ]
   },
   {

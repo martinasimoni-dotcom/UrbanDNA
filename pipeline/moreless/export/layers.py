@@ -1,0 +1,191 @@
+"""Artefatti di mappa: griglia GeoJSON e descrittori di layer.
+
+Scelte di pubblicazione, tutte dichiarate:
+
+  - una sola geometria per città, riusata da tutti gli indicatori della griglia:
+    scaricare quattro volte le stesse celle per quattro indicatori sarebbe uno
+    spreco e renderebbe incoerenti le selezioni;
+  - nelle proprietà di ogni cella viaggiano l'ID e i valori pubblicati, non i
+    metadati ripetuti (unità, fonte, periodo, licenza), che stanno una volta
+    sola nel manifest e nei file di dettaglio;
+  - una cella senza valore NON riceve la proprietà: l'assenza è assenza, e il
+    layer di mappa la disegna con il bordo tratteggiato grigio invece di un
+    colore della scala;
+  - le celle sono riproiettate in WGS84 solo per la visualizzazione; ogni
+    conteggio è avvenuto nel CRS metrico locale.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from pyproj import Transformer
+
+# Scale sequenziali: l'intensità cresce con il valore. Non è la palette
+# categorica delle dimensioni, che identifica e non ordina.
+RAMPS: dict[str, list[str]] = {
+    "vegetation": ["#edf7ed", "#b7e3bd", "#74c68c", "#35a06a", "#14714a", "#06341f"],
+    "water": ["#eef4fb", "#bcd8f0", "#7fb4e0", "#3f86c4", "#1d5a93", "#0a2f50"],
+    "fragmentation": ["#f3eefb", "#d9cbf2", "#b6a0e4", "#8e72cf", "#63479f", "#331f59"],
+}
+
+RAMP_BY_INDICATOR: dict[str, str] = {
+    "G01": "vegetation",
+    "G02": "vegetation",
+    "G03": "water",
+    "G06": "fragmentation",
+}
+
+PERCENT_BREAKS = [0.0, 10.0, 25.0, 50.0, 75.0, 100.0]
+
+
+def _quantile(values: list[float], q: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    if len(ordered) == 1:
+        return ordered[0]
+    position = (len(ordered) - 1) * q
+    lower = int(position)
+    upper = min(lower + 1, len(ordered) - 1)
+    weight = position - lower
+    return ordered[lower] * (1 - weight) + ordered[upper] * weight
+
+
+def legend_for(indicator_id: str, unit: str | None, values: list[float]) -> dict[str, Any]:
+    """Stop della legenda: fissi per le percentuali, su quantili altrimenti.
+
+    I break su quantili vengono registrati nel manifest, perché dipendono dai
+    dati di questa release e cambierebbero con un'altra popolazione di
+    riferimento.
+    """
+    ramp = RAMPS[RAMP_BY_INDICATOR[indicator_id]]
+    if unit == "%":
+        breaks = PERCENT_BREAKS
+        basis = "fixed_percent_breaks"
+    else:
+        quantiles = [0.0, 0.1, 0.25, 0.5, 0.75, 0.9]
+        breaks = [round(_quantile(values, q), 2) for q in quantiles]
+        # Break ripetuti renderebbero la scala non monotona: si deduplicano.
+        deduped: list[float] = []
+        for value in breaks:
+            if not deduped or value > deduped[-1]:
+                deduped.append(value)
+        breaks = deduped
+        basis = "quantiles_of_published_cells_in_this_release"
+
+    stops = [
+        {
+            "value": break_value,
+            "color": ramp[min(index, len(ramp) - 1)],
+            "label": f"{break_value:g}{'%' if unit == '%' else ''}",
+        }
+        for index, break_value in enumerate(breaks)
+    ]
+    return {
+        "kind": "sequential",
+        "basis": basis,
+        "stops": stops,
+        "missing_color": "#5b6472",
+        "missing_label": "Dato non disponibile",
+    }
+
+
+def write_grid_geojson(
+    *,
+    target: Path,
+    grid: dict[str, Any],
+    series: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Scrive la griglia in WGS84 con i soli valori pubblicati per cella."""
+    transformer = Transformer.from_crs(grid["analysis_crs"], "EPSG:4326", always_xy=True)
+    features: list[dict[str, Any]] = []
+
+    for cell in grid["cells"]:
+        min_x, min_y, max_x, max_y = cell["bounds"]
+        xs = [min_x, max_x, max_x, min_x, min_x]
+        ys = [min_y, min_y, max_y, max_y, min_y]
+        lons, lats = transformer.transform(xs, ys)
+        ring = [[round(lon, 6), round(lat, 6)] for lon, lat in zip(lons, lats)]
+
+        properties: dict[str, Any] = {"id": cell["id"]}
+        for indicator_id, cells in series.items():
+            entry = cells.get(cell["id"])
+            if entry is not None:
+                properties[indicator_id] = entry["v"]
+
+        features.append(
+            {
+                "type": "Feature",
+                "id": cell["id"],
+                "geometry": {"type": "Polygon", "coordinates": [ring]},
+                "properties": properties,
+            }
+        )
+
+    payload = {
+        "type": "FeatureCollection",
+        "metadata": {
+            "grid_size_m": grid["size_m"],
+            "analysis_crs": grid["analysis_crs"],
+            "display_crs": "EPSG:4326",
+            "note": (
+                "Geometrie riproiettate per la sola visualizzazione. Una cella "
+                "senza la proprietà di un indicatore non ha un valore pubblicato."
+            ),
+        },
+        "features": features,
+    }
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return {"features": len(features), "bytes": target.stat().st_size}
+
+
+def write_cell_details(
+    *,
+    target_dir: Path,
+    city_id: str,
+    indicator_id: str,
+    unit: str | None,
+    period: str,
+    source_ids: list[str],
+    aggregation_method: str,
+    native_resolution_m: float,
+    grid_size_m: int,
+    coverage_threshold: float,
+    cells: dict[str, Any],
+    gaps: dict[str, str],
+    method_version: str,
+    release_id: str,
+) -> dict[str, Any]:
+    """Dettaglio per cella: i metadati stanno una volta sola, in testa al file."""
+    payload = {
+        "city_id": city_id,
+        "indicator_id": indicator_id,
+        "unit": unit,
+        "period": period,
+        "source_period": period,
+        "evidence_type": "proxy",
+        "source_ids": source_ids,
+        "native_support": f"grid_{grid_size_m}m",
+        "native_resolution_m": native_resolution_m,
+        "aggregation_method": aggregation_method,
+        "coverage_threshold": coverage_threshold,
+        "method_version": method_version,
+        "release_id": release_id,
+        "fields": {
+            "v": "valore",
+            "c": "coverage_fraction",
+            "n": "numeratore nelle unità dell'indicatore",
+            "d": "denominatore nelle unità dell'indicatore",
+            "p": "1 se la cella è parzialmente interna all'AOI",
+        },
+        "cells": cells,
+        "gaps": gaps,
+    }
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / f"{indicator_id}.json"
+    target.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return {"cells": len(cells), "gaps": len(gaps), "bytes": target.stat().st_size}

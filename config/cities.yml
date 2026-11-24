@@ -47,13 +47,19 @@ cities:
       verification_status: N
     perimeter:
       kind: administrative_municipality
+      # `official_boundary` e `boundary_version` restano null in questo file:
+      # il confine acquisito e la sua versione vivono nell'artefatto AOI in
+      # data/processed/aoi/, perche la pipeline non riscrive i config.
       official_boundary: null
       boundary_version: null
-      missing_reason: not_sourced
-      candidate_source_ids: [src-L01-cbs-wijk-buurt]
+      missing_reason: null
+      acquired_by_adapter: src-L17-cbs-wijkbuurtkaart-2024
+      candidate_source_ids: [src-L17-cbs-wijkbuurtkaart-2024, src-L01-cbs-wijk-buurt]
       note: >
         Il perimetro comunale va distinto dall'urban centre GHSL, che resta un
-        secondo perimetro separato e non sostituisce quello amministrativo.
+        secondo perimetro separato e non sostituisce quello amministrativo. Il
+        perimetro di analisi usa la sola parte statistica: l'acqua esterna ha
+        ogni attributo soppresso dal produttore.
     center: null
     label_point:
       lon: 4.4777
@@ -61,7 +67,7 @@ cities:
       evidence_type: proxy
       provenance: approximate_label_point
       note: Punto di etichetta per la mappa mondiale, non centroide del perimetro.
-    local_source_ids: [src-L01-cbs-wijk-buurt]
+    local_source_ids: [src-L17-cbs-wijkbuurtkaart-2024, src-L01-cbs-wijk-buurt]
 
   - id: barcelona
     name: Barcelona

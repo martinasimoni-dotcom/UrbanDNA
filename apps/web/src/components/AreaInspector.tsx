@@ -9,6 +9,7 @@
  * sociali delle unità intersecate, non valori misurati per cella o per edificio.
  */
 
+import { useStore } from "../data/store";
 import type { City, Manifest } from "../data/types";
 
 interface Props {
@@ -20,6 +21,11 @@ interface Props {
 
 export function AreaInspector({ city, manifest, areaId, onResetArea }: Props) {
   const isCityTotal = areaId === "city";
+  const indicatorId = useStore((state) => state.indicatorId);
+  const cellDetails = useStore((state) => state.cellDetails);
+  const details = indicatorId ? cellDetails[`${city.id}/${indicatorId}`] : undefined;
+  const cell = !isCityTotal && details ? details.cells[areaId] : undefined;
+  const gapReason = !isCityTotal && details ? details.gaps[areaId] : undefined;
 
   return (
     <section className="inspector" aria-labelledby="inspector-title">
@@ -49,14 +55,72 @@ export function AreaInspector({ city, manifest, areaId, onResetArea }: Props) {
         <div>
           <dt>Perimetro</dt>
           <dd>
-            {city.perimeter.official_boundary ?? (
+            {city.perimeter.official_boundary ? (
+              <>
+                <code>{city.perimeter.official_boundary}</code>
+                <br />
+                versione {city.perimeter.boundary_version}
+              </>
+            ) : (
               <span className="missing">
                 Non acquisito ({city.perimeter.missing_reason})
               </span>
             )}
           </dd>
         </div>
+        {city.perimeter.analysis_area_km2 !== undefined ? (
+          <div>
+            <dt>Area del perimetro di analisi</dt>
+            <dd>
+              {city.perimeter.analysis_area_km2} km²
+              {city.perimeter.admin_area_km2 !== undefined
+                ? ` · amministrativa ${city.perimeter.admin_area_km2} km²`
+                : ""}
+            </dd>
+          </div>
+        ) : null}
       </dl>
+
+      {cell || gapReason ? (
+        <dl className="kv">
+          <div>
+            <dt>Cella</dt>
+            <dd>
+              <code>{areaId}</code>
+            </dd>
+          </div>
+          {cell ? (
+            <>
+              <div>
+                <dt>Copertura della cella</dt>
+                <dd>{Math.round(cell.c * 100)}% con classificazione valida</dd>
+              </div>
+              <div>
+                <dt>Numeratore e denominatore</dt>
+                <dd>
+                  {cell.n} / {cell.d}
+                </dd>
+              </div>
+              {cell.p === 1 ? (
+                <div>
+                  <dt>Nota</dt>
+                  <dd>
+                    Cella parzialmente interna al perimetro: il denominatore è la
+                    sola parte interna.
+                  </dd>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <div>
+              <dt>Stato</dt>
+              <dd>
+                <span className="missing">Dato non disponibile ({gapReason})</span>
+              </dd>
+            </div>
+          )}
+        </dl>
+      ) : null}
 
       {city.perimeter.note ? <p className="muted">{city.perimeter.note}</p> : null}
 
@@ -72,9 +136,9 @@ export function AreaInspector({ city, manifest, areaId, onResetArea }: Props) {
         </button>
       ) : (
         <p className="muted">
-          Nessuna area sub-cittadina è pubblicata in questa release: la griglia a{" "}
-          {manifest.grid.size_m} m e le unità statistiche native richiedono prima
-          il perimetro ufficiale e la popolazione.
+          {(manifest.counts.layers ?? 0) > 0
+            ? `Nessuna cella selezionata: il profilo mostra il totale cittadino. Clic su una cella della griglia a ${manifest.grid.size_m} m per il suo profilo.`
+            : `Nessuna area sub-cittadina è pubblicata in questa release: la griglia a ${manifest.grid.size_m} m e le unità statistiche native richiedono prima il perimetro ufficiale e la popolazione.`}
         </p>
       )}
     </section>

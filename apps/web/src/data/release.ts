@@ -7,7 +7,7 @@
  * deve lasciare richieste in volo che sovrascrivono lo stato successivo.
  */
 
-import type { Release } from "./types";
+import type { CellDetails, Release } from "./types";
 
 const BASE = "data/releases";
 
@@ -77,4 +77,18 @@ export async function loadRelease(
   }
 
   return { manifest, cities, catalogue, sources, records };
+}
+
+/**
+ * Dettaglio per cella di un indicatore.
+ *
+ * Il percorso arriva dal descrittore di layer nel manifest: il frontend non
+ * costruisce URL di artefatti, così una release con un'altra struttura non
+ * produce 404 silenziosi.
+ */
+export async function loadCellDetails(
+  detailsUrl: string,
+  signal?: AbortSignal,
+): Promise<CellDetails> {
+  return getJson<CellDetails>(detailsUrl, signal);
 }

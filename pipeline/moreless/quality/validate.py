@@ -106,3 +106,50 @@ def validate_records(records: list[dict[str, Any]]) -> dict[str, Any]:
         "invalid_records": len(problems),
         "problems": problems,
     }
+
+
+def validate_cell_series(
+    *,
+    indicator_id: str,
+    unit: str | None,
+    cells: dict[str, Any],
+    gaps: dict[str, Any],
+    coverage_threshold: float,
+) -> list[str]:
+    """Controlli sui valori per cella, che non passano dallo schema dei record.
+
+    Le celle pubblicate non finiscono in `records.json` (sarebbero decine di
+    migliaia di righe): senza questi controlli resterebbero l'unica parte della
+    release non verificata.
+    """
+    errors: list[str] = []
+
+    overlap = set(cells) & set(gaps)
+    if overlap:
+        errors.append(
+            f"{indicator_id}: {len(overlap)} celle sono insieme pubblicate e in lacuna"
+        )
+
+    for cell_id, entry in cells.items():
+        value = entry.get("v")
+        coverage = entry.get("c")
+        if value is None:
+            errors.append(f"{indicator_id}/{cell_id}: pubblicata senza valore")
+            continue
+        if coverage is None:
+            errors.append(f"{indicator_id}/{cell_id}: valore senza coverage_fraction")
+        elif coverage < coverage_threshold:
+            errors.append(
+                f"{indicator_id}/{cell_id}: copertura {coverage} sotto la soglia "
+                f"{coverage_threshold}"
+            )
+        if unit == "%" and not 0.0 <= float(value) <= 100.0:
+            errors.append(f"{indicator_id}/{cell_id}: percentuale fuori da [0,100]: {value}")
+        if entry.get("d") in (0, 0.0):
+            errors.append(f"{indicator_id}/{cell_id}: denominatore zero con un valore")
+
+    for cell_id, reason in gaps.items():
+        if reason not in MISSING_REASONS:
+            errors.append(f"{indicator_id}/{cell_id}: motivo di lacuna non ammesso: {reason}")
+
+    return errors

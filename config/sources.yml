@@ -245,6 +245,38 @@ sources:
       tabella e sono possibili soppressioni. Affitto/reddito abbinato, EPC per
       edificio e accessibilità universale restano M in questo audit.
 
+  - source_id: src-L17-cbs-wijkbuurtkaart-2024
+    ref: L17
+    scope: local
+    city_ids: [rotterdam]
+    producer: CBS e Kadaster — Wijk- en Buurtkaart 2024 versie 2
+    landing_url: https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/wijk-en-buurtkaart-2024
+    resource_url: https://geodata.cbs.nl/files/Wijkenbuurtkaart/WijkBuurtkaart_2024_v2.zip
+    documentation_urls:
+      - https://www.cbs.nl/-/media/cbs/onze-diensten/methoden/onderzoek/pdf/2025/toelichting-wijk-en-buurtkaart-2023-2024-en-2025.pdf
+    verification_status: R
+    landing_verification_status: V
+    auth_required: false
+    license: "Pubblicazione della geometria digitale consentita citando CBS e Kadaster come fonti"
+    license_status: V
+    attribution_text: "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster"
+    format: "ZIP di GeoPackage"
+    crs: EPSG:28992
+    native_support: "gemeenten, wijken, buurten"
+    reference_table_year: 2024
+    release: "2024 v2"
+    resource_last_modified: "2026-10-25"
+    feeds_indicators: []
+    provides: [administrative_boundary]
+    notes: >
+      Prodotto distinto dalla tabella statistica 85984NED (L01): qui ci sono solo
+      le geometrie. L'URL del file è stato risolto dalla pagina ufficiale, non
+      costruito. Il perimetro di Rotterdam si estrae filtrando il codice
+      territoriale GM0599 nel layer dei gemeenten e va unito a dati dello stesso
+      anno. La versione del confine registrata dalla pipeline è la coppia
+      release del file più SHA256, non la data di download. L'attribuzione a CBS
+      e Kadaster è obbligatoria in qualunque ripubblicazione della geometria.
+
   - source_id: src-L02-gencat-lloguers
     ref: L02
     scope: local

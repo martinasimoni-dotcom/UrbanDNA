@@ -7,8 +7,15 @@
  */
 
 import { create } from "zustand";
-import { loadRelease, ReleaseLoadError } from "./release";
-import type { Category, Indicator, IndicatorRecord, Release } from "./types";
+import { loadCellDetails, loadRelease, ReleaseLoadError } from "./release";
+import type {
+  CellDetails,
+  Category,
+  Indicator,
+  IndicatorRecord,
+  MapLayerDescriptor,
+  Release,
+} from "./types";
 
 export type View = "landing" | "world" | "city" | "gaps" | "compare";
 
@@ -29,7 +36,11 @@ interface State extends Selection {
   loading: boolean;
   error: string | null;
   sourceDrawerId: string | null;
+  /** Dettagli per cella, memorizzati per `cityId/indicatorId`. */
+  cellDetails: Record<string, CellDetails>;
+  cellDetailsLoading: string[];
   load: (releaseId?: string) => Promise<void>;
+  fetchCellDetails: (cityId: string, indicatorId: string) => Promise<void>;
   setView: (view: View) => void;
   selectCity: (cityId: string | null) => void;
   selectIndicator: (indicatorId: string | null, subseries?: string | null) => void;
@@ -104,6 +115,8 @@ export const useStore = create<State>((set, get) => ({
   loading: false,
   error: null,
   sourceDrawerId: null,
+  cellDetails: {},
+  cellDetailsLoading: [],
 
   load: async (releaseId) => {
     inFlight?.abort();
@@ -130,6 +143,29 @@ export const useStore = create<State>((set, get) => ({
           ? error.message
           : `Errore inatteso: ${(error as Error).message}`;
       set({ loading: false, error: detail, release: null });
+    }
+  },
+
+  fetchCellDetails: async (cityId, indicatorId) => {
+    const key = `${cityId}/${indicatorId}`;
+    const state = get();
+    if (state.cellDetails[key] || state.cellDetailsLoading.includes(key)) return;
+    const descriptor = findLayer(state.release, cityId, indicatorId);
+    if (!descriptor?.details_url) return;
+
+    set({ cellDetailsLoading: [...state.cellDetailsLoading, key] });
+    try {
+      const details = await loadCellDetails(descriptor.details_url);
+      set((current) => ({
+        cellDetails: { ...current.cellDetails, [key]: details },
+        cellDetailsLoading: current.cellDetailsLoading.filter((item) => item !== key),
+      }));
+    } catch (error) {
+      if ((error as Error).name === "AbortError") return;
+      set((current) => ({
+        cellDetailsLoading: current.cellDetailsLoading.filter((item) => item !== key),
+        error: `Dettaglio per cella non caricato: ${(error as Error).message}`,
+      }));
     }
   },
 
@@ -204,6 +240,75 @@ export function findSource(release: Release | null, sourceId: string | null) {
 }
 
 /** Record per una combinazione precisa. Assente significa assente, non zero. */
+export function findLayer(
+  release: Release | null,
+  cityId: string | null,
+  indicatorId: string | null,
+): MapLayerDescriptor | null {
+  if (!release || !cityId || !indicatorId) return null;
+  return (
+    release.manifest.layers.find(
+      (layer) => layer.city_id === cityId && layer.indicator_id === indicatorId,
+    ) ?? null
+  );
+}
+
+/**
+ * Record sintetico per una cella, costruito dal dettaglio più i metadati del
+ * file. Ha la forma del contratto dati, così l'interfaccia non distingue fra
+ * una riga letta e una ricomposta, ma la provenienza resta esplicita.
+ */
+export function cellRecord(
+  details: CellDetails | undefined,
+  cellId: string,
+): IndicatorRecord | null {
+  if (!details) return null;
+  const base = {
+    city_id: details.city_id,
+    area_id: cellId,
+    indicator_id: details.indicator_id,
+    subseries: null,
+    unit: details.unit,
+    source_ids: details.source_ids,
+    native_support: details.native_support,
+    native_resolution_m: details.native_resolution_m,
+    aggregation_method: details.aggregation_method,
+    method_version: details.method_version,
+    release_id: details.release_id,
+    sample_n: null,
+    computed_at: null,
+  };
+
+  const entry = details.cells[cellId];
+  if (entry) {
+    return {
+      ...base,
+      period: details.period,
+      source_period: details.source_period,
+      value: entry.v,
+      evidence_type: details.evidence_type,
+      coverage_fraction: entry.c,
+      numerator: entry.n,
+      denominator: entry.d,
+      missing_reason: null,
+    };
+  }
+
+  const reason = details.gaps[cellId];
+  if (!reason) return null;
+  return {
+    ...base,
+    period: null,
+    source_period: null,
+    value: null,
+    evidence_type: "missing",
+    coverage_fraction: null,
+    numerator: null,
+    denominator: null,
+    missing_reason: reason,
+  };
+}
+
 export function findRecord(
   release: Release | null,
   cityId: string | null,
@@ -236,7 +341,27 @@ export function categoryStatus(
   cityId: string | null,
   category: Category,
   areaId = "city",
+  /**
+   * Risolutore opzionale: con una cella selezionata i valori arrivano dal
+   * dettaglio per cella, non dai record cittadini. Senza di esso il conteggio
+   * resta quello del totale cittadino.
+   */
+  recordFor?: (indicatorId: string) => IndicatorRecord | null,
 ): CategoryStatus {
+  const total = category.indicators.length;
+
+  if (recordFor) {
+    const withValue = category.indicators.filter(
+      (indicator) => recordFor(indicator.id)?.value != null,
+    ).length;
+    return {
+      total,
+      withValue,
+      missing: total - withValue,
+      share: total === 0 ? 0 : withValue / total,
+    };
+  }
+
   const ids = new Set(category.indicators.map((entry) => entry.id));
   const rows = (release?.records ?? []).filter(
     (record) =>
@@ -246,12 +371,12 @@ export function categoryStatus(
       ids.has(record.indicator_id),
   );
   const withValue = rows.filter((record) => record.value !== null).length;
-  const total = rows.length || category.indicators.length;
+  const effectiveTotal = rows.length || total;
   return {
-    total,
+    total: effectiveTotal,
     withValue,
-    missing: total - withValue,
-    share: total === 0 ? 0 : withValue / total,
+    missing: effectiveTotal - withValue,
+    share: effectiveTotal === 0 ? 0 : withValue / effectiveTotal,
   };
 }
 

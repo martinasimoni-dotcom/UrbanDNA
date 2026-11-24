@@ -1,14 +1,17 @@
 /**
  * Mappa urbana con il DNA Profile accanto (pannello inferiore su mobile).
  *
- * Una sola istanza MapLibre: cambiare indicatore aggiorna source e layer, non
- * ricrea la mappa. Il caricamento è cancellabile quando cambia città, e lo
- * stato "nessun dato" resta distinto da un errore di rete.
+ * Una sola istanza MapLibre: cambiare indicatore aggiorna filtri ed espressioni
+ * di colore sulla sorgente esistente, non ricrea la mappa e non riscarica la
+ * geometria della griglia. Lo stato "nessun dato" resta distinto da un errore
+ * di rete, e la cella selezionata sopravvive al cambio di indicatore.
  */
 
 import { useEffect, useRef } from "react";
-import { findIndicator, findRecord, useStore } from "../data/store";
+import type { MapGeoJSONFeature } from "maplibre-gl";
+import { findIndicator, findLayer, findRecord, useStore } from "../data/store";
 import type { City, Release } from "../data/types";
+import { applyGridLayer, layerIds, removeGridLayer } from "../map/gridLayer";
 import { useMapInstance } from "../map/useMapInstance";
 import { AreaInspector } from "./AreaInspector";
 import { DNAProfile } from "./DNAProfile";
@@ -29,60 +32,99 @@ export function CityMap({ release, city, onBack }: Props) {
   const setAreaId = useStore((state) => state.setAreaId);
   const tableMode = useStore((state) => state.tableMode);
   const setTableMode = useStore((state) => state.setTableMode);
+  const fetchCellDetails = useStore((state) => state.fetchCellDetails);
 
+  const center = city.center ?? city.label_point;
   const { map, ready, webgl } = useMapInstance(container, {
-    center: [city.label_point.lon, city.label_point.lat],
+    center: [center.lon, center.lat],
     zoom: 10,
   });
 
-  // Il cambio di città sposta la vista sull'istanza esistente.
+  const activeLayer = findLayer(release, city.id, indicatorId);
+
+  // Inquadratura: il bbox dell'AOI quando il perimetro è stato acquisito,
+  // altrimenti il punto di etichetta proxy, senza finta precisione.
   useEffect(() => {
     if (!map || !ready) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    map.jumpTo({ center: [city.label_point.lon, city.label_point.lat], zoom: 10 });
-    if (!reduceMotion) map.triggerRepaint();
+    if (city.bbox_wgs84) {
+      const [west, south, east, north] = city.bbox_wgs84;
+      map.fitBounds(
+        [
+          [west, south],
+          [east, north],
+        ],
+        { padding: 28, duration: reduceMotion ? 0 : 600 },
+      );
+    } else {
+      const point = city.center ?? city.label_point;
+      map.jumpTo({ center: [point.lon, point.lat], zoom: 10 });
+    }
   }, [map, ready, city]);
 
-  // I layer dell'indicatore attivo si aggiungono e rimuovono sull'istanza
-  // esistente. In questa release `manifest.layers` è vuoto per costruzione:
-  // nessun input è stato acquisito, quindi non c'è nulla da disegnare.
+  // Layer dell'indicatore attivo. Il descrittore e la sua URL arrivano dal
+  // manifest: il frontend non costruisce percorsi di artefatti.
   useEffect(() => {
-    if (!map || !ready || !indicatorId) return;
-    const layer = release.manifest.layers.find(
-      (entry) => entry.city_id === city.id && entry.indicator_id === indicatorId,
-    );
-    if (!layer) return;
+    if (!map || !ready) return;
+    if (!activeLayer) return;
+    applyGridLayer(map, {
+      descriptor: activeLayer,
+      url: activeLayer.url,
+      selectedAreaId: areaId,
+    });
+    return () => {
+      if (map.getStyle()) removeGridLayer(map, activeLayer);
+    };
+  }, [map, ready, activeLayer, areaId]);
 
-    const sourceId = `src-${layer.id}`;
-    if (!map.getSource(sourceId)) {
-      if (layer.kind === "pmtiles-vector") {
-        map.addSource(sourceId, { type: "vector", url: layer.url, attribution: layer.attribution });
-      } else if (layer.kind === "xyz-raster") {
-        map.addSource(sourceId, {
-          type: "raster",
-          tiles: [layer.url],
-          tileSize: 256,
-          attribution: layer.attribution,
-        });
-      } else {
-        map.addSource(sourceId, { type: "geojson", data: layer.url, attribution: layer.attribution });
-      }
+  // Clic su una cella: aggiorna la selezione, anche quando la cella è una
+  // lacuna, perché il motivo della lacuna è parte del risultato.
+  useEffect(() => {
+    if (!map || !ready || !activeLayer) return;
+    const handler = (event: { features?: MapGeoJSONFeature[] }) => {
+      const id = event.features?.[0]?.id;
+      if (typeof id === "string") setAreaId(id);
+    };
+    const enter = () => {
+      map.getCanvas().style.cursor = "pointer";
+    };
+    const leave = () => {
+      map.getCanvas().style.cursor = "";
+    };
+
+    // I gestori vanno legati ai layer: un `click` sulla mappa non porta
+    // `features`, e le celle senza valore devono restare cliccabili.
+    const ids = layerIds(activeLayer);
+    const targets = [ids.fill, ids.missing].filter((id) => map.getLayer(id));
+    for (const id of targets) {
+      map.on("click", id, handler);
+      map.on("mouseenter", id, enter);
+      map.on("mouseleave", id, leave);
     }
     return () => {
-      if (map.getLayer(layer.id)) map.removeLayer(layer.id);
-      if (map.getSource(sourceId)) map.removeSource(sourceId);
+      for (const id of targets) {
+        map.off("click", id, handler);
+        map.off("mouseenter", id, enter);
+        map.off("mouseleave", id, leave);
+      }
     };
-  }, [map, ready, indicatorId, release, city.id]);
+  }, [map, ready, activeLayer, setAreaId]);
+
+  // Dettagli per cella di tutti gli indicatori con un layer: servono al DNA
+  // Profile, che deve mostrare la cella selezionata su tutte le dimensioni.
+  useEffect(() => {
+    if (areaId === "city") return;
+    for (const layer of release.manifest.layers) {
+      if (layer.city_id === city.id) {
+        void fetchCellDetails(city.id, layer.indicator_id);
+      }
+    }
+  }, [areaId, release, city.id, fetchCellDetails]);
 
   const found = findIndicator(release, indicatorId);
   const record = indicatorId
-    ? findRecord(release, city.id, indicatorId, null, areaId)
+    ? findRecord(release, city.id, indicatorId, null, "city")
     : null;
-  const activeLayer =
-    release.manifest.layers.find(
-      (entry) => entry.city_id === city.id && entry.indicator_id === indicatorId,
-    ) ?? null;
-
   const showTable = tableMode || !webgl;
 
   return (
@@ -139,9 +181,17 @@ export function CityMap({ release, city, onBack }: Props) {
               ) : null}
               {!activeLayer ? (
                 <p className="notice notice--inline">
-                  {release.manifest.layers_note}
+                  Nessun layer pubblicato per{" "}
+                  {found ? `${found.indicator.id} ${found.indicator.name}` : "questo indicatore"}
+                  {record?.missing_reason ? ` — ${record.missing_reason}` : ""}.
                 </p>
-              ) : null}
+              ) : (
+                <p className="notice notice--inline">
+                  Griglia a {release.manifest.grid.size_m} m ·{" "}
+                  {activeLayer.published_cells} celle con valore,{" "}
+                  {activeLayer.gap_cells} senza. Clic su una cella per il suo profilo.
+                </p>
+              )}
             </div>
           </div>
 

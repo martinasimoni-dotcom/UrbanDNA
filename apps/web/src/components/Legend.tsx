@@ -35,18 +35,37 @@ export function Legend({ category, indicator, record, layer }: Props) {
       </p>
 
       {layer?.legend ? (
-        <ul className="legend__scale">
-          {layer.legend.stops.map((stop) => (
-            <li key={stop.value}>
+        <>
+          <ul className="legend__scale legend__scale--ramp">
+            {layer.legend.stops.map((stop) => (
+              <li key={stop.value}>
+                <span
+                  className="legend__swatch"
+                  style={{ backgroundColor: stop.color }}
+                  aria-hidden="true"
+                />
+                {stop.label ?? stop.value}
+              </li>
+            ))}
+            <li>
               <span
-                className="legend__swatch"
-                style={{ backgroundColor: stop.color }}
+                className="legend__swatch legend__swatch--missing"
                 aria-hidden="true"
               />
-              {stop.label ?? stop.value}
+              {layer.legend.missing_label ?? "Dato non disponibile"}
             </li>
-          ))}
-        </ul>
+          </ul>
+          <p className="muted legend__basis">
+            Scala sequenziale
+            {layer.legend.basis === "fixed_percent_breaks"
+              ? " con break fissi di percentuale"
+              : layer.legend.basis
+                ? " con break sui quantili delle celle pubblicate in questa release"
+                : ""}
+            . {layer.published_cells} celle con valore, {layer.gap_cells} senza.
+            {layer.attribution?.length ? ` Fonti: ${layer.attribution.join(", ")}.` : ""}
+          </p>
+        </>
       ) : (
         <div className="legend__scale">
           <p className="legend__empty">

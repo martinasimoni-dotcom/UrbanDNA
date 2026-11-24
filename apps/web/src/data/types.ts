@@ -39,6 +39,22 @@ export interface CityPerimeter {
   includes_islands?: string | null;
   note: string | null;
   candidate_source_ids: string[];
+  /** Presenti solo quando il perimetro è stato acquisito e versionato. */
+  evidence_type?: EvidenceType;
+  analysis_area_km2?: number;
+  admin_area_km2?: number;
+  official_areas_ha?: Record<string, number | null>;
+  analysis_perimeter_rule?: string;
+  a_land_note?: string;
+  mass_balance_delta_ha?: number | null;
+  acquired_at?: string;
+}
+
+export interface CityCenter {
+  lon: number;
+  lat: number;
+  /** Provenienza del centro: derivato dalla geometria, non inserito a mano. */
+  provenance?: string;
 }
 
 export interface City {
@@ -54,9 +70,10 @@ export interface City {
     verification_status: VerificationStatus;
   } | null;
   perimeter: CityPerimeter;
-  center: { lon: number; lat: number } | null;
+  center: CityCenter | null;
   label_point: LabelPoint;
   local_source_ids: string[];
+  bbox_wgs84?: [number, number, number, number];
 }
 
 export interface Subseries {
@@ -76,7 +93,10 @@ export interface Indicator {
   sources: string[];
   limits: string;
   subseries: Subseries[];
+  /** Funzione di calcolo importabile nell'ambiente che ha prodotto la release. */
   compute_implemented: boolean;
+  /** Dichiarata nel registro, anche se lo stack geospaziale non era presente. */
+  compute_declared?: boolean;
 }
 
 export interface Category {
@@ -176,22 +196,59 @@ export interface IndicatorRecord {
   scenario?: "strict" | "permissive" | null;
 }
 
+export interface LegendSpec {
+  kind: "sequential" | "diverging" | "categorical";
+  /** Come sono stati scelti i break: fissi o quantili di questa release. */
+  basis?: string;
+  stops: Array<{ value: number; color: string; label?: string }>;
+  center?: number;
+  missing_color?: string;
+  missing_label?: string;
+}
+
 export interface MapLayerDescriptor {
   id: string;
   indicator_id: string;
   city_id: string;
   kind: "pmtiles-vector" | "xyz-raster" | "geojson";
   url: string;
+  /** File di dettaglio per cella, con i metadati una volta sola. */
+  details_url?: string;
+  /** Proprietà della feature che porta il valore dell'indicatore. */
+  value_property?: string;
   source_layer?: string;
   feature_id_property?: string;
+  features?: number;
+  published_cells?: number;
+  gap_cells?: number;
+  native_support?: string;
+  native_resolution_m?: number;
+  period?: string;
+  unit?: string | null;
   min_zoom?: number;
   max_zoom?: number;
-  attribution?: string;
-  legend?: {
-    kind: "sequential" | "diverging" | "categorical";
-    stops: Array<{ value: number; color: string; label?: string }>;
-    center?: number;
-  };
+  attribution?: string[];
+  legend?: LegendSpec;
+}
+
+/** Dettaglio per cella: i metadati stanno in testa, non ripetuti per feature. */
+export interface CellDetails {
+  city_id: string;
+  indicator_id: string;
+  unit: string | null;
+  period: string;
+  source_period: string;
+  evidence_type: EvidenceType;
+  source_ids: string[];
+  native_support: string;
+  native_resolution_m: number;
+  aggregation_method: string;
+  coverage_threshold: number;
+  method_version: string;
+  release_id: string;
+  fields: Record<string, string>;
+  cells: Record<string, { v: number; c: number; n: number; d: number; p: number }>;
+  gaps: Record<string, MissingReason>;
 }
 
 export interface Manifest {
@@ -207,6 +264,8 @@ export interface Manifest {
   };
   routing_defaults: Record<string, unknown>;
   city_ids: string[];
+  cities_with_boundary?: string[];
+  qa?: Record<string, Record<string, unknown>>;
   counts: {
     cities: number;
     categories: number;
@@ -215,6 +274,9 @@ export interface Manifest {
     records: number;
     records_with_value: number;
     indicators_implemented: number;
+    layers?: number;
+    published_cells?: number;
+    records_replaced_by_compute?: number;
   };
   missing_by_reason: Record<string, number>;
   layers: MapLayerDescriptor[];

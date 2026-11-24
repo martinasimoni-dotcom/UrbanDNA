@@ -37,9 +37,34 @@ class TestWorldCoverTile:
             worldcover.tiles_for_bbox((10.0, 10.0, 9.0, 11.0))
 
     def test_senza_aoi_dichiara_la_lacuna_invece_di_scaricare(self) -> None:
+        # Nairobi non ha un perimetro acquisito: non si indovina un AOI.
         with pytest.raises(base.GapError) as error:
-            worldcover.acquire("rotterdam")
+            worldcover.acquire("nairobi")
         assert error.value.reason == "incompatible_geography"
+        assert "bounding box" in error.value.detail
+
+    def test_il_nome_del_file_non_si_costruisce_per_convenzione(self) -> None:
+        # Una tile fuori dal listing non produce un URL plausibile.
+        from moreless.adapters.worldcover import _parse_listing
+
+        found, token = _parse_listing(
+            "<ListBucketResult><Contents><Key>"
+            "v200/2021/map/ESA_WorldCover_10m_2021_v200_N51E003_Map.tif"
+            "</Key></Contents><IsTruncated>false</IsTruncated></ListBucketResult>"
+        )
+        assert found == {
+            "N51E003": "v200/2021/map/ESA_WorldCover_10m_2021_v200_N51E003_Map.tif"
+        }
+        assert token is None
+
+    def test_il_listing_troncato_porta_un_token_di_continuazione(self) -> None:
+        from moreless.adapters.worldcover import _parse_listing
+
+        _, token = _parse_listing(
+            "<ListBucketResult><IsTruncated>true</IsTruncated>"
+            "<NextContinuationToken>abc123</NextContinuationToken></ListBucketResult>"
+        )
+        assert token == "abc123"
 
     def test_le_classi_vegetali_includono_i_coltivi(self) -> None:
         # G01 include la classe 40 Cropland: va dichiarato, non nascosto.

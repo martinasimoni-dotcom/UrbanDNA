@@ -1,6 +1,6 @@
 {
   "release_id": "draft",
-  "built_at": "2026-11-23T23:51:07+00:00",
+  "built_at": "2026-11-24T00:32:13+00:00",
   "method_version": "1.0.0",
   "grid": {
     "version": "grid-1.0.0",
@@ -30,26 +30,291 @@
     "nairobi",
     "jakarta"
   ],
+  "cities_with_boundary": [
+    "rotterdam"
+  ],
   "counts": {
     "cities": 11,
     "categories": 10,
     "indicators": 70,
     "coverage_rows": 1177,
     "records": 1177,
-    "records_with_value": 0,
-    "indicators_implemented": 0
+    "records_with_value": 4,
+    "indicators_implemented": 4,
+    "layers": 4,
+    "published_cells": 18562,
+    "records_replaced_by_compute": 4
   },
   "missing_by_reason": {
     "access_blocked": 19,
     "license_pending": 63,
-    "not_sourced": 1095
+    "not_sourced": 1091
   },
-  "layers": [],
-  "layers_note": "Nessun layer pubblicato: nessun input è stato acquisito e validato. Il primo layer previsto è G01 copertura vegetata da WorldCover.",
+  "layers": [
+    {
+      "id": "rotterdam-G01-grid250",
+      "indicator_id": "G01",
+      "city_id": "rotterdam",
+      "kind": "geojson",
+      "url": "data/releases/draft/layers/rotterdam/grid-250m.geojson",
+      "details_url": "data/releases/draft/cells/rotterdam/G01.json",
+      "value_property": "G01",
+      "feature_id_property": "id",
+      "features": 5081,
+      "published_cells": 4518,
+      "gap_cells": 563,
+      "native_support": "grid_250m",
+      "native_resolution_m": 10.0,
+      "period": "2021",
+      "unit": "%",
+      "attribution": [
+        "src-G02-worldcover",
+        "src-L17-cbs-wijkbuurtkaart-2024"
+      ],
+      "legend": {
+        "kind": "sequential",
+        "basis": "fixed_percent_breaks",
+        "stops": [
+          {
+            "value": 0.0,
+            "color": "#edf7ed",
+            "label": "0%"
+          },
+          {
+            "value": 10.0,
+            "color": "#b7e3bd",
+            "label": "10%"
+          },
+          {
+            "value": 25.0,
+            "color": "#74c68c",
+            "label": "25%"
+          },
+          {
+            "value": 50.0,
+            "color": "#35a06a",
+            "label": "50%"
+          },
+          {
+            "value": 75.0,
+            "color": "#14714a",
+            "label": "75%"
+          },
+          {
+            "value": 100.0,
+            "color": "#06341f",
+            "label": "100%"
+          }
+        ],
+        "missing_color": "#5b6472",
+        "missing_label": "Dato non disponibile"
+      }
+    },
+    {
+      "id": "rotterdam-G02-grid250",
+      "indicator_id": "G02",
+      "city_id": "rotterdam",
+      "kind": "geojson",
+      "url": "data/releases/draft/layers/rotterdam/grid-250m.geojson",
+      "details_url": "data/releases/draft/cells/rotterdam/G02.json",
+      "value_property": "G02",
+      "feature_id_property": "id",
+      "features": 5081,
+      "published_cells": 4518,
+      "gap_cells": 563,
+      "native_support": "grid_250m",
+      "native_resolution_m": 10.0,
+      "period": "2021",
+      "unit": "%",
+      "attribution": [
+        "src-G02-worldcover",
+        "src-L17-cbs-wijkbuurtkaart-2024"
+      ],
+      "legend": {
+        "kind": "sequential",
+        "basis": "fixed_percent_breaks",
+        "stops": [
+          {
+            "value": 0.0,
+            "color": "#edf7ed",
+            "label": "0%"
+          },
+          {
+            "value": 10.0,
+            "color": "#b7e3bd",
+            "label": "10%"
+          },
+          {
+            "value": 25.0,
+            "color": "#74c68c",
+            "label": "25%"
+          },
+          {
+            "value": 50.0,
+            "color": "#35a06a",
+            "label": "50%"
+          },
+          {
+            "value": 75.0,
+            "color": "#14714a",
+            "label": "75%"
+          },
+          {
+            "value": 100.0,
+            "color": "#06341f",
+            "label": "100%"
+          }
+        ],
+        "missing_color": "#5b6472",
+        "missing_label": "Dato non disponibile"
+      }
+    },
+    {
+      "id": "rotterdam-G03-grid250",
+      "indicator_id": "G03",
+      "city_id": "rotterdam",
+      "kind": "geojson",
+      "url": "data/releases/draft/layers/rotterdam/grid-250m.geojson",
+      "details_url": "data/releases/draft/cells/rotterdam/G03.json",
+      "value_property": "G03",
+      "feature_id_property": "id",
+      "features": 5081,
+      "published_cells": 5008,
+      "gap_cells": 73,
+      "native_support": "grid_250m",
+      "native_resolution_m": 10.0,
+      "period": "2021",
+      "unit": "%",
+      "attribution": [
+        "src-G02-worldcover",
+        "src-L17-cbs-wijkbuurtkaart-2024"
+      ],
+      "legend": {
+        "kind": "sequential",
+        "basis": "fixed_percent_breaks",
+        "stops": [
+          {
+            "value": 0.0,
+            "color": "#eef4fb",
+            "label": "0%"
+          },
+          {
+            "value": 10.0,
+            "color": "#bcd8f0",
+            "label": "10%"
+          },
+          {
+            "value": 25.0,
+            "color": "#7fb4e0",
+            "label": "25%"
+          },
+          {
+            "value": 50.0,
+            "color": "#3f86c4",
+            "label": "50%"
+          },
+          {
+            "value": 75.0,
+            "color": "#1d5a93",
+            "label": "75%"
+          },
+          {
+            "value": 100.0,
+            "color": "#0a2f50",
+            "label": "100%"
+          }
+        ],
+        "missing_color": "#5b6472",
+        "missing_label": "Dato non disponibile"
+      }
+    },
+    {
+      "id": "rotterdam-G06-grid250",
+      "indicator_id": "G06",
+      "city_id": "rotterdam",
+      "kind": "geojson",
+      "url": "data/releases/draft/layers/rotterdam/grid-250m.geojson",
+      "details_url": "data/releases/draft/cells/rotterdam/G06.json",
+      "value_property": "G06",
+      "feature_id_property": "id",
+      "features": 5081,
+      "published_cells": 4518,
+      "gap_cells": 563,
+      "native_support": "grid_250m",
+      "native_resolution_m": 10.0,
+      "period": "2021",
+      "unit": "patch/km²",
+      "attribution": [
+        "src-G02-worldcover",
+        "src-L17-cbs-wijkbuurtkaart-2024"
+      ],
+      "legend": {
+        "kind": "sequential",
+        "basis": "quantiles_of_published_cells_in_this_release",
+        "stops": [
+          {
+            "value": 0.0,
+            "color": "#f3eefb",
+            "label": "0"
+          },
+          {
+            "value": 16.0,
+            "color": "#d9cbf2",
+            "label": "16"
+          },
+          {
+            "value": 20.89,
+            "color": "#b6a0e4",
+            "label": "20.89"
+          },
+          {
+            "value": 60.61,
+            "color": "#8e72cf",
+            "label": "60.61"
+          },
+          {
+            "value": 112.0,
+            "color": "#63479f",
+            "label": "112"
+          },
+          {
+            "value": 176.0,
+            "color": "#331f59",
+            "label": "176"
+          }
+        ],
+        "missing_color": "#5b6472",
+        "missing_label": "Dato non disponibile"
+      }
+    }
+  ],
+  "layers_note": "I layer pubblicati sono griglie a 250 m calcolate nel CRS metrico locale. Una cella priva del valore non ha la proprietà e viene disegnata come dato non disponibile.",
+  "qa": {
+    "rotterdam/landcover": {
+      "aoi_area_km2": 294.0318757015176,
+      "rasterised_aoi_km2": 294.0356,
+      "derived_land_km2": 219.83450000000002,
+      "official_land_km2": 218.42,
+      "land_delta_percent": 0.6476055306290781,
+      "coverage_fraction": 1.0,
+      "coverage_threshold": 0.8,
+      "cells_with_aoi": 5081,
+      "cells_published": 5008,
+      "class_shares_percent": {
+        "10": 14.869,
+        "30": 16.203,
+        "40": 1.787,
+        "50": 39.964,
+        "60": 1.57,
+        "80": 25.235,
+        "90": 0.371
+      }
+    }
+  },
   "default_indicator_id": "G01",
   "attribution": [
-    "© OpenStreetMap contributors (ODbL) — quando il layer OSM sarà pubblicato",
-    "ESA WorldCover 2021 v200 (CC BY 4.0) — quando il layer sarà pubblicato"
+    "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster — confine amministrativo",
+    "ESA WorldCover 2021 v200 (CC BY 4.0) — copertura del suolo"
   ],
   "basemap": {
     "configured": false,
@@ -63,5 +328,5 @@
     "records.json",
     "coverage.csv"
   ],
-  "disclaimer": "Release tracciabile di sola struttura: 11 città, 10 categorie e 70 indicatori con stati mancanti motivati. Nessun valore urbano è stato calcolato o pubblicato."
+  "disclaimer": "Release tracciabile: 11 città, 10 categorie e 70 indicatori con stati mancanti motivati. I valori pubblicati riguardano la copertura del suolo di Rotterdam da ESA WorldCover 2021, classificazione satellitare quindi proxy, sul perimetro amministrativo CBS 2024."
 }

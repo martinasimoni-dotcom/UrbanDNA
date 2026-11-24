@@ -1,8 +1,9 @@
 """CLI della pipeline: `python -m moreless <comando>`.
 
     python -m moreless audit --all-cities
-    python -m moreless fetch --city zagreb --source src-L10-zagreb-zet-stops
-    python -m moreless build --city rotterdam --indicators G01,G02,G03
+    python -m moreless fetch --source src-L17-cbs-wijkbuurtkaart-2024
+    python -m moreless fetch --city rotterdam --source src-G02-worldcover
+    python -m moreless build --city rotterdam --indicators G01,G02,G03,G06
     python -m moreless validate --release draft
     python -m moreless export --release draft
 """
@@ -15,9 +16,9 @@ import sys
 from typing import Any
 
 from . import audit, config, records
-from .adapters import ADAPTERS, GapError
+from .adapters import ADAPTERS, CITY_SCOPED_ADAPTERS, GapError
 from .export import release as release_module
-from .indicators import registry
+from .indicators import registry, store
 from .paths import release_dir
 from .quality import validate as validate_module
 
@@ -50,11 +51,20 @@ def cmd_fetch(args: argparse.Namespace) -> int:
             }
         )
         return 1
+
+    needs_city = args.source in CITY_SCOPED_ADAPTERS
+    if needs_city and not args.city:
+        _print(
+            {
+                "source_id": args.source,
+                "status": "error",
+                "detail": "questa fonte dipende dall'AOI di una città: indicare --city",
+            }
+        )
+        return 1
+
     try:
-        if args.source == "src-G02-worldcover":
-            result = adapter(args.city)
-        else:
-            result = adapter()
+        result = adapter(args.city) if needs_city else adapter()
     except GapError as error:
         _print(
             {
@@ -70,38 +80,90 @@ def cmd_fetch(args: argparse.Namespace) -> int:
 
 
 def cmd_build(args: argparse.Namespace) -> int:
-    """Esegue solo gli indicatori con funzione registrata e input eleggibili."""
+    """Esegue solo gli indicatori dichiarati nel registro e con input eleggibili."""
+    config.city(args.city)
     requested = (
         [item.strip() for item in args.indicators.split(",") if item.strip()]
         if args.indicators
         else [indicator.id for indicator in config.indicators()]
     )
-    config.city(args.city)
-
-    computed: list[str] = []
-    skipped: list[dict[str, str]] = []
     for indicator_id in requested:
-        indicator = config.indicator(indicator_id)
-        if registry.get(indicator_id) is None:
-            skipped.append(
+        config.indicator(indicator_id)  # solleva su un ID inesistente
+
+    grouped = registry.bundles_for(requested)
+    skipped = [
+        {
+            "indicator_id": indicator_id,
+            "reason": (
+                "compute_not_declared"
+                if registry.bundle_name(indicator_id) is None
+                else "compute_not_importable"
+            ),
+            "missing_reason": records.infer_missing_reason(
+                config.indicator(indicator_id), args.city
+            ),
+        }
+        for indicator_id in requested
+        if indicator_id not in {entry for ids in grouped.values() for entry in ids}
+    ]
+
+    computed: list[dict[str, Any]] = []
+    for bundle, indicator_ids in grouped.items():
+        compute = registry.get(indicator_ids[0])
+        if compute is None:
+            skipped.extend(
                 {
                     "indicator_id": indicator_id,
-                    "reason": "compute_not_implemented",
-                    "missing_reason": records.infer_missing_reason(indicator, args.city),
+                    "reason": "compute_not_importable",
+                    "missing_reason": "not_applicable",
                 }
+                for indicator_id in indicator_ids
             )
             continue
-        computed.append(indicator_id)
+        try:
+            payload = compute(args.city, release_id=args.release)
+        except GapError as error:
+            skipped.extend(
+                {
+                    "indicator_id": indicator_id,
+                    "reason": "input_not_eligible",
+                    "missing_reason": error.reason,
+                    "detail": error.detail,
+                }
+                for indicator_id in indicator_ids
+            )
+            continue
+        saved = store.save(args.city, bundle, payload)
+        computed.append(
+            {
+                "bundle": bundle,
+                "indicator_ids": payload["indicator_ids"],
+                "stored": str(saved),
+                "city_records": len(payload["city_records"]),
+                "cells_published": payload["qa"]["cells_published"],
+                "qa": {
+                    key: payload["qa"][key]
+                    for key in (
+                        "coverage_fraction",
+                        "derived_land_km2",
+                        "official_land_km2",
+                        "land_delta_percent",
+                    )
+                    if key in payload["qa"]
+                },
+            }
+        )
 
     _print(
         {
             "city_id": args.city,
-            "requested": requested,
+            "requested": len(requested),
             "computed": computed,
-            "skipped": skipped,
+            "skipped_count": len(skipped),
+            "skipped_sample": skipped[:5],
             "note": (
-                "Nessun valore è stato scritto: gli indicatori senza funzione "
-                "registrata o senza input validati restano record mancanti."
+                "Gli indicatori senza funzione dichiarata o senza input validati "
+                "restano record mancanti con il loro motivo."
             ),
         }
     )
@@ -133,6 +195,7 @@ def cmd_export(args: argparse.Namespace) -> int:
             "release_dir": result["release_dir"],
             "counts": result["manifest"]["counts"],
             "missing_by_reason": result["manifest"]["missing_by_reason"],
+            "layers": [layer["id"] for layer in result["manifest"]["layers"]],
         }
     )
     return 0
@@ -147,13 +210,14 @@ def build_parser() -> argparse.ArgumentParser:
     audit_parser.set_defaults(func=cmd_audit)
 
     fetch_parser = sub.add_parser("fetch", help="Acquisizione di una fonte")
-    fetch_parser.add_argument("--city", required=False, default=None)
+    fetch_parser.add_argument("--city", default=None)
     fetch_parser.add_argument("--source", required=True)
     fetch_parser.set_defaults(func=cmd_fetch)
 
     build_parser_ = sub.add_parser("build", help="Calcolo degli indicatori eleggibili")
     build_parser_.add_argument("--city", required=True)
     build_parser_.add_argument("--indicators", default=None)
+    build_parser_.add_argument("--release", default="draft")
     build_parser_.set_defaults(func=cmd_build)
 
     validate_parser = sub.add_parser("validate", help="Validazione di una release")

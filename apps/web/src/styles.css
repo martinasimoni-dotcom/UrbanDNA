@@ -1017,3 +1017,15 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Legenda a rampa: gli stop stanno in riga su desktop e restano leggibili. */
+.legend__scale--ramp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+}
+
+.legend__basis {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+}

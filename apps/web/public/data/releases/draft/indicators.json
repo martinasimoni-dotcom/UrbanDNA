@@ -22,7 +22,8 @@
           ],
           "limits": "P su base globale, O solo con rilievo locale. Deduplicare edifici e parti di edificio prima dell'unione.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "M02",
@@ -38,7 +39,8 @@
           ],
           "limits": "Richiede piani mappati; M se non noti. La conversione altezza/3 m è ammessa solo come scenario separato e marcato P.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "M03",
@@ -67,7 +69,8 @@
               "id": "p90"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "M04",
@@ -83,7 +86,8 @@
           ],
           "limits": "Gestire parti sovrapposte e registrare la quota di edifici con altezza nota.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "M05",
@@ -98,7 +102,8 @@
           ],
           "limits": "Escludere poligoni aperti al bordo, infrastrutture e acqua secondo una regola versionata.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "M06",
@@ -114,7 +119,8 @@
           ],
           "limits": "Dipende dalla generalizzazione delle geometrie di origine.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "M07",
@@ -130,7 +136,8 @@
           ],
           "limits": "Classi fisse di area footprint e altezza; K e soglie registrati. Non è un indicatore di qualità urbana.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         }
       ]
     },
@@ -153,7 +160,8 @@
           ],
           "limits": "Classi WorldCover 10, 20, 30, 40, 90, 95, 100: include i coltivi, e va dichiarato. Indicatore comune del primo rilascio.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": true,
+          "compute_declared": true
         },
         {
           "id": "G02",
@@ -168,7 +176,8 @@
           ],
           "limits": "Non è un censimento delle chiome né degli alberi stradali; le mangrovie (classe 95) restano separabili.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": true,
+          "compute_declared": true
         },
         {
           "id": "G03",
@@ -183,7 +192,8 @@
           ],
           "limits": "Richiede una maschera costiera esplicita; non misura l'accessibilità alle rive.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": true,
+          "compute_declared": true
         },
         {
           "id": "G04",
@@ -200,7 +210,8 @@
           ],
           "limits": "Proprietà e ingresso pubblico devono essere noti: un ingresso assente non equivale all'ingresso al centro del parco.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "G05",
@@ -216,7 +227,8 @@
           ],
           "limits": "O con inventario locale dell'area e popolazione ufficiale. Non usare tutta la vegetazione privata come verde pubblico.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "G06",
@@ -231,7 +243,8 @@
           ],
           "limits": "Connettività a 8 vicini, area minima 100 m², analisi ripetuta anche a 500 m.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": true,
+          "compute_declared": true
         },
         {
           "id": "G07",
@@ -244,7 +257,8 @@
           "sources": [],
           "limits": "M senza un layer dedicato all'impermeabilità. La classe built-up di WorldCover è un proxy distinto, non una misura equivalente.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         }
       ]
     },
@@ -267,7 +281,8 @@
           ],
           "limits": "Conversione USGS Collection 2. Mascherare nuvole, ombre e fill; almeno 3 osservazioni valide per pixel prima della sintesi. LST non è temperatura dell'aria.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "C02",
@@ -282,7 +297,8 @@
           ],
           "limits": "Stessa data/stagione e quota comparabile; il riferimento periurbano va salvato e versionato.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "C03",
@@ -304,7 +320,8 @@
               "id": "p95"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "C04",
@@ -321,7 +338,8 @@
           ],
           "limits": "T = P90 del baseline locale congelato. Non è una soglia clinica.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "C05",
@@ -341,7 +359,8 @@
               "id": "shaded_share"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "C06",
@@ -361,7 +380,8 @@
               "id": "utci_hours"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "C07",
@@ -386,7 +406,8 @@
               "default_missing_reason": "not_sourced"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         }
       ]
     },
@@ -409,7 +430,8 @@
           ],
           "limits": "Semplificare i nodi tecnici e gli incroci a livelli diversi prima del conteggio.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "W02",
@@ -424,7 +446,8 @@
           ],
           "limits": "Non chiamarla automaticamente lunghezza degli isolati.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "W03",
@@ -439,7 +462,8 @@
           ],
           "limits": "Non misura lo stato della pavimentazione.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "W04",
@@ -454,7 +478,8 @@
           ],
           "limits": "O parziale da tag o audit. Contare i lati strada separatamente ed evitare duplicati fra tag `sidewalk` e geometrie dedicate. Pubblicare `known_fraction`.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "W05",
@@ -469,7 +494,8 @@
           ],
           "limits": "O parziale: non implica sicurezza. Mostrare sempre la completezza del rilievo.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "W06",
@@ -484,7 +510,8 @@
           ],
           "limits": "DTM locale O/P; il DEM globale resta P grossolano. Nessuna certificazione di rampa può derivare da un DSM.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "W07",
@@ -499,7 +526,8 @@
           ],
           "limits": "Escludere le coppie coincidenti; tenere gli irraggiungibili in una serie separata, non nascosti dalla media.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         }
       ]
     },
@@ -524,7 +552,8 @@
           ],
           "limits": "Prossimità a una fermata non significa servizio frequente.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "T02",
@@ -540,7 +569,8 @@
           ],
           "limits": "Richiede un feed GTFS ufficiale con calendario e validità. Il servizio programmato è P rispetto al servizio effettivo.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "T03",
@@ -555,7 +585,8 @@
           ],
           "limits": "Gestire gli orari oltre 24:00. Lo span non va confuso con la continuità del servizio.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "T04",
@@ -570,7 +601,8 @@
           ],
           "limits": "Fascia 07–09 di un giorno feriale locale; la soglia è progettuale, non universale.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "T05",
@@ -593,7 +625,8 @@
               "id": "t45"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "T06",
@@ -608,7 +641,8 @@
           ],
           "limits": "Da `wheelchair_boarding` o audit, O parziale. Applicare le regole di ereditarietà dello standard: un flag assente non diventa \"no\".",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "T07",
@@ -623,7 +657,8 @@
           ],
           "limits": "Da `wheelchair_accessible` dichiarato. Ascensori e percorsi interni non sono deducibili dal solo veicolo.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         }
       ]
     },
@@ -646,7 +681,8 @@
           ],
           "limits": "Popolazione 6–11 anni come denominatore solo se disponibile e compatibile con la geografia.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "A02",
@@ -662,7 +698,8 @@
           ],
           "limits": "La vicinanza non garantisce né un posto né la gratuità.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "A03",
@@ -684,7 +721,8 @@
               "id": "hospital"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "A04",
@@ -700,7 +738,8 @@
           ],
           "limits": "Tassonomia fissa supermercato/alimentari/mercato; la ristorazione non rientra.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "A05",
@@ -715,7 +754,8 @@
           ],
           "limits": "Orari e turni solo se disponibili dalla fonte.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "A06",
@@ -741,7 +781,8 @@
               "id": "recreation"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "A07",
@@ -756,7 +797,8 @@
           ],
           "limits": "Le otto classi sono scuola, asilo, sanità primaria, alimentari, farmacia, sport, cultura, ricreazione. Non misura qualità né capacità.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         }
       ]
     },
@@ -781,7 +823,8 @@
           ],
           "limits": "Gli edifici non equivalgono agli alloggi.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "H02",
@@ -796,7 +839,8 @@
           ],
           "limits": "Vietato sostituirla con il volume edificato senza un modello separato e dichiarato.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "H03",
@@ -811,7 +855,8 @@
           ],
           "limits": "Soglia operativa del progetto, non la definizione Eurostat. Le classi aperte richiedono bounds dichiarati.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "H04",
@@ -833,7 +878,8 @@
               "id": "dwelling_type"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "H05",
@@ -857,7 +903,8 @@
               "id": "poor_conditions"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "H06",
@@ -877,7 +924,8 @@
               "id": "theoretical_intensity"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "H07",
@@ -899,7 +947,8 @@
               "id": "gas"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         }
       ]
     },
@@ -923,7 +972,8 @@
           ],
           "limits": "O solo se affitto e reddito sono abbinati per famiglia. Il rapporto fra due aggregati territoriali è P e va denominato come tale.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "F02",
@@ -938,7 +988,8 @@
           ],
           "limits": "Stesso periodo e stesso universo. Non è il prezzo al m² diviso il reddito familiare.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "F03",
@@ -951,7 +1002,8 @@
           "sources": [],
           "limits": "M senza distribuzione congiunta di costi e redditi. Soglia progettuale: non rivendicare equivalenza con le statistiche ufficiali.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "F04",
@@ -966,7 +1018,8 @@
           ],
           "limits": "O da microdati, P da aggregati. Non dedurre la spesa dalla classe EPC.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "F05",
@@ -981,7 +1034,8 @@
           ],
           "limits": "Mantenere la scala di equivalenza originale; il confronto internazionale richiede armonizzazione esplicita.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "F06",
@@ -994,7 +1048,8 @@
           "sources": [],
           "limits": "Non sostituire la mediana nazionale con la media cittadina.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "F07",
@@ -1023,7 +1078,8 @@
               "id": "p90_p10"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         }
       ]
     },
@@ -1044,7 +1100,8 @@
           "sources": [],
           "limits": "Derivato: richiede gruppi e geografie compatibili. Il segno negativo indica svantaggio.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "S02",
@@ -1057,7 +1114,8 @@
           "sources": [],
           "limits": "Derivato da due gruppi, sensibile a confini e scala. Non assegna qualità ai gruppi.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "S03",
@@ -1079,7 +1137,8 @@
               "id": "permissive"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "S04",
@@ -1094,7 +1153,8 @@
           ],
           "limits": "Distinto dalla piena fruibilità in carrozzina.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "S05",
@@ -1116,7 +1176,8 @@
               "id": "acoustic_signals"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "S06",
@@ -1129,7 +1190,8 @@
           "sources": [],
           "limits": "M senza tariffe, esenzioni e condizioni di accesso. Va definito un profilo di famiglia di riferimento.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "S07",
@@ -1142,7 +1204,8 @@
           "sources": [],
           "limits": "Indagine con questionario, campione e intervallo di confidenza obbligatori. Non si inferisce dai social media.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         }
       ]
     },
@@ -1166,7 +1229,8 @@
           ],
           "limits": "Escludere le carreggiate, salvo in una sottoserie esplicita. O con inventario locale, P da OSM.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "R02",
@@ -1182,7 +1246,8 @@
           ],
           "limits": "Distinguere la proprietà pubblica dall'accesso pubblico.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "R03",
@@ -1197,7 +1262,8 @@
           ],
           "limits": "Separato da W03 perché limitato agli spazi pubblici, non a tutta la rete.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "R04",
@@ -1210,7 +1276,8 @@
           "sources": [],
           "limits": "M senza 3D e dati meteo. Non usare la copertura arborea come ombra certa.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "R05",
@@ -1232,7 +1299,8 @@
               "id": "lit_share"
             }
           ],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "R06",
@@ -1247,7 +1315,8 @@
           ],
           "limits": "O parziale. Orari, tariffa, accessibilità dell'ingresso e dell'interno restano attributi separati.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         },
         {
           "id": "R07",
@@ -1260,7 +1329,8 @@
           "sources": [],
           "limits": "Indagine. I reati denunciati non sono un sostituto automatico della percezione.",
           "subseries": [],
-          "compute_implemented": false
+          "compute_implemented": false,
+          "compute_declared": false
         }
       ]
     }
