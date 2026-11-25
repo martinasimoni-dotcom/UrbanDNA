@@ -1,23 +1,23 @@
-# The Moreless City — registro delle fonti (§5 e §6 della specifica)
+# The Moreless City — source register (§5 and §6 of the specification)
 #
-# `verification_status` riporta ciò che è stato EFFETTIVAMENTE accertato alla
-# data di verifica, non la disponibilità futura del servizio:
-#   V = pagina/scheda ufficiale aperta e leggibile (non certifica il download)
-#   R = risorsa dati aperta dal verificatore (non è QA statistica o geografica)
-#   L = collegamento al file risolto dalla pagina ufficiale (formato non letto)
-#   I = fonte individuata con accesso incompleto (403, 502, timeout)
-#   N = non verificato (campo, feed, licenza o dataset specifico)
+# `verification_status` reports what was ACTUALLY established at the date of
+# verification, not the future availability of the service:
+#   V = official page/datasheet opened and readable (does not certify the download)
+#   R = data resource opened by the verifier (not a statistical or geographic QA)
+#   L = link to the file resolved from the official page (format not read)
+#   I = source identified with incomplete access (403, 502, timeout)
+#   N = not verified (field, feed, licence or specific dataset)
 #
-# Gli `source_id` sono prefissati `src-` per non collidere con gli ID degli
-# indicatori (la categoria Green and Blue usa G01–G07, le fonti globali G01–G09).
-# `resource_url` è null quando il documento non ha risolto un file: un catalogo
-# senza endpoint verificato resta nel registro e non diventa un URL supposto.
+# `source_id`s are prefixed `src-` so they do not collide with the indicator IDs
+# (the Green and Blue category uses G01–G07, the global sources G01–G09).
+# `resource_url` is null when the document did not resolve a file: a catalogue
+# without a verified endpoint stays in the register and does not become a guessed URL.
 
 schema_version: "1.0.0"
 verification_date: "2026-11-23"
 
 sources:
-  # ---------------------------------------------------------------- globali ---
+  # ---------------------------------------------------------------- global ---
   - source_id: src-G01-ghsl
     ref: G01
     scope: global
@@ -30,18 +30,18 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: false
-    license: "Riuso autorizzato con riconoscimento della fonte (da archiviare in versione integrale)"
+    license: "Reuse authorised with acknowledgement of the source (to be archived in full)"
     license_status: V
     products: [GHS-BUILT-S, GHS-BUILT-H, GHS-BUILT-V, GHS-POP]
     release: R2023A
     native_support: raster
     notes: >
-      Prodotti distinti con epoche e risoluzioni da scegliere nel catalogo.
-      L'altezza 2018 R2023A è una stima raster. Le epoche proiettate non vanno
-      trattate come osservate. Acquisizione: selezionare prodotto ed epoca,
-      intersecare le tile con l'AOI e salvare gli URL restituiti dal wizard,
-      senza inventare nomi di file. GHS-AGE e GHS-OBAT non sono necessari al MVP
-      e qui non se ne certifica schema o disponibilità.
+      Distinct products with epochs and resolutions to be chosen in the catalogue.
+      The 2018 R2023A height is a raster estimate. Projected epochs must not be
+      treated as observed. Acquisition: select product and epoch, intersect the
+      tiles with the AOI and save the URLs returned by the wizard, without
+      inventing file names. GHS-AGE and GHS-OBAT are not needed for the MVP and
+      their schema or availability is not certified here.
 
   - source_id: src-G02-worldcover
     ref: G02
@@ -64,11 +64,11 @@ sources:
     reference_year: 2021
     release: v200
     notes: >
-      11 classi. Il progetto documenta anche 2020 v100: fra i due anni cambia
-      anche l'algoritmo, quindi il confronto diretto non produce una tendenza
-      ecologica. Estrarre solo le tile che intersecano l'AOI. I servizi WMS/WMTS
-      RGB servono alla visualizzazione, non ai conteggi: il colore mostrato non è
-      il codice di classe. Verificare NoData e maschera terra/acqua nel manuale.
+      11 classes. The project also documents 2020 v100: the algorithm changes
+      between the two years, so a direct comparison does not produce an ecological
+      trend. Extract only the tiles that intersect the AOI. The RGB WMS/WMTS
+      services are for display, not for counting: the colour shown is not the
+      class code. Check NoData and the land/water mask in the manual.
 
   - source_id: src-G03-landsat-st
     ref: G03
@@ -80,15 +80,15 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: true
-    license: "Uso senza restrizioni dichiarate nella pagina; citazione richiesta"
+    license: "Use without restrictions declared on the page; citation required"
     license_status: V
     native_resolution_m: 30
     notes: >
-      Scena e data sono parte del dato. Usare la banda termica del prodotto
-      corretto con QA_PIXEL e i metadati di qualità; Landsat 8/9 pubblica a 30 m
-      ma la risoluzione termica effettiva è più grossolana. Scegliere finestre
-      stagionali locali senza confondere emisferi e clima equatoriale. Il DOI è
-      un accesso al prodotto, non il download di una scena già selezionata.
+      Scene and date are part of the data. Use the thermal band of the product
+      corrected with QA_PIXEL and the quality metadata; Landsat 8/9 publishes at
+      30 m but the effective thermal resolution is coarser. Choose local seasonal
+      windows without confusing hemispheres and equatorial climate. The DOI is an
+      access point to the product, not the download of an already selected scene.
 
   - source_id: src-G04-overture
     ref: G04
@@ -101,15 +101,15 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: false
-    license: "Per tema e fonte: da conservare separatamente, non una sola licenza per tutto Overture"
+    license: "Per theme and source: to be kept separately, not a single licence for all of Overture"
     license_status: N
     format: GeoParquet
     notes: >
-      Estrazione per bounding box, poi filtro al vero AOI. Congelare release e
-      schema: non dipendere da `latest` nei risultati pubblicati. Geometrie e
-      attributi provengono da fonti diverse, quindi P come base globale e O solo
-      dove la provenienza lo giustifica. Altezza e piani non sono garantiti.
-      Non sommare Overture e OSM: deduplicare o fissare una priorità per città.
+      Extract by bounding box, then filter to the true AOI. Freeze release and
+      schema: do not depend on `latest` in published results. Geometries and
+      attributes come from different sources, so P as the global base and O only
+      where provenance justifies it. Height and floors are not guaranteed. Do not
+      add Overture and OSM together: deduplicate or fix a priority per city.
 
   - source_id: src-G05-osm
     ref: G05
@@ -126,11 +126,10 @@ sources:
     license_status: V
     attribution_text: "© OpenStreetMap contributors"
     notes: >
-      "Ufficiale del progetto" non significa dato di un governo. O parziale per
-      gli oggetti mappati, P per accessibilità e densità territoriali. Per città
-      intere usare snapshot PBF o un'estrazione autorizzata con cache: nessun
-      download massivo dal server cartografico e nessuna API live a ogni
-      movimento della mappa.
+      "Official to the project" does not mean data from a government. Partial O
+      for mapped objects, P for accessibility and territorial densities. For whole
+      cities use a PBF snapshot or an authorised extract with a cache: no mass
+      download from the map server and no live API call on every map movement.
     candidate_attributes:
       - highway
       - foot
@@ -148,8 +147,8 @@ sources:
       - lit
       - opening_hours
     candidate_attributes_note: >
-      Lista di campi da controllare, non una dichiarazione di copertura. Tenere
-      il tag grezzo accanto alla regola di trasformazione.
+      List of fields to check, not a statement of coverage. Keep the raw tag next
+      to the transformation rule.
 
   - source_id: src-G06-era5-land
     ref: G06
@@ -159,15 +158,15 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: true
-    license: "Condizioni del dataset da scaricare insieme al prodotto"
+    license: "Dataset terms, to be downloaded together with the product"
     license_status: N
     native_resolution_deg: 0.1
     notes: >
-      Rianalisi oraria dal 1950: un modello condizionato indirettamente dalle
-      osservazioni, non una misura di strada o isolato. La precipitazione è
-      accumulata e richiede interpretazione dell'accumulo: vietato sommare
-      cumulati sovrapposti. Il vento a quota standard non equivale alla
-      ventilazione pedonale. Nessuna acquisizione autenticata è stata eseguita.
+      Hourly reanalysis from 1950: a model indirectly constrained by observations,
+      not a measurement of a street or block. Precipitation is accumulated and
+      needs the accumulation interpreted: summing overlapping accumulations is
+      forbidden. Wind at standard height is not pedestrian ventilation. No
+      authenticated acquisition has been carried out.
 
   - source_id: src-G07-worldpop
     ref: G07
@@ -177,14 +176,14 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: false
-    license: "Da registrare dal prodotto selezionato"
+    license: "To be recorded from the selected product"
     license_status: N
     notes: >
-      Popolazione e demografia modellate: selezionare esplicitamente prodotto,
-      paese, anno, constrained/unconstrained e risoluzione. Il catalogo segnala
-      Global 2 con anni fino al 2030, ma le proiezioni non sono osservazioni.
-      Stato P. Non alternare WorldPop e GHSL fra quartieri della stessa città per
-      colmare buchi senza una metodologia dichiarata.
+      Modelled population and demography: explicitly select product, country,
+      year, constrained/unconstrained and resolution. The catalogue lists Global 2
+      with years up to 2030, but projections are not observations. Status P. Do
+      not alternate WorldPop and GHSL between neighbourhoods of the same city to
+      fill gaps without a declared methodology.
 
   - source_id: src-G08-elevation
     ref: G08
@@ -195,13 +194,13 @@ sources:
     verification_status: I
     access_error: timeout
     auth_required: null
-    license: "Da verificare"
+    license: "To be checked"
     license_status: N
     notes: >
-      Prodotto e condizioni di accesso da verificare. Un DSM include gli oggetti
-      sopra il terreno: non è un rilievo dei cordoli né una certificazione di
-      percorribilità. Preferire i DTM comunali; W06 resta P grossolano o M. Non
-      attivare routing wheelchair su questa sola base.
+      Product and access conditions to be checked. A DSM includes objects above
+      the ground: it is not a survey of kerbs nor a certification of walkability.
+      Prefer municipal DTMs; W06 stays a coarse P or M. Do not enable wheelchair
+      routing on this basis alone.
 
   - source_id: src-G09-gtfs-standard
     ref: G09
@@ -211,15 +210,15 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: false
-    license: "Standard di specifica; la licenza riguarda i singoli feed"
+    license: "Specification standard; the licence applies to individual feeds"
     license_status: V
     notes: >
-      GTFS è uno standard, non un dataset globale disponibile per tutte le città.
-      Richiedere al produttore un feed con licenza, calendario e validità.
-      `stops`, `trips`, `stop_times`, `calendar`, `calendar_dates` e, se
-      presenti, `frequencies` e `pathways` alimentano T02–T07. I valori
-      sconosciuti e le regole di ereditarietà per l'accessibilità si
-      interpretano secondo lo standard: un flag assente non diventa "no".
+      GTFS is a standard, not a global dataset available for all cities. Ask the
+      producer for a feed with licence, calendar and validity. `stops`, `trips`,
+      `stop_times`, `calendar`, `calendar_dates` and, where present, `frequencies`
+      and `pathways` feed T02–T07. Unknown values and the inheritance rules for
+      accessibility are interpreted according to the standard: a missing flag does
+      not become "no".
 
   - source_id: src-G10-osm-admin-boundaries
     ref: G10
@@ -241,7 +240,7 @@ sources:
     native_support: administrative boundary relation
     redistribution: share_alike
     notes: >
-      City perimeters for the nine cities without an official boundary acquired
+      City perimeters for the ten cities without an official boundary acquired
       from the producer. One lookup per relation, plus the OSM API call that
       records the relation version and timestamp. Each relation id was resolved
       from OpenStreetMap itself and is confirmed by its admin_level and wikidata
@@ -250,7 +249,7 @@ sources:
       Rate limit: one request per second and a User-Agent that identifies the app,
       as the Nominatim usage policy asks.
 
-  # ------------------------------------------------------------------ locali ---
+  # ------------------------------------------------------------------ local ---
   - source_id: src-L01-cbs-wijk-buurt
     ref: L01
     scope: local
@@ -269,11 +268,11 @@ sources:
     reference_table_year: 2024
     feeds_indicators: [H01, H04, H05, H07, F05]
     notes: >
-      Filtrare Rotterdam con un codice territoriale verificato e unire al confine
-      dello stesso anno. WOZ non equivale al prezzo di compravendita; l'energia è
-      aggregata, non per edificio. L'anno di ciascuna variabile va letto nella
-      tabella e sono possibili soppressioni. Affitto/reddito abbinato, EPC per
-      edificio e accessibilità universale restano M in questo audit.
+      Filter Rotterdam with a verified territorial code and join to the boundary
+      of the same year. WOZ is not the same as the sale price; energy is
+      aggregated, not per building. The year of each variable must be read from
+      the table and suppressions are possible. Matched rent/income, per-building
+      EPC and universal accessibility stay M in this audit.
 
   - source_id: src-L17-cbs-wijkbuurtkaart-2024
     ref: L17
@@ -287,10 +286,10 @@ sources:
     verification_status: R
     landing_verification_status: V
     auth_required: false
-    license: "Pubblicazione della geometria digitale consentita citando CBS e Kadaster come fonti"
+    license: "Publication of the digital geometry allowed, citing CBS and Kadaster as sources"
     license_status: V
     attribution_text: "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster"
-    format: "ZIP di GeoPackage"
+    format: "ZIP of GeoPackage"
     crs: EPSG:28992
     native_support: "gemeenten, wijken, buurten"
     reference_table_year: 2024
@@ -299,13 +298,13 @@ sources:
     feeds_indicators: []
     provides: [administrative_boundary]
     notes: >
-      Prodotto distinto dalla tabella statistica 85984NED (L01): qui ci sono solo
-      le geometrie. L'URL del file è stato risolto dalla pagina ufficiale, non
-      costruito. Il perimetro di Rotterdam si estrae filtrando il codice
-      territoriale GM0599 nel layer dei gemeenten e va unito a dati dello stesso
-      anno. La versione del confine registrata dalla pipeline è la coppia
-      release del file più SHA256, non la data di download. L'attribuzione a CBS
-      e Kadaster è obbligatoria in qualunque ripubblicazione della geometria.
+      A product distinct from the statistical table 85984NED (L01): this holds
+      only the geometries. The file URL was resolved from the official page, not
+      constructed. Rotterdam's perimeter is extracted by filtering the territorial
+      code GM0599 in the gemeenten layer and must be joined to data of the same
+      year. The boundary version recorded by the pipeline is the pair file release
+      plus SHA256, not the download date. Attribution to CBS and Kadaster is
+      mandatory in any republication of the geometry.
 
   - source_id: src-L02-gencat-lloguers
     ref: L02
@@ -317,24 +316,24 @@ sources:
     verification_status: L
     landing_verification_status: V
     auth_required: false
-    license: "Riutilizzo da verificare nell'avviso del produttore"
+    license: "Reuse to be checked in the producer's notice"
     license_status: N
     format: XLSX
-    periodicity: trimestrale
-    native_support: districtes (dal 2000), barris (dal 2013)
+    periodicity: "quarterly"
+    native_support: "districtes (from 2000), barris (from 2013)"
     feeds_indicators: [F07]
     notes: >
-      Medie di nuovi contratti/depositi, non la mediana dello stock di
-      affittuari: alimenta i livelli di affitto in F07 solo come media
-      disponibile, senza inventare P10/P50/P90. F01 richiede un reddito
-      familiare compatibile e resta M fino all'acquisizione.
+      Means of new contracts/deposits, not the median of the tenant stock: it
+      feeds the rent levels in F07 only as an available mean, without inventing
+      P10/P50/P90. F01 needs a compatible household income and stays M until
+      acquired.
     related:
       - url: https://opendata-ajuntament.barcelona.cat/data/ca/dataset/est-mercat-immobiliari-lloguer-mitja-mensual
         verification_status: I
-        note: "Scheda municipale alternativa, accesso non riuscito. Non inventare resource UUID."
+        note: "Alternative municipal page, access failed. Do not invent a resource UUID."
       - url: https://developer.tmb.cat/data
         verification_status: N
-        note: "Non accessibile al verificatore: feed e credenziali non accertati."
+        note: "Not accessible to the verifier: feed and credentials not established."
 
   - source_id: src-L03-krakow-cas
     ref: L03
@@ -345,23 +344,23 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: false
-    license: "Condizioni di riuso della singola risorsa da acquisire"
+    license: "Reuse terms of the individual resource to be acquired"
     license_status: N
     declared_formats: [CSV, XLSX, JSON]
     data_date: "2026-06-11"
-    update_frequency: semestrale
+    update_frequency: "half-yearly"
     feeds_indicators: [A06]
     notes: >
-      Elenco di centri per anziani: utilizzabile come servizio aggiuntivo in A06
-      e come contesto di inclusione, ma non misura partecipazione, capacità o
-      accessibilità fisica. L'endpoint concreto va ricavato dall'API della
-      scheda e non è verificato qui. Per piani, verde e confini il collegamento
-      municipale MSIP è un percorso di ricerca, non una disponibilità accertata.
-      Housing, affitto/reddito e consumi restano M.
+      List of senior centres: usable as an additional service in A06 and as
+      inclusion context, but it does not measure participation, capacity or
+      physical accessibility. The concrete endpoint must be derived from the
+      dataset page's API and is not verified here. For plans, green space and
+      boundaries the municipal MSIP link is a search route, not an established
+      availability. Housing, rent/income and consumption stay M.
     related:
       - url: https://otwartedane.um.krakow.pl/zbiory-danych
         verification_status: V
-        note: Catalogo comunale.
+        note: "Municipal catalogue."
 
   - source_id: src-L04-ibge-censo-2022
     ref: L04
@@ -374,15 +373,16 @@ sources:
     verification_status: I
     access_error: "HTTP 403"
     auth_required: null
-    license: "Non verificata"
+    license: "Not verified"
     license_status: N
-    native_support: setor censitário
+    native_support: "census tract (setor censitário)"
     feeds_indicators: [H01, H05]
     notes: >
-      Popolazione e domicílios per settore, potenziali denominatori sociali.
-      Acquisire il dizionario e un codice comunale verificato, allineando le
-      geometrie definitive con la revisione delle tabelle. La ricerca ufficiale
-      non verifica che reddito, spese o disabilità esistano alla stessa scala.
+      Population and households (domicílios) by tract, potential social
+      denominators. Acquire the dictionary and a verified municipal code, aligning
+      the final geometries with the revision of the tables. The official search
+      does not verify that income, expenditure or disability exist at the same
+      scale.
 
   - source_id: src-L05-geosampa
     ref: L05
@@ -392,37 +392,37 @@ sources:
     landing_url: https://download.geosampa.prefeitura.sp.gov.br/
     resource_url: null
     verification_status: V
-    verification_scope: "solo interfaccia del portale"
+    verification_scope: "portal interface only"
     auth_required: null
-    license: "Non verificata"
+    license: "Not verified"
     license_status: N
     notes: >
-      Possibile ingresso ai layer comunali, ma nessun layer edilizio o energetico
-      è dichiarato disponibile sulla sola base del portale: servono risoluzione
-      del servizio e metadati. Affitti, consumi individuali e accessibilità
-      universale restano M.
+      A possible entry point to municipal layers, but no building or energy layer
+      is declared available on the basis of the portal alone: service resolution
+      and metadata are needed. Rents, individual consumption and universal
+      accessibility stay M.
 
   - source_id: src-L06-hdb-resale
     ref: L06
     scope: local
     city_ids: [singapore]
-    producer: HDB / data.gov.sg — Resale flat prices (da gennaio 2017)
+    producer: "HDB / data.gov.sg — Resale flat prices (from January 2017)"
     landing_url: https://data.gov.sg/datasets?resultId=d_8b84c4ee58e3cfc0ece0d773c8ca6abc
     resource_url: null
     verification_status: V
     auth_required: false
     license: Singapore Open Data Licence
     license_status: V
-    license_note: "Testo e versione da archiviare dalla pagina"
+    license_note: "Text and version to be archived from the page"
     period_from: "2017-01"
     feeds_indicators: [F07, F02]
     notes: >
-      Transazioni HDB: prezzi osservati per il mercato coperto, non tutti gli
-      immobili e non gli affitti. La scheda dichiara l'esclusione di alcune
-      transazioni non rappresentative del pieno prezzo di mercato. Unità
-      temporale e campi da verificare nel file prima del mapping. F02 solo con
-      un reddito abbinabile e una tipologia di riferimento. La geocodifica del
-      blocco non è la coordinata certa dell'appartamento.
+      HDB transactions: observed prices for the market covered, not all properties
+      and not rents. The dataset page declares the exclusion of some transactions
+      that are not representative of the full market price. Time unit and fields
+      to be checked in the file before mapping. F02 only with a matchable income
+      and a reference dwelling type. The geocoding of the block is not the exact
+      coordinate of the flat.
 
   - source_id: src-L07-lta-datamall
     ref: L07
@@ -433,15 +433,15 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: true
-    auth_note: "Richiesta di accesso API esplicita; nessuna credenziale usata, nessuna chiamata dati verificata"
-    license: "Non verificata"
+    auth_note: "Explicit API access request; no credentials used, no data call verified"
+    license: "Not verified"
     license_status: N
     documented_datasets: [Bus Stops, Bus Routes, Bus Services]
     feeds_indicators: [T01, T02, T03, T04]
     notes: >
-      La documentazione riporta coordinate, prime/ultime corse e frequenze per
-      fasce. Non assumere che sia un GTFS. Energia dell'alloggio, reddito
-      microterritoriale abbinato e l'intera catena di accessibilità restano M.
+      The documentation lists coordinates, first/last runs and frequencies by
+      band. Do not assume it is a GTFS. Dwelling energy, matched micro-territorial
+      income and the whole accessibility chain stay M.
 
   - source_id: src-L08-instat-cens-2023
     ref: L08
@@ -451,21 +451,21 @@ sources:
     landing_url: https://www.instat.gov.al/media/14323/cens-2023-tirana.pdf
     resource_url: https://www.instat.gov.al/media/14323/cens-2023-tirana.pdf
     verification_status: V
-    verification_scope: "PDF leggibile"
+    verification_scope: "PDF readable"
     auth_required: false
-    license: "Restrizione di riproduzione dichiarata nel PDF"
+    license: "Reproduction restriction declared in the PDF"
     license_status: V
     redistribution: restricted
     format: PDF
-    native_support: "prefettura / municipi / alcune unità amministrative"
+    native_support: "prefecture / municipal units / some administrative units"
     feeds_indicators: [H01, H05]
     notes: >
-      Popolazione e abitazioni come contesto O, con granularità specifica per
-      tabella: il dato di prefettura non si usa come quartiere. Estrarre le
-      tabelle con controllo manuale di intestazioni e totali, registrando pagina
-      e unità. Non ripubblicare il file integrale né grandi estratti: verificare
-      i termini prima di distribuire dataset derivati. Affitti, energia per
-      edificio e rete accessibile restano M. Non assumere aggiornamento annuale.
+      Population and dwellings as O context, with granularity specific to each
+      table: prefecture data is not used as a neighbourhood. Extract the tables
+      with manual checks of headings and totals, recording page and unit. Do not
+      republish the full file or large extracts: check the terms before
+      distributing derived datasets. Rents, per-building energy and the accessible
+      network stay M. Do not assume annual updates.
 
   - source_id: src-L09-makstat-dwellings
     ref: L09
@@ -476,20 +476,20 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: false
-    license: "Copyright indicato; termini di riuso da verificare"
+    license: "Copyright stated; reuse terms to be checked"
     license_status: N
-    native_support: municipalità
+    native_support: "municipality"
     updated_at: "2022-07-27"
     feeds_indicators: [H03, H02]
     notes: >
-      Esportare la selezione da PxWeb conservando i metadati; l'endpoint POST non
-      è verificato. La città comprende dieci municipalità: non sommare anche il
-      totale "City of Skopje". Redditi, energia, tariffe e accessibilità fisica
-      della rete restano M.
+      Export the selection from PxWeb keeping the metadata; the POST endpoint is
+      not verified. The city comprises ten municipalities: do not also add the
+      "City of Skopje" total. Incomes, energy, fares and physical accessibility of
+      the network stay M.
     related:
       - url: https://makstat.stat.gov.mk/PXWeb/pxweb/en/MakStat/MakStat__Popisi__Popis2021__NaselenieVkupno__Stanovi/T3002P21.px/
         verification_status: V
-        note: "Tabella superficie utile, candidata per H02."
+        note: "Usable floor area table, candidate for H02."
 
   - source_id: src-L10-zagreb-zet-stops
     ref: L10
@@ -503,12 +503,12 @@ sources:
     license: Otvorena dozvola (OD)
     license_status: V
     format: GeoJSON
-    update_frequency: "ogni 90 giorni (dichiarato)"
+    update_frequency: "every 90 days (declared)"
     landing_modified: "2026-10-30"
     feeds_indicators: [T01]
     notes: >
-      Fermate autobus come dato O. Alimenta T01 con routing, non la frequenza né
-      l'accessibilità.
+      Bus stops as O data. They feed T01 through routing, not frequency or
+      accessibility.
 
   - source_id: src-L11-zagreb-vrtici
     ref: L11
@@ -525,9 +525,9 @@ sources:
     format: CSV
     feeds_indicators: [A02]
     notes: >
-      Elenco di asili con indirizzo/quartiere e tipo: alimenta A02 solo dopo una
-      geocodifica verificata, e non fornisce la capacità. Housing,
-      affitto/reddito ed energia non sono verificati in questo audit, quindi M.
+      List of nurseries with address/neighbourhood and type: it feeds A02 only
+      after verified geocoding, and gives no capacity. Housing, rent/income and
+      energy are not verified in this audit, hence M.
 
   - source_id: src-L12-dadep-espacio-publico
     ref: L12
@@ -539,15 +539,15 @@ sources:
     verification_status: I
     access_error: timeout
     auth_required: null
-    license: "Da acquisire"
+    license: "To be acquired"
     license_status: N
     native_support: localidad
     feeds_indicators: [R01, R02]
     notes: >
-      Indicatore locale di spazio pubblico: verificare definizione del
-      numeratore, anno e popolazione al denominatore prima di qualsiasi
-      confronto. Non è automaticamente la geometria di tutti i parchi. I metadati
-      indicizzati rimandano a dizionario e qualità; file e licenza da acquisire.
+      Local public-space indicator: check the definition of the numerator, the
+      year and the population in the denominator before any comparison. It is not
+      automatically the geometry of all parks. The indexed metadata point to a
+      dictionary and quality notes; file and licence still to be acquired.
 
   - source_id: src-L13-dane-cnpv-2018
     ref: L13
@@ -559,15 +559,15 @@ sources:
     verification_status: I
     access_error: "HTTP 502"
     auth_required: null
-    license: "Non verificata"
+    license: "Not verified"
     license_status: N
-    native_support: "manzana (negli strumenti del produttore)"
+    native_support: "block (manzana, in the producer's tools)"
     feeds_indicators: [H01]
     notes: >
-      Popolazione, abitazioni e famiglie possono supportare H01 e le analisi
-      sociali, ma campi esatti e risorsa vanno verificati. Non usare proiezioni
-      recenti per sostituire automaticamente le misure 2018. Affitti, consumi e
-      percorsi accessibili restano M.
+      Population, dwellings and households can support H01 and the social
+      analyses, but exact fields and resource must be checked. Do not use recent
+      projections to automatically replace the 2018 measures. Rents, consumption
+      and accessible routes stay M.
 
   - source_id: src-L14-knbs-census-2019
     ref: L14
@@ -580,35 +580,34 @@ sources:
     verification_status: I
     access_error: "HTTP 502 / timeout"
     auth_required: null
-    license: "Condizioni di riuso da verificare"
+    license: "Reuse terms to be checked"
     license_status: N
     phenomenon_year: 2019
     feeds_indicators: [H05, H01]
     notes: >
-      Scala da controllare tabella per tabella: dati 2019 con report tematico
-      pubblicato successivamente. Candidati O per housing e denominatori
-      demografici, non una conferma di dati completi per isolato. Non estrarre
-      valori dai grafici senza la tabella e un controllo. Reddito/affitto
-      abbinati, energia e accessibilità restano M. I servizi informali non sono
-      necessariamente rappresentati in OSM.
+      Scale to be checked table by table: 2019 data with a thematic report
+      published later. O candidates for housing and demographic denominators, not
+      a confirmation of complete data per block. Do not extract values from charts
+      without the table and a check. Matched income/rent, energy and accessibility
+      stay M. Informal services are not necessarily represented in OSM.
 
   - source_id: src-L15-bps-dki-population
     ref: L15
     scope: local
     city_ids: [jakarta]
-    producer: BPS Provinsi DKI Jakarta — popolazione per kabupaten/kota
+    producer: "BPS Provinsi DKI Jakarta — population by kabupaten/kota"
     landing_url: https://jakarta.bps.go.id/id/statistics-table/2/MTI3MCMy/jumlahpendudukmenurut-kabupaten-kota-di-provinsi-dki-jakarta-.html
     resource_url: null
     verification_status: I
     access_error: "HTTP 403"
     auth_required: null
-    license: "Non verificata"
+    license: "Not verified"
     license_status: N
     native_support: kabupaten/kota
     notes: >
-      Contesto demografico, non reddito né qualità abitativa. Registrare periodo
-      e natura del dato (censuaria, proiezione o registro): fonti diverse non
-      sono intercambiabili.
+      Demographic context, not income or housing quality. Record the period and
+      nature of the data (census, projection or register): different sources are
+      not interchangeable.
 
   - source_id: src-L16-satudata-kependudukan
     ref: L16
@@ -620,10 +619,10 @@ sources:
     resource_url: null
     verification_status: I
     auth_required: null
-    license: "Non verificata"
+    license: "Not verified"
     license_status: N
-    native_support: "kecamatan/kelurahan di Jakarta Pusat"
+    native_support: "kecamatan/kelurahan of Central Jakarta"
     notes: >
-      La descrizione riguarda solo Jakarta Pusat: non estendere a Jakarta Sud,
-      Nord, Est, Ovest o alle isole. Endpoint, file, anno e licenza da
-      verificare. Housing, affordability e rete accessibile restano M.
+      The description covers Central Jakarta only: do not extend it to South,
+      North, East, West Jakarta or the islands. Endpoint, file, year and licence
+      to be checked. Housing, affordability and the accessible network stay M.

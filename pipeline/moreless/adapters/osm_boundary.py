@@ -265,8 +265,8 @@ def acquire(city_id: str) -> dict[str, Any]:
             else "the OSM administrative relation, whole"
         ),
         "a_land_note": (
-            "Total area of the perimeter is not land area. A_land is derived from the land "
-            "cover classification, as for Rotterdam; it is filled once the raster is acquired."
+            "The total area of the perimeter is not the land area. A_land is derived from the "
+            "land cover classification, as for Rotterdam."
         ),
         "nominatim_licence": analysis["nominatim_licence"],
     }

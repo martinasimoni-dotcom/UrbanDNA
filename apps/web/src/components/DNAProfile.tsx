@@ -26,15 +26,15 @@ export function DNAProfile({ release, cityId, areaId }: Props) {
     <section className="dna-profile" aria-labelledby="dna-profile-title">
       <h3 id="dna-profile-title">DNA Profile</h3>
       <p className="muted">
-        Dieci dimensioni, sette indicatori ciascuna. Le bande non sono un voto:
-        mostrano quanti indicatori hanno un valore pubblicato e, per ciascuno, la
-        natura del dato.
+        Ten dimensions, seven indicators each. The bands are not a score:
+        they show how many indicators have a published value and, for each one,
+        the nature of the data.
       </p>
       {isCell ? (
         <p className="notice notice--inline">
-          Profilo della cella <code>{areaId}</code> della griglia a{" "}
-          {release.manifest.grid.size_m} m. Gli indicatori calcolati su altri
-          supporti restano al totale cittadino e lo dichiarano.
+          Profile of cell <code>{areaId}</code> of the{" "}
+          {release.manifest.grid.size_m} m grid. Indicators computed on other
+          supports stay at the city total and say so.
         </p>
       ) : null}
 
@@ -113,8 +113,8 @@ function Band({
           role="img"
           aria-label={
             empty
-              ? `Nessun indicatore pubblicato per ${category.name}: dato non disponibile`
-              : `${status.withValue} indicatori pubblicati su ${status.total} per ${category.name}`
+              ? `No indicator published for ${category.name}: data not available`
+              : `${status.withValue} of ${status.total} indicators published for ${category.name}`
           }
         >
           {!empty ? (

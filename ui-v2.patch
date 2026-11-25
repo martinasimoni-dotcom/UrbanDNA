@@ -1,0 +1,2029 @@
+From f632b859fcdcbb6c703b56ca5745062f9499927f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 25 Nov 2026 20:27:21 +0100
+Subject: [PATCH] UI v2: black theme, Landing A, clickable World, map-centred
+ City with on-demand DNA panel
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013ygPE9Lpqqva1xSghe6rwe
+---
+ HANDOFF.md                                |  23 ++
+ apps/web/package-lock.json                |  98 +++++---
+ apps/web/package.json                     |   5 +
+ apps/web/src/App.tsx                      | 107 +++-----
+ apps/web/src/components/AppBar.tsx        |  59 +++++
+ apps/web/src/components/CityMap.tsx       | 177 ++++++-------
+ apps/web/src/components/DataView.tsx      |  45 ++++
+ apps/web/src/components/LandingDNA.tsx    | 292 ++++++++++++++--------
+ apps/web/src/components/LayerPicker.tsx   |   8 +-
+ apps/web/src/components/Legend.tsx        |  22 +-
+ apps/web/src/components/MethodDialog.tsx  |  64 +++++
+ apps/web/src/components/WorldSelector.tsx | 272 ++++++++++++++------
+ apps/web/src/data/store.test.ts           |   2 +
+ apps/web/src/data/store.ts                |  19 +-
+ apps/web/src/main.tsx                     |   7 +-
+ apps/web/src/map/basemap.ts               |  51 ++--
+ apps/web/src/map/useMapInstance.ts        |  11 +-
+ apps/web/src/theme.css                    | 115 +++++++++
+ apps/web/src/vite-env.d.ts                |   0
+ 19 files changed, 955 insertions(+), 422 deletions(-)
+ create mode 100644 HANDOFF.md
+ create mode 100644 apps/web/src/components/AppBar.tsx
+ create mode 100644 apps/web/src/components/DataView.tsx
+ create mode 100644 apps/web/src/components/MethodDialog.tsx
+ create mode 100644 apps/web/src/theme.css
+ create mode 100644 apps/web/src/vite-env.d.ts
+
+diff --git a/HANDOFF.md b/HANDOFF.md
+new file mode 100644
+index 0000000..892424e
+--- /dev/null
++++ b/HANDOFF.md
+@@ -0,0 +1,23 @@
++# Handoff for Claude Code — branch `ui-v2`
++
++Deadline: 14 Dec. Decisions taken: Landing A → clickable World → City with the map at the centre; the DNA panel opens only when the user asks.
++
++## Already done (this branch)
++- Black theme (`src/theme.css`), Hanken Grotesk fallback for TWK Everett, app bar, Method dialog, Data view (Coverage / Compare / Export).
++- Landing A (`LandingDNA.tsx`), World (`WorldSelector.tsx`: coloured points, flyTo, "Open the city" card, no labels at world scale).
++- City (`CityMap.tsx`): full-bleed map, "Change layer" popover, "Open DNA profile" (`dnaOpen` in store, URL `dna=1`).
++- Basemap bug fixed: built-in black style + bundled Natural Earth coastlines (`map/basemap.ts`). No network needed.
++- tsc and `vite build` pass. Tests NOT re-run after the changes.
++
++## To do, in this order
++1. **English everywhere.** Still Italian: AreaInspector, DNAProfile, IndicatorDetail, SourceDrawer, TableView, ComparePanel, DataGapExplorer, ExportPanel, data/format.ts (use en-GB number format), data/release.ts, map/gridLayer.ts, and the JSON texts (manifest disclaimer, indicator names/units in config, legend labels). Update tests.
++2. **DNA rows as in the mock-up**: one row per dimension, ticks per indicator (Observed = filled, Proxy = hatched, Missing = dashed), expandable to indicator details. Keep the rule: missing is not zero. Keep the "Illustrative scheme" label on decorative DNA only.
++3. **Real data for all 11 cities** (run locally; the sandbox cannot reach Overture/WorldCover/Overpass/Protomaps):
++   - `python -m moreless audit`, then `fetch`, `build`, `validate`, `export` per city (check `--help` for the city option).
++   - Building footprints → PMTiles (tippecanoe) so the city map can colour footprints by attribute, as in the references.
++   - Optional Protomaps basemap: set `VITE_BASEMAP_STYLE_URL`.
++   - Never invent values or availability: if a source is missing, publish it as Missing.
++4. World→City zoom: tune `flyTo` zoom per city (Rotterdam currently lands on a bare coastline).
++5. Screenshots at 1440×900, 1280×800, 768×1024, 390×844.
++6. Rename the dossier file in the repo root that is named `.md`.
++7. Fonts: if the TWK Everett licence files exist, add them via @font-face; the stack already tries it first.
+diff --git a/apps/web/package-lock.json b/apps/web/package-lock.json
+index ea3fc94..ca55452 100644
+--- a/apps/web/package-lock.json
++++ b/apps/web/package-lock.json
+@@ -8,10 +8,15 @@
+       "name": "@moreless/web",
+       "version": "1.0.0",
+       "dependencies": {
++        "@fontsource/hanken-grotesk": "^5.3.0",
++        "@types/geojson": "^7946.0.16",
++        "@types/topojson-client": "^3.1.5",
+         "maplibre-gl": "4.7.1",
+         "pmtiles": "3.2.1",
+         "react": "18.3.1",
+         "react-dom": "18.3.1",
++        "topojson-client": "^3.1.0",
++        "world-atlas": "^2.0.2",
+         "zustand": "4.5.5"
+       },
+       "devDependencies": {
+@@ -696,6 +701,15 @@
+         "node": ">=12"
+       }
+     },
++    "node_modules/@fontsource/hanken-grotesk": {
++      "version": "5.3.0",
++      "resolved": "https://registry.npmjs.org/@fontsource/hanken-grotesk/-/hanken-grotesk-5.3.0.tgz",
++      "integrity": "sha512-eiqAvcMT88tCMCBzn6qKgMHGLJKq3NEXO3+0y9JXqzyty2U6KZnaGtbfiQgzRAXfwFp559hJQ0zBgJ6d89AuTA==",
++      "license": "OFL-1.1",
++      "funding": {
++        "url": "https://github.com/sponsors/ayuhito"
++      }
++    },
+     "node_modules/@jridgewell/gen-mapping": {
+       "version": "0.3.13",
+       "resolved": "https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz",
+@@ -936,9 +950,6 @@
+         "arm"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -953,9 +964,6 @@
+         "arm"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -970,9 +978,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -987,9 +992,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1004,9 +1006,6 @@
+         "loong64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1021,9 +1020,6 @@
+         "loong64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1038,9 +1034,6 @@
+         "ppc64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1055,9 +1048,6 @@
+         "ppc64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1072,9 +1062,6 @@
+         "riscv64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1089,9 +1076,6 @@
+         "riscv64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1106,9 +1090,6 @@
+         "s390x"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1123,9 +1104,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1140,9 +1118,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1369,6 +1344,25 @@
+         "@types/geojson": "*"
+       }
+     },
++    "node_modules/@types/topojson-client": {
++      "version": "3.1.5",
++      "resolved": "https://registry.npmjs.org/@types/topojson-client/-/topojson-client-3.1.5.tgz",
++      "integrity": "sha512-C79rySTyPxnQNNguTZNI1Ct4D7IXgvyAs3p9HPecnl6mNrJ5+UhvGNYcZfpROYV2lMHI48kJPxwR+F9C6c7nmw==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/geojson": "*",
++        "@types/topojson-specification": "*"
++      }
++    },
++    "node_modules/@types/topojson-specification": {
++      "version": "1.0.5",
++      "resolved": "https://registry.npmjs.org/@types/topojson-specification/-/topojson-specification-1.0.5.tgz",
++      "integrity": "sha512-C7KvcQh+C2nr6Y2Ub4YfgvWvWCgP2nOQMtfhlnwsRL4pYmmwzBS7HclGiS87eQfDOU/DLQpX6GEscviaz4yLIQ==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/geojson": "*"
++      }
++    },
+     "node_modules/@vitejs/plugin-react": {
+       "version": "4.3.3",
+       "resolved": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-4.3.3.tgz",
+@@ -1643,6 +1637,12 @@
+         "node": ">= 16"
+       }
+     },
++    "node_modules/commander": {
++      "version": "2.20.3",
++      "resolved": "https://registry.npmjs.org/commander/-/commander-2.20.3.tgz",
++      "integrity": "sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==",
++      "license": "MIT"
++    },
+     "node_modules/convert-source-map": {
+       "version": "2.0.0",
+       "resolved": "https://registry.npmjs.org/convert-source-map/-/convert-source-map-2.0.0.tgz",
+@@ -2364,6 +2364,20 @@
+         "node": ">=14.0.0"
+       }
+     },
++    "node_modules/topojson-client": {
++      "version": "3.1.0",
++      "resolved": "https://registry.npmjs.org/topojson-client/-/topojson-client-3.1.0.tgz",
++      "integrity": "sha512-605uxS6bcYxGXw9qi62XyrV6Q3xwbndjachmNxu8HWTtVPxZfEJN9fd/SZS1Q54Sn2y0TMyMxFj/cJINqGHrKw==",
++      "license": "ISC",
++      "dependencies": {
++        "commander": "2"
++      },
++      "bin": {
++        "topo2geo": "bin/topo2geo",
++        "topomerge": "bin/topomerge",
++        "topoquantize": "bin/topoquantize"
++      }
++    },
+     "node_modules/typescript": {
+       "version": "5.6.3",
+       "resolved": "https://registry.npmjs.org/typescript/-/typescript-5.6.3.tgz",
+@@ -2610,6 +2624,12 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/world-atlas": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/world-atlas/-/world-atlas-2.0.2.tgz",
++      "integrity": "sha512-IXfV0qwlKXpckz1FhwXVwKRjiIhOnWttOskm5CtxMsjgE/MXAYRHWJqgXOpM8IkcPBoXnyTU5lFHcYa5ChG0LQ==",
++      "license": "ISC"
++    },
+     "node_modules/yallist": {
+       "version": "3.1.1",
+       "resolved": "https://registry.npmjs.org/yallist/-/yallist-3.1.1.tgz",
+diff --git a/apps/web/package.json b/apps/web/package.json
+index 764c251..93a8ece 100644
+--- a/apps/web/package.json
++++ b/apps/web/package.json
+@@ -12,10 +12,15 @@
+     "test": "vitest run"
+   },
+   "dependencies": {
++    "@fontsource/hanken-grotesk": "^5.3.0",
++    "@types/geojson": "^7946.0.16",
++    "@types/topojson-client": "^3.1.5",
+     "maplibre-gl": "4.7.1",
+     "pmtiles": "3.2.1",
+     "react": "18.3.1",
+     "react-dom": "18.3.1",
++    "topojson-client": "^3.1.0",
++    "world-atlas": "^2.0.2",
+     "zustand": "4.5.5"
+   },
+   "devDependencies": {
+diff --git a/apps/web/src/App.tsx b/apps/web/src/App.tsx
+index 1e55b7a..e8ace7a 100644
+--- a/apps/web/src/App.tsx
++++ b/apps/web/src/App.tsx
+@@ -1,32 +1,23 @@
+ /**
+- * Composizione dell'applicazione.
++ * Application shell.
+  *
+- * Il percorso è quello della specifica: landing con DNA → mappa mondiale con
+- * undici città → mappa urbana con DNA Profile accanto. Data Gap Explorer e
+- * confronto sono viste sorelle, raggiungibili dalla stessa barra.
++ * Path: Landing with DNA → World with eleven cities → City map, with the DNA
++ * profile opened by the user. Data (coverage, comparison, export) is a sibling
++ * view reached from the top bar.
+  *
+- * Gli stati sono tenuti distinti: caricamento, errore di rete e "nessun dato"
+- * non si assomigliano, perché confonderli produrrebbe l'impressione di una
+- * completezza inesistente.
++ * Loading, network error and "no data" are kept apart: confusing them would
++ * suggest a completeness that does not exist.
+  */
+ 
+-import { useEffect } from "react";
+-import { ComparePanel } from "./components/ComparePanel";
++import { useEffect, useState } from "react";
++import { AppBar } from "./components/AppBar";
+ import { CityMap } from "./components/CityMap";
+-import { DataGapExplorer } from "./components/DataGapExplorer";
+-import { ExportPanel } from "./components/ExportPanel";
++import { DataView } from "./components/DataView";
+ import { LandingDNA } from "./components/LandingDNA";
++import { MethodDialog } from "./components/MethodDialog";
+ import { SourceDrawer } from "./components/SourceDrawer";
+ import { WorldSelector } from "./components/WorldSelector";
+-import { findCity, findSource, useStore, type View } from "./data/store";
+-
+-const NAV: Array<{ view: View; label: string }> = [
+-  { view: "landing", label: "Landing" },
+-  { view: "world", label: "Undici città" },
+-  { view: "city", label: "Mappa urbana" },
+-  { view: "gaps", label: "Data Gap Explorer" },
+-  { view: "compare", label: "Confronto" },
+-];
++import { findCity, findSource, useStore } from "./data/store";
+ 
+ export default function App() {
+   const release = useStore((state) => state.release);
+@@ -39,6 +30,7 @@ export default function App() {
+   const setView = useStore((state) => state.setView);
+   const selectCity = useStore((state) => state.selectCity);
+   const openSource = useStore((state) => state.openSource);
++  const [methodOpen, setMethodOpen] = useState(false);
+ 
+   useEffect(() => {
+     void load();
+@@ -46,61 +38,35 @@ export default function App() {
+ 
+   const city = findCity(release, cityId);
+   const source = findSource(release, sourceDrawerId);
++  const fullBleed = view === "landing" || view === "world" || view === "city";
+ 
+   return (
+     <div className="app">
+       <a className="skip-link" href="#main">
+-        Salta al contenuto
++        Skip to content
+       </a>
+ 
+-      <header className="app__bar">
+-        <p className="app__brand">
+-          The Moreless City <span className="muted">· Urban DNA</span>
+-        </p>
+-        <nav aria-label="Viste">
+-          <ul className="app__nav">
+-            {NAV.map((entry) => (
+-              <li key={entry.view}>
+-                <button
+-                  type="button"
+-                  className={view === entry.view ? "navlink navlink--active" : "navlink"}
+-                  aria-current={view === entry.view ? "page" : undefined}
+-                  disabled={entry.view === "city" && !cityId}
+-                  onClick={() => setView(entry.view)}
+-                >
+-                  {entry.label}
+-                </button>
+-              </li>
+-            ))}
+-          </ul>
+-        </nav>
+-        {release ? (
+-          <p className="app__release">
+-            release <code>{release.manifest.release_id}</code> · metodo{" "}
+-            <code>{release.manifest.method_version}</code>
+-          </p>
+-        ) : null}
+-      </header>
++      <AppBar onMethod={() => setMethodOpen(true)} />
+ 
+-      <main id="main" className="app__main">
++      <main id="main" className={fullBleed ? "app__main app__main--bleed" : "app__main"}>
+         {loading ? (
+-          <p className="notice" role="status">
+-            Caricamento della release in corso…
++          <p className="notice notice--center" role="status">
++            Loading release…
+           </p>
+         ) : null}
+ 
+         {error ? (
+-          <div className="notice notice--error" role="alert">
++          <div className="notice notice--error notice--center" role="alert">
+             <p>
+-              <strong>Errore di caricamento.</strong> {error}
++              <strong>Loading error.</strong> {error}
+             </p>
+             <p className="muted">
+-              Questo è un errore, non un'assenza di dati. Generare la release con{" "}
+-              <code>python -m moreless export --release draft</code> dalla
+-              directory <code>pipeline/</code>.
++              This is an error, not an absence of data. Generate the release with{" "}
++              <code>python -m moreless export --release draft</code> from the{" "}
++              <code>pipeline/</code> directory.
+             </p>
+             <button type="button" className="button" onClick={() => void load()}>
+-              Riprova
++              Retry
+             </button>
+           </div>
+         ) : null}
+@@ -122,36 +88,19 @@ export default function App() {
+               city ? (
+                 <CityMap release={release} city={city} onBack={() => setView("world")} />
+               ) : (
+-                <p className="notice">
+-                  Nessuna città selezionata: aprirne una dalla mappa mondiale.
++                <p className="notice notice--center">
++                  No city selected: open one from the world map.
+                 </p>
+               )
+             ) : null}
+ 
+-            {view === "gaps" ? <DataGapExplorer release={release} /> : null}
+-            {view === "compare" ? <ComparePanel release={release} /> : null}
+-
+-            {view !== "landing" ? <ExportPanel release={release} /> : null}
++            {view === "gaps" || view === "compare" ? <DataView release={release} /> : null}
+           </>
+         ) : null}
+       </main>
+ 
+       {source ? <SourceDrawer source={source} onClose={() => openSource(null)} /> : null}
+-
+-      <footer className="app__footer">
+-        {release ? (
+-          <>
+-            <p>
+-              {release.manifest.attribution.map((line) => (
+-                <span key={line} className="app__attribution">
+-                  {line}
+-                </span>
+-              ))}
+-            </p>
+-            <p className="muted">{release.manifest.disclaimer}</p>
+-          </>
+-        ) : null}
+-      </footer>
++      {methodOpen ? <MethodDialog onClose={() => setMethodOpen(false)} /> : null}
+     </div>
+   );
+ }
+diff --git a/apps/web/src/components/AppBar.tsx b/apps/web/src/components/AppBar.tsx
+new file mode 100644
+index 0000000..2b11fc5
+--- /dev/null
++++ b/apps/web/src/components/AppBar.tsx
+@@ -0,0 +1,59 @@
++/**
++ * Top bar. Landing and World: project name, Method, Explore. City and Data:
++ * project name, city, All cities, Method, Data.
++ */
++
++import { findCity, useStore } from "../data/store";
++
++interface Props {
++  onMethod: () => void;
++}
++
++export function AppBar({ onMethod }: Props) {
++  const view = useStore((state) => state.view);
++  const release = useStore((state) => state.release);
++  const cityId = useStore((state) => state.cityId);
++  const setView = useStore((state) => state.setView);
++  const city = findCity(release, cityId);
++  const inWork = view === "city" || view === "gaps" || view === "compare";
++
++  return (
++    <header className={inWork ? "bar bar--work" : "bar"}>
++      <div className="bar__left">
++        <button type="button" className="bar__brand" onClick={() => setView("landing")}>
++          The Moreless City
++        </button>
++        {view === "city" && city ? (
++          <>
++            <span className="bar__sep" aria-hidden="true" />
++            <span className="bar__city">{city.name}</span>
++          </>
++        ) : null}
++      </div>
++      <nav className="bar__nav" aria-label="Main">
++        {inWork ? (
++          <button type="button" className="bar__link" onClick={() => setView("world")}>
++            All cities
++          </button>
++        ) : null}
++        <button type="button" className="bar__link" onClick={onMethod}>
++          Method
++        </button>
++        {inWork ? (
++          <button
++            type="button"
++            className="bar__link"
++            aria-current={view === "gaps" || view === "compare" ? "page" : undefined}
++            onClick={() => setView("gaps")}
++          >
++            Data
++          </button>
++        ) : (
++          <button type="button" className="bar__cta" onClick={() => setView("world")}>
++            Explore
++          </button>
++        )}
++      </nav>
++    </header>
++  );
++}
+diff --git a/apps/web/src/components/CityMap.tsx b/apps/web/src/components/CityMap.tsx
+index ae32587..1fe466e 100644
+--- a/apps/web/src/components/CityMap.tsx
++++ b/apps/web/src/components/CityMap.tsx
+@@ -7,7 +7,7 @@
+  * di rete, e la cella selezionata sopravvive al cambio di indicatore.
+  */
+ 
+-import { useEffect, useRef } from "react";
++import { useEffect, useRef, useState } from "react";
+ import type { MapGeoJSONFeature } from "maplibre-gl";
+ import { findIndicator, findLayer, findRecord, useStore } from "../data/store";
+ import type { City, Release } from "../data/types";
+@@ -32,12 +32,16 @@ export function CityMap({ release, city, onBack }: Props) {
+   const setAreaId = useStore((state) => state.setAreaId);
+   const tableMode = useStore((state) => state.tableMode);
+   const setTableMode = useStore((state) => state.setTableMode);
++  const dnaOpen = useStore((state) => state.dnaOpen);
++  const setDnaOpen = useStore((state) => state.setDnaOpen);
++  const [layersOpen, setLayersOpen] = useState(false);
+   const fetchCellDetails = useStore((state) => state.fetchCellDetails);
+ 
+   const center = city.center ?? city.label_point;
+   const { map, ready, webgl } = useMapInstance(container, {
+     center: [center.lon, center.lat],
+     zoom: 10,
++    navigation: "bottom-right",
+   });
+ 
+   const activeLayer = findLayer(release, city.id, indicatorId);
+@@ -128,93 +132,96 @@ export function CityMap({ release, city, onBack }: Props) {
+   const showTable = tableMode || !webgl;
+ 
+   return (
+-    <section className="city" aria-labelledby="city-title">
+-      <header className="city__header">
+-        <div>
+-          <button type="button" className="button button--ghost" onClick={onBack}>
+-            ← Undici città
+-          </button>
+-          <h2 id="city-title">
+-            {city.name} <span className="muted">· {city.country}</span>
+-          </h2>
+-          <p className="muted">
+-            Fuso {city.timezone} · codice territoriale{" "}
+-            {city.territorial_code ? (
+-              <>
+-                <code>{city.territorial_code.value}</code> ({city.territorial_code.scheme},
+-                verifica {city.territorial_code.verification_status})
+-              </>
+-            ) : (
+-              "non registrato"
+-            )}
++    <section
++      className={dnaOpen ? "city city--dna" : "city"}
++      aria-label={`${city.name}, ${city.country}`}
++    >
++      <div className="city__stage">
++        {!webgl ? (
++          <p className="notice notice--warning notice--center" role="status">
++            WebGL is not available, so the map cannot be drawn. The table view holds the
++            same records.
+           </p>
+-        </div>
+-        <label className="toggle">
+-          <input
+-            type="checkbox"
+-            checked={showTable}
+-            disabled={!webgl}
+-            onChange={(event) => setTableMode(event.target.checked)}
+-          />
+-          Vista tabellare
+-        </label>
+-      </header>
+-
+-      <div className="city__body">
+-        <div className="city__map-column">
+-          {!webgl ? (
+-            <p className="notice notice--warning" role="status">
+-              WebGL non disponibile: la mappa non può essere disegnata. La vista
+-              tabellare contiene gli stessi record.
+-            </p>
+-          ) : null}
+-
+-          <div className={showTable ? "city__map city__map--hidden" : "city__map"}>
+-            <div ref={container} className="map-canvas" />
+-            <div className="map-overlay">
+-              {!city.perimeter.official_boundary ? (
+-                <p className="notice notice--inline">
+-                  Perimetro non disegnato: il confine amministrativo ufficiale non
+-                  è acquisito ({city.perimeter.missing_reason}). Una bounding box
+-                  non è la città, quindi non ne viene mostrata una.
+-                </p>
+-              ) : null}
+-              {!activeLayer ? (
+-                <p className="notice notice--inline">
+-                  Nessun layer pubblicato per{" "}
+-                  {found ? `${found.indicator.id} ${found.indicator.name}` : "questo indicatore"}
+-                  {record?.missing_reason ? ` — ${record.missing_reason}` : ""}.
+-                </p>
+-              ) : (
+-                <p className="notice notice--inline">
+-                  Griglia a {release.manifest.grid.size_m} m ·{" "}
+-                  {activeLayer.published_cells} celle con valore,{" "}
+-                  {activeLayer.gap_cells} senza. Clic su una cella per il suo profilo.
+-                </p>
+-              )}
+-            </div>
++        ) : null}
++
++        <div className={showTable ? "city__map city__map--hidden" : "city__map"}>
++          <div ref={container} className="map-canvas" />
++
++          <div className="city__topleft">
++            <button type="button" className="chip" onClick={onBack}>
++              ← World
++            </button>
++            <button
++              type="button"
++              className="chip chip--strong"
++              aria-expanded={layersOpen}
++              onClick={() => setLayersOpen((open) => !open)}
++            >
++              Change layer
++              {found ? <span className="chip__value">{found.indicator.name}</span> : null}
++            </button>
++            {layersOpen ? (
++              <div className="popover" role="dialog" aria-label="Choose a layer">
++                <LayerPicker
++                  release={release}
++                  cityId={city.id}
++                  activeIndicatorId={indicatorId}
++                  areaId={areaId}
++                />
++              </div>
++            ) : null}
+           </div>
+ 
+-          {showTable ? <TableView release={release} cityId={city.id} areaId={areaId} /> : null}
+-
+-          {found ? (
+-            <Legend
+-              category={found.category}
+-              indicator={found.indicator}
+-              record={record}
+-              layer={activeLayer}
+-            />
+-          ) : null}
+-
+-          <LayerPicker
+-            release={release}
+-            cityId={city.id}
+-            activeIndicatorId={indicatorId}
+-            areaId={areaId}
+-          />
++          <div className="city__topright">
++            <label className="chip chip--check">
++              <input
++                type="checkbox"
++                checked={showTable}
++                disabled={!webgl}
++                onChange={(event) => setTableMode(event.target.checked)}
++              />
++              Table view
++            </label>
++            <button
++              type="button"
++              className={dnaOpen ? "chip chip--strong chip--on" : "chip chip--strong"}
++              aria-expanded={dnaOpen}
++              onClick={() => setDnaOpen(!dnaOpen)}
++            >
++              {dnaOpen ? "Close DNA profile" : "Open DNA profile"}
++            </button>
++          </div>
++
++          <div className="city__bottomleft">
++            {!city.perimeter.official_boundary ? (
++              <p className="notice notice--inline">
++                Boundary not drawn: the official administrative boundary is not acquired (
++                {city.perimeter.missing_reason}). A bounding box is not the city, so none is shown.
++              </p>
++            ) : null}
++            {!activeLayer ? (
++              <p className="notice notice--inline">
++                No layer published for{" "}
++                {found ? `${found.indicator.id} ${found.indicator.name}` : "this indicator"}
++                {record?.missing_reason ? ` — ${record.missing_reason}` : ""}.
++              </p>
++            ) : null}
++            {found ? (
++              <Legend
++                category={found.category}
++                indicator={found.indicator}
++                record={record}
++                layer={activeLayer}
++              />
++            ) : null}
++          </div>
+         </div>
+ 
+-        <div className="city__dna-column">
++        {showTable ? <TableView release={release} cityId={city.id} areaId={areaId} /> : null}
++      </div>
++
++      {dnaOpen ? (
++        <aside className="city__dna" aria-label="DNA profile">
+           <AreaInspector
+             city={city}
+             manifest={release.manifest}
+@@ -222,8 +229,8 @@ export function CityMap({ release, city, onBack }: Props) {
+             onResetArea={() => setAreaId("city")}
+           />
+           <DNAProfile release={release} cityId={city.id} areaId={areaId} />
+-        </div>
+-      </div>
++        </aside>
++      ) : null}
+     </section>
+   );
+ }
+diff --git a/apps/web/src/components/DataView.tsx b/apps/web/src/components/DataView.tsx
+new file mode 100644
+index 0000000..9719219
+--- /dev/null
++++ b/apps/web/src/components/DataView.tsx
+@@ -0,0 +1,45 @@
++/**
++ * Data: coverage, comparison and export, kept out of the main path.
++ */
++
++import { useState } from "react";
++import type { Release } from "../data/types";
++import { ComparePanel } from "./ComparePanel";
++import { DataGapExplorer } from "./DataGapExplorer";
++import { ExportPanel } from "./ExportPanel";
++
++type Tab = "coverage" | "compare" | "export";
++
++export function DataView({ release }: { release: Release }) {
++  const [tab, setTab] = useState<Tab>("coverage");
++  const tabs: Array<[Tab, string]> = [
++    ["coverage", "Coverage"],
++    ["compare", "Compare"],
++    ["export", "Export"],
++  ];
++  return (
++    <div className="dataview">
++      <div className="tabs" role="tablist" aria-label="Data sections">
++        {tabs.map(([id, label]) => (
++          <button
++            key={id}
++            type="button"
++            role="tab"
++            id={`tab-${id}`}
++            aria-selected={tab === id}
++            aria-controls={`panel-${id}`}
++            className={tab === id ? "tab tab--active" : "tab"}
++            onClick={() => setTab(id)}
++          >
++            {label}
++          </button>
++        ))}
++      </div>
++      <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
++        {tab === "coverage" ? <DataGapExplorer release={release} /> : null}
++        {tab === "compare" ? <ComparePanel release={release} /> : null}
++        {tab === "export" ? <ExportPanel release={release} /> : null}
++      </div>
++    </div>
++  );
++}
+diff --git a/apps/web/src/components/LandingDNA.tsx b/apps/web/src/components/LandingDNA.tsx
+index 711250a..737300c 100644
+--- a/apps/web/src/components/LandingDNA.tsx
++++ b/apps/web/src/components/LandingDNA.tsx
+@@ -1,13 +1,13 @@
+ /**
+- * Landing con la struttura DNA.
++ * Landing: the spatial DNA on black.
+  *
+- * Il disegno è decorativo e quindi etichettato "Schema illustrativo": le bande
+- * non codificano valori e la loro altezza non va letta come un dato. Le dieci
+- * categorie restano identificate da etichetta e colore, non dal solo colore.
++ * The drawing is decorative and labelled "Illustrative scheme": its geometry
++ * encodes no values. Two ribbons of fine lines and points twist around each
++ * other; the ten rungs carry the ten dimension colours, in the fixed order of
++ * the catalogue.
+  */
+ 
+ import { useMemo } from "react";
+-import { useStore } from "../data/store";
+ import type { Category } from "../data/types";
+ 
+ interface Props {
+@@ -15,120 +15,196 @@ interface Props {
+   onExplore: () => void;
+ }
+ 
+-/** Posizioni deterministiche: nessun valore casuale che somigli a un dato. */
+-function bandGeometry(index: number, total: number) {
+-  const t = index / Math.max(1, total - 1);
+-  const phase = t * Math.PI * 2;
++// Deterministic PRNG: the drawing is identical on every load.
++function mulberry32(seed: number) {
++  let a = seed;
++  return () => {
++    a |= 0;
++    a = (a + 0x6d2b79f5) | 0;
++    let t = Math.imul(a ^ (a >>> 15), 1 | a);
++    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++  };
++}
++
++const W = 800;
++const H = 900;
++const Y0 = 70;
++const Y1 = 850;
++const TURNS = 1.5;
++const R = 170;
++const W0 = 58;
++
++const cx = (t: number) => 430 + 55 * Math.sin(t * Math.PI * 1.2 + 0.5);
++const angle = (t: number, sign: number) =>
++  TURNS * 2 * Math.PI * t + 0.4 + (sign > 0 ? 0 : Math.PI);
++
++function point(sign: number, t: number, m = 0) {
++  const a = angle(t, sign);
+   return {
+-    y: 60 + t * 520,
+-    amplitude: 92 + Math.sin(phase) * 26,
+-    phase,
++    x: cx(t) + R * Math.sin(a) + m * W0 * Math.cos(a),
++    y: Y0 + t * (Y1 - Y0) + m * 8 * Math.sin(a),
++    z: Math.cos(a),
+   };
+ }
+ 
+-export function LandingDNA({ categories, onExplore }: Props) {
+-  const manifest = useStore((state) => state.release?.manifest ?? null);
+-
+-  const strands = useMemo(() => {
+-    const rows = 28;
+-    return Array.from({ length: rows }, (_, index) => {
+-      const t = index / (rows - 1);
+-      const angle = t * Math.PI * 3;
+-      return {
+-        y: 40 + t * 560,
+-        left: 300 - Math.sin(angle) * 150,
+-        right: 300 + Math.sin(angle) * 150,
+-      };
++const STRAND_COLORS: Record<number, [string, string]> = {
++  1: ["#79DFE8", "#5AB6FF"],
++  [-1]: ["#F472D0", "#B69CFF"],
++};
++
++interface Drawing {
++  slivers: Array<{ x: number; y: number; w: number; h: number; c: string; o: number }>;
++  rungs: Array<{ d: string; line: string; color: string }>;
++  ribbons: Array<{ d: string; color: string; opacity: number }>;
++  dots: Array<{ d: string; color: string; width: number; opacity: number }>;
++}
++
++function buildDrawing(colors: string[]): Drawing {
++  const rnd = mulberry32(11);
++  const ribbons: Drawing["ribbons"] = [];
++  const NL = 34;
++  const N = 170;
++  for (const sign of [1, -1]) {
++    const [c0, c1] = STRAND_COLORS[sign]!;
++    for (let i = 0; i < NL; i++) {
++      const m = -1 + (2 * i) / (NL - 1);
++      const pts = Array.from({ length: N + 1 }, (_, j) => point(sign, j / N, m));
++      for (let j = 0; j < N; j += 10) {
++        const seg = pts.slice(j, j + 11);
++        const z = seg.reduce((s, p) => s + p.z, 0) / seg.length;
++        ribbons.push({
++          d: "M" + seg.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("L"),
++          color: Math.abs(m) < 0.55 ? c0 : c1,
++          opacity: (0.18 + (0.62 * (z + 1)) / 2) * 0.85,
++        });
++      }
++    }
++  }
++
++  const dotBins = new Map<string, Array<[number, number]>>();
++  for (const sign of [1, -1]) {
++    for (let k = 0; k < 900; k++) {
++      const t = rnd();
++      const m = -1.05 + rnd() * 2.1;
++      const p = point(sign, t, m);
++      const depth = p.z > 0.35 ? 2 : p.z > -0.35 ? 1 : 0;
++      const key = `${sign}:${depth}`;
++      const list = dotBins.get(key) ?? [];
++      list.push([p.x + (rnd() - 0.5) * 2.4, p.y + (rnd() - 0.5) * 2.4]);
++      dotBins.set(key, list);
++    }
++  }
++  const dots: Drawing["dots"] = [];
++  for (const [key, list] of dotBins) {
++    const [s, b] = key.split(":").map(Number) as [number, number];
++    const [front, back] = STRAND_COLORS[s]!;
++    dots.push({
++      d: list.map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`).join(""),
++      color: b === 2 ? front : back,
++      width: [1.2, 1.8, 2.6][b]!,
++      opacity: [0.4, 0.7, 0.95][b]!,
+     });
+-  }, []);
++  }
++
++  // The ten rungs, one per dimension, avoiding the strand crossings.
++  const rungPositions = [0.065, 0.15, 0.235, 0.35, 0.43, 0.51, 0.59, 0.69, 0.79, 0.885];
++  const rungs: Drawing["rungs"] = rungPositions.map((t, k) => {
++    const a = point(1, t);
++    const b = point(-1, t);
++    const n = 34;
++    let d = "";
++    for (let i = 0; i < n; i++) {
++      d += `M${(a.x + ((b.x - a.x) * i) / (n - 1) + (rnd() - 0.5) * 1.2).toFixed(1)} ${(a.y + ((b.y - a.y) * i) / (n - 1) + (rnd() - 0.5) * 1.2).toFixed(1)}h0`;
++    }
++    return {
++      d,
++      line: `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
++      color: colors[k % colors.length]!,
++    };
++  });
++
++  const slivers: Drawing["slivers"] = Array.from({ length: 80 }, () => ({
++    x: 120 + rnd() * 300,
++    y: 90 + rnd() * 740,
++    w: [6, 10, 18, 34, 60][Math.floor(rnd() * 5)]!,
++    h: [1, 2, 2, 3][Math.floor(rnd() * 4)]!,
++    c: ["#5AB6FF", "#F472D0", "#79DFE8", "#B69CFF"][Math.floor(rnd() * 4)]!,
++    o: 0.12 + rnd() * 0.4,
++  }));
++
++  return { slivers, rungs, ribbons, dots };
++}
++
++export function LandingDNA({ categories, onExplore }: Props) {
++  const colors = useMemo(() => categories.map((c) => c.color), [categories]);
++  const drawing = useMemo(() => buildDrawing(colors), [colors]);
+ 
+   return (
+     <section className="landing" aria-labelledby="landing-title">
+-      <div className="landing__intro">
+-        <p className="landing__eyebrow">Versione 1.0 · metodo {manifest?.method_version ?? "—"}</p>
+-        <h1 id="landing-title">The Moreless City</h1>
+-        <p className="landing__lead">
+-          Uno strumento per leggere la spazialità urbana di undici città
+-          attraverso dieci dimensioni e settanta indicatori. Non è un progetto di
+-          data art: dove il dato manca, l'interfaccia lo dichiara e ne spiega il
+-          motivo.
+-        </p>
+-        <ul className="landing__facts">
+-          <li>
+-            <strong>{manifest?.counts.cities ?? 11}</strong> città
+-          </li>
+-          <li>
+-            <strong>{manifest?.counts.categories ?? 10}</strong> dimensioni
+-          </li>
+-          <li>
+-            <strong>{manifest?.counts.indicators ?? 70}</strong> indicatori
+-          </li>
+-          <li>
+-            <strong>{manifest?.counts.records_with_value ?? 0}</strong> valori pubblicati
+-          </li>
+-        </ul>
+-        <button type="button" className="button button--primary" onClick={onExplore}>
+-          Esplora
++      <svg
++        className="landing__dna"
++        viewBox={`0 0 ${W} ${H}`}
++        preserveAspectRatio="xMidYMid meet"
++        role="img"
++        aria-label="Illustrative scheme of a double helix with ten rungs, one for each urban dimension. The drawing represents no values."
++      >
++        <defs>
++          <filter id="dna-glow" x="-30%" y="-30%" width="160%" height="160%">
++            <feGaussianBlur stdDeviation="6" />
++          </filter>
++        </defs>
++        {drawing.slivers.map((s, i) => (
++          <rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} fill={s.c} opacity={s.o} />
++        ))}
++        <g filter="url(#dna-glow)" opacity="0.5">
++          {drawing.ribbons.slice(0, 560).map((r, i) => (
++            <path key={i} d={r.d} stroke={r.color} strokeWidth="0.7" fill="none" opacity={r.opacity} />
++          ))}
++        </g>
++        {drawing.ribbons.map((r, i) => (
++          <path key={i} d={r.d} stroke={r.color} strokeWidth="0.7" fill="none" opacity={r.opacity} />
++        ))}
++        {drawing.dots.map((d, i) => (
++          <path
++            key={i}
++            d={d.d}
++            stroke={d.color}
++            strokeWidth={d.width}
++            strokeLinecap="round"
++            fill="none"
++            opacity={d.opacity}
++          />
++        ))}
++        <g filter="url(#dna-glow)" opacity="0.9">
++          {drawing.rungs.map((r, i) => (
++            <path key={i} d={r.d} stroke={r.color} strokeWidth="3.4" strokeLinecap="round" fill="none" />
++          ))}
++        </g>
++        {drawing.rungs.map((r, i) => (
++          <g key={i}>
++            <path d={r.line} stroke={r.color} strokeWidth="0.7" opacity="0.55" fill="none" />
++            <path d={r.d} stroke={r.color} strokeWidth="3.4" strokeLinecap="round" fill="none" />
++          </g>
++        ))}
++      </svg>
++
++      <div className="landing__copy">
++        <h1 id="landing-title">
++          The Moreless
++          <br />
++          City
++        </h1>
++        <p className="landing__lead">Reading the spatial structure of cities.</p>
++        <button type="button" className="cta" onClick={onExplore}>
++          Explore the cities
+         </button>
+-        {manifest ? <p className="landing__disclaimer">{manifest.disclaimer}</p> : null}
+       </div>
+ 
+-      <figure className="landing__figure">
+-        <svg
+-          className="dna"
+-          viewBox="0 0 600 620"
+-          role="img"
+-          aria-label="Schema illustrativo di una struttura a doppia elica con dieci bande, una per dimensione urbana. Il disegno non rappresenta valori."
+-        >
+-          <g className="dna__strands" aria-hidden="true">
+-            {strands.map((strand, index) => (
+-              <line
+-                key={index}
+-                x1={strand.left}
+-                y1={strand.y}
+-                x2={strand.right}
+-                y2={strand.y}
+-                strokeWidth={1}
+-              />
+-            ))}
+-            <path
+-              d={strands.map((s, i) => `${i === 0 ? "M" : "L"}${s.left},${s.y}`).join(" ")}
+-              fill="none"
+-              strokeWidth={1.5}
+-            />
+-            <path
+-              d={strands.map((s, i) => `${i === 0 ? "M" : "L"}${s.right},${s.y}`).join(" ")}
+-              fill="none"
+-              strokeWidth={1.5}
+-            />
+-          </g>
+-
+-          <g className="dna__bands">
+-            {categories.map((category, index) => {
+-              const geometry = bandGeometry(index, categories.length);
+-              return (
+-                <g key={category.key}>
+-                  <rect
+-                    x={300 - geometry.amplitude / 2}
+-                    y={geometry.y}
+-                    width={geometry.amplitude}
+-                    height={6}
+-                    rx={3}
+-                    fill={category.color}
+-                  />
+-                  <text x={300 + geometry.amplitude / 2 + 14} y={geometry.y + 7}>
+-                    {category.id} {category.name}
+-                  </text>
+-                </g>
+-              );
+-            })}
+-          </g>
+-        </svg>
+-        <figcaption>
+-          Schema illustrativo. Le bande identificano le dieci dimensioni; la
+-          geometria non codifica valori e non deriva da dati.
+-        </figcaption>
+-      </figure>
++      <p className="landing__foot">
++        <span>11 cities · 10 dimensions</span>
++        <span>Illustrative scheme — the shape does not represent values</span>
++      </p>
+     </section>
+   );
+ }
+diff --git a/apps/web/src/components/LayerPicker.tsx b/apps/web/src/components/LayerPicker.tsx
+index a7c04fa..19e3a8e 100644
+--- a/apps/web/src/components/LayerPicker.tsx
++++ b/apps/web/src/components/LayerPicker.tsx
+@@ -26,7 +26,7 @@ export function LayerPicker({ release, cityId, activeIndicatorId, areaId }: Prop
+   );
+ 
+   return (
+-    <nav className="layer-picker" aria-label="Indicatore mostrato in mappa">
++    <nav className="layer-picker" aria-label="Indicator shown on the map">
+       {release.catalogue.categories.map((category) => (
+         <details key={category.key} className="layer-picker__group">
+           <summary>
+@@ -56,11 +56,11 @@ export function LayerPicker({ release, cityId, activeIndicatorId, areaId }: Prop
+                       className={hasLayer ? "pill pill--ok" : "pill pill--awaiting"}
+                       title={
+                         hasLayer
+-                          ? "Layer pubblicato in questa release"
+-                          : record?.missing_reason ?? "Nessun layer pubblicato"
++                          ? "Layer published in this release"
++                          : record?.missing_reason ?? "No layer published"
+                       }
+                     >
+-                      {hasLayer ? "layer" : "assente"}
++                      {hasLayer ? "layer" : "missing"}
+                     </span>
+                   </button>
+                 </li>
+diff --git a/apps/web/src/components/Legend.tsx b/apps/web/src/components/Legend.tsx
+index 9b1cda5..9d78642 100644
+--- a/apps/web/src/components/Legend.tsx
++++ b/apps/web/src/components/Legend.tsx
+@@ -30,8 +30,8 @@ export function Legend({ category, indicator, record, layer }: Props) {
+       </h3>
+       <p className="legend__meta">
+         {category.id} {category.name}
+-        {indicator.unit ? ` · unità: ${indicator.unit}` : ""}
+-        {indicator.support ? ` · supporto: ${indicator.support}` : ""}
++        {indicator.unit ? ` · unit: ${indicator.unit}` : ""}
++        {indicator.support ? ` · support: ${indicator.support}` : ""}
+       </p>
+ 
+       {layer?.legend ? (
+@@ -52,29 +52,29 @@ export function Legend({ category, indicator, record, layer }: Props) {
+                 className="legend__swatch legend__swatch--missing"
+                 aria-hidden="true"
+               />
+-              {layer.legend.missing_label ?? "Dato non disponibile"}
++              {layer.legend.missing_label ?? "Data not available"}
+             </li>
+           </ul>
+           <p className="muted legend__basis">
+-            Scala sequenziale
++            Sequential scale
+             {layer.legend.basis === "fixed_percent_breaks"
+-              ? " con break fissi di percentuale"
++              ? " with fixed percentage breaks"
+               : layer.legend.basis
+-                ? " con break sui quantili delle celle pubblicate in questa release"
++                ? " with quantile breaks over the cells published in this release"
+                 : ""}
+-            . {layer.published_cells} celle con valore, {layer.gap_cells} senza.
+-            {layer.attribution?.length ? ` Fonti: ${layer.attribution.join(", ")}.` : ""}
++            . {layer.published_cells} cells with a value, {layer.gap_cells} without.
++            {layer.attribution?.length ? ` Sources: ${layer.attribution.join(", ")}.` : ""}
+           </p>
+         </>
+       ) : (
+         <div className="legend__scale">
+           <p className="legend__empty">
+             <span className="legend__swatch legend__swatch--missing" aria-hidden="true" />
+-            {record ? missingExplanation(record) : "Dato non disponibile"}
++            {record ? missingExplanation(record) : "Data not available"}
+           </p>
+           <p className="muted">
+-            Nessun layer pubblicato per questo indicatore: il grigio tratteggiato
+-            indica un dato assente, che non è uno zero.
++            No layer published for this indicator. Hatched grey marks missing data,
++            which is not a zero.
+           </p>
+         </div>
+       )}
+diff --git a/apps/web/src/components/MethodDialog.tsx b/apps/web/src/components/MethodDialog.tsx
+new file mode 100644
+index 0000000..08d7c0f
+--- /dev/null
++++ b/apps/web/src/components/MethodDialog.tsx
+@@ -0,0 +1,64 @@
++/**
++ * Short method note. The full methodology lives in docs/methodology.md.
++ */
++
++import { useEffect, useRef } from "react";
++
++interface Props {
++  onClose: () => void;
++}
++
++export function MethodDialog({ onClose }: Props) {
++  const ref = useRef<HTMLDivElement>(null);
++
++  useEffect(() => {
++    const previous = document.activeElement as HTMLElement | null;
++    ref.current?.focus();
++    const onKey = (event: KeyboardEvent) => {
++      if (event.key === "Escape") onClose();
++    };
++    window.addEventListener("keydown", onKey);
++    return () => {
++      window.removeEventListener("keydown", onKey);
++      previous?.focus();
++    };
++  }, [onClose]);
++
++  return (
++    <div className="dialog__backdrop" onClick={onClose}>
++      <div
++        ref={ref}
++        className="dialog"
++        role="dialog"
++        aria-modal="true"
++        aria-labelledby="method-title"
++        tabIndex={-1}
++        onClick={(event) => event.stopPropagation()}
++      >
++        <h2 id="method-title">Method</h2>
++        <p>
++          The Moreless City reads the spatial structure of eleven cities through ten
++          dimensions and seventy indicators. It is a tool for reading and comparing
++          urban space, not a ranking.
++        </p>
++        <p>
++          Every value declares its nature: <strong>observed</strong> (survey, register,
++          census), <strong>proxy</strong> (satellite classification, model, estimate) or{" "}
++          <strong>missing</strong>. Missing is never shown as zero. Each value carries its
++          source, period, scale, formula and licence.
++        </p>
++        <p>
++          The environmental base is computed on a 250 m metric grid. Social data keep
++          their native statistical units and are never transferred to buildings as if
++          they were measured there.
++        </p>
++        <p className="dialog__small">
++          Full methodology: <code>docs/methodology.md</code> in the repository.
++        </p>
++        <button type="button" className="cta cta--small" onClick={onClose}>
++          Close
++        </button>
++      </div>
++    </div>
++  );
++}
+diff --git a/apps/web/src/components/WorldSelector.tsx b/apps/web/src/components/WorldSelector.tsx
+index c0ad58a..e382cd4 100644
+--- a/apps/web/src/components/WorldSelector.tsx
++++ b/apps/web/src/components/WorldSelector.tsx
+@@ -1,16 +1,16 @@
+ /**
+- * Mappa mondiale con gli undici marker.
++ * World: a black map with eleven coloured points.
+  *
+- * Ogni marker riporta nome, stato di elaborazione e copertura. La posizione è
+- * il centroide della geometria quando il perimetro ufficiale è stato acquisito,
+- * e altrimenti il `label_point`, che è un punto di etichetta approssimato e
+- * marcato proxy. La didascalia dichiara quale dei due si sta guardando.
++ * Click a point and the map flies in; a card then offers "Open the city". The
++ * point colour is decorative identity, not a value; the processing status is
++ * always written out. Names appear only once the map has zoomed in, because at
++ * world scale the six European cities would overlap.
+  *
+- * La vista tabellare non è un ripiego per browser rotti: è un'alternativa
+- * sempre disponibile alla mappa, usabile da tastiera.
++ * A city list and a table remain available: the geographic choice has a text
++ * alternative that works without a pointer or without WebGL.
+  */
+ 
+-import { useEffect, useRef } from "react";
++import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+ import maplibregl from "maplibre-gl";
+ import { cityStatus, useStore } from "../data/store";
+ import type { City, Release } from "../data/types";
+@@ -21,93 +21,220 @@ interface Props {
+   onSelect: (cityId: string) => void;
+ }
+ 
++/** Decorative identity colours. They carry no meaning and are not the dimension palette. */
++const CITY_COLORS: Record<string, string> = {
++  barcelona: "#F472D0",
++  bogota: "#F6D85E",
++  jakarta: "#5AB6FF",
++  krakow: "#A7D94C",
++  nairobi: "#FFB17A",
++  rotterdam: "#46D6B3",
++  "sao-paulo": "#B69CFF",
++  singapore: "#79DFE8",
++  skopje: "#F58EAB",
++  tirana: "#FF8A5B",
++  zagreb: "#E6F26B",
++};
++
++const WORLD_CENTER: [number, number] = [14, 22];
++
++function prefersReducedMotion(): boolean {
++  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
++}
++
+ export function WorldSelector({ release, onSelect }: Props) {
+   const container = useRef<HTMLDivElement>(null);
+   const tableMode = useStore((state) => state.tableMode);
+   const setTableMode = useStore((state) => state.setTableMode);
+-  const { map, ready, webgl } = useMapInstance(container, { center: [12, 20], zoom: 1.2 });
++  const worldZoom = useMemo(() => {
++    const width = typeof window === "undefined" ? 1440 : window.innerWidth;
++    return Math.max(0.6, Math.log2(width / 512) - 0.05);
++  }, []);
++  const { map, ready, webgl } = useMapInstance(container, {
++    center: WORLD_CENTER,
++    zoom: worldZoom,
++    navigation: "top-left",
++  });
+   const markersRef = useRef<maplibregl.Marker[]>([]);
++  const [focusId, setFocusId] = useState<string | null>(null);
++  const [listOpen, setListOpen] = useState(false);
++
++  const cities = useMemo(
++    () => [...release.cities].sort((a, b) => a.name.localeCompare(b.name, "en")),
++    [release.cities],
++  );
++  const focus = cities.find((city) => city.id === focusId) ?? null;
++
++  const flyToCity = useCallback(
++    (city: City) => {
++      setFocusId(city.id);
++      setListOpen(false);
++      if (!map) return;
++      const point = city.center ?? city.label_point;
++      map.flyTo({
++        center: [point.lon, point.lat],
++        zoom: city.perimeter.official_boundary ? 8.4 : 6.2,
++        duration: prefersReducedMotion() ? 0 : 1400,
++        essential: true,
++      });
++    },
++    [map],
++  );
++
++  const backToWorld = useCallback(() => {
++    setFocusId(null);
++    map?.flyTo({
++      center: WORLD_CENTER,
++      zoom: worldZoom,
++      duration: prefersReducedMotion() ? 0 : 1100,
++      essential: true,
++    });
++  }, [map, worldZoom]);
+ 
+   useEffect(() => {
+     if (!map || !ready) return;
+-
+     for (const marker of markersRef.current) marker.remove();
+     markersRef.current = [];
+ 
+     for (const city of release.cities) {
+       const status = cityStatus(release, city.id);
+-      // Centroide della geometria quando il perimetro e stato acquisito,
+-      // altrimenti punto di etichetta proxy: i due non si confondono.
+       const point = city.center ?? city.label_point;
++      const color = CITY_COLORS[city.id] ?? "#F2F4F3";
+       const element = document.createElement("button");
+       element.type = "button";
+-      element.className = "marker";
+-      element.setAttribute(
+-        "aria-label",
+-        `${city.name}, ${city.country}. ${status.label}. Apri la mappa urbana.`,
+-      );
++      element.className = "pin";
++      element.dataset.city = city.id;
++      element.style.setProperty("--pin", color);
++      element.setAttribute("aria-label", `${city.name}, ${city.country}. ${status.label}. Open on the map.`);
+       element.innerHTML = `
+-        <span class="marker__dot" aria-hidden="true"></span>
+-        <span class="marker__label">
+-          <span class="marker__name"></span>
+-          <span class="marker__status"></span>
+-        </span>`;
+-      // textContent, non innerHTML, per i valori: i nomi arrivano dai dati.
+-      element.querySelector(".marker__name")!.textContent = city.name;
+-      element.querySelector(".marker__status")!.textContent = status.label;
+-      element.addEventListener("click", () => onSelect(city.id));
+-
++        <span class="pin__ring" aria-hidden="true"></span>
++        <span class="pin__core" aria-hidden="true"></span>
++        <span class="pin__label"></span>`;
++      // textContent, not innerHTML: names come from data.
++      element.querySelector(".pin__label")!.textContent = city.name;
++      element.addEventListener("click", () => flyToCity(city));
+       markersRef.current.push(
+-        new maplibregl.Marker({ element, anchor: "left" })
++        new maplibregl.Marker({ element, anchor: "center" })
+           .setLngLat([point.lon, point.lat])
+           .addTo(map),
+       );
+     }
+-
+     return () => {
+       for (const marker of markersRef.current) marker.remove();
+       markersRef.current = [];
+     };
+-  }, [map, ready, release, onSelect]);
++  }, [map, ready, release, flyToCity]);
++
++  // Selected state of the pins.
++  useEffect(() => {
++    for (const marker of markersRef.current) {
++      const element = marker.getElement();
++      element.classList.toggle("pin--selected", element.dataset.city === focusId);
++    }
++  }, [focusId, map, ready]);
+ 
+   const showTable = tableMode || !webgl;
++  const focusStatus = focus ? cityStatus(release, focus.id) : null;
+ 
+   return (
+-    <section className="world" aria-labelledby="world-title">
+-      <header className="world__header">
+-        <div>
+-          <h2 id="world-title">Undici città</h2>
+-          <p className="muted">
+-            Dove il confine ufficiale è stato acquisito il marker sta sul
+-            centroide del perimetro; altrove su un punto di etichetta
+-            approssimato, marcato proxy. Non sono la stessa cosa: la tabella
+-            distingue le città con e senza perimetro.
+-          </p>
+-        </div>
+-        <label className="toggle">
+-          <input
+-            type="checkbox"
+-            checked={showTable}
+-            disabled={!webgl}
+-            onChange={(event) => setTableMode(event.target.checked)}
+-          />
+-          Vista tabellare
+-        </label>
+-      </header>
+-
++    <section className="world" aria-label="World map of the eleven cities">
+       {!webgl ? (
+-        <p className="notice notice--warning" role="status">
+-          WebGL non disponibile in questo browser: la mappa non può essere
+-          disegnata. La tabella sotto contiene le stesse informazioni.
++        <p className="notice notice--warning notice--center" role="status">
++          WebGL is not available in this browser, so the map cannot be drawn. The table
++          below holds the same information.
+         </p>
+       ) : null}
+ 
+-      <div className={showTable ? "world__map world__map--hidden" : "world__map"}>
++      <div
++        className={
++          (showTable ? "world__map world__map--hidden" : "world__map") +
++          (focus ? " world__map--focus" : "")
++        }
++      >
+         <div ref={container} className="map-canvas" />
+-        {!release.manifest.basemap.configured ? (
+-          <p className="notice notice--inline">
+-            Nessuna basemap configurata: {release.manifest.basemap.note}
+-          </p>
++
++        {!focus ? <p className="world__hint">Click a city to open it.</p> : null}
++
++        <div className="world__bottomleft">
++          {focus ? (
++            <button type="button" className="chip" onClick={backToWorld}>
++              ← Whole world
++            </button>
++          ) : (
++            <button
++              type="button"
++              className="chip"
++              aria-expanded={listOpen}
++              onClick={() => setListOpen((open) => !open)}
++            >
++              City list
++            </button>
++          )}
++          {webgl ? (
++            <label className="chip chip--check">
++              <input
++                type="checkbox"
++                checked={tableMode}
++                onChange={(event) => setTableMode(event.target.checked)}
++              />
++              Table view
++            </label>
++          ) : null}
++        </div>
++
++        {listOpen && !focus ? (
++          <nav className="citylist" aria-label="City list">
++            {cities.map((city) => {
++              const status = cityStatus(release, city.id);
++              return (
++                <button
++                  key={city.id}
++                  type="button"
++                  className="citylist__item"
++                  onClick={() => flyToCity(city)}
++                >
++                  <span
++                    className="citylist__dot"
++                    style={{ backgroundColor: CITY_COLORS[city.id] }}
++                    aria-hidden="true"
++                  />
++                  <span className="citylist__text">
++                    <span className="citylist__name">{city.name}</span>
++                    <span className="citylist__meta">
++                      {city.country} · {status.awaiting ? "In preparation" : "Partial coverage"}
++                    </span>
++                  </span>
++                </button>
++              );
++            })}
++          </nav>
++        ) : null}
++
++        {focus && focusStatus ? (
++          <aside className="citycard" aria-live="polite">
++            <p className="citycard__country">{focus.country}</p>
++            <h2 className="citycard__name">{focus.name}</h2>
++            <p className="citycard__status">
++              <span
++                className="citycard__dot"
++                style={{ backgroundColor: CITY_COLORS[focus.id] }}
++                aria-hidden="true"
++              />
++              {focusStatus.awaiting ? "In preparation" : "Partial coverage"}
++            </p>
++            <p className="citycard__detail">
++              {focusStatus.awaiting
++                ? "Data not yet acquired."
++                : `${focusStatus.withValue} of ${focusStatus.indicators} indicators published.`}
++            </p>
++            {focusStatus.awaiting ? (
++              <p className="citycard__soon">Data coming soon</p>
++            ) : (
++              <button type="button" className="cta" onClick={() => onSelect(focus.id)}>
++                Open the city
++              </button>
++            )}
++          </aside>
+         ) : null}
+       </div>
+ 
+@@ -118,20 +245,17 @@ export function WorldSelector({ release, onSelect }: Props) {
+ 
+ function CityTable({ release, onSelect }: { release: Release; onSelect: (id: string) => void }) {
+   return (
+-    <div className="table-scroll">
++    <div className="table-scroll table-scroll--pad">
+       <table className="data-table">
+-        <caption>
+-          Undici città con stato di elaborazione, perimetro e fonti locali
+-          individuate.
+-        </caption>
++        <caption>The eleven cities with processing status, perimeter and local sources.</caption>
+         <thead>
+           <tr>
+-            <th scope="col">Città</th>
+-            <th scope="col">Paese</th>
+-            <th scope="col">Stato</th>
+-            <th scope="col">Perimetro</th>
+-            <th scope="col">CRS di analisi</th>
+-            <th scope="col">Fonti locali</th>
++            <th scope="col">City</th>
++            <th scope="col">Country</th>
++            <th scope="col">Status</th>
++            <th scope="col">Perimeter</th>
++            <th scope="col">Analysis CRS</th>
++            <th scope="col">Local sources</th>
+             <th scope="col" />
+           </tr>
+         </thead>
+@@ -165,10 +289,10 @@ function CityRow({
+       <td>
+         {city.perimeter.official_boundary ? (
+           <>
+-            {city.perimeter.kind} · versione {city.perimeter.boundary_version}
++            {city.perimeter.kind} · version {city.perimeter.boundary_version}
+           </>
+         ) : (
+-          <span className="missing">Non acquisito ({city.perimeter.missing_reason})</span>
++          <span className="missing">Not acquired ({city.perimeter.missing_reason})</span>
+         )}
+       </td>
+       <td>
+@@ -177,7 +301,7 @@ function CityRow({
+       <td>{city.local_source_ids.length}</td>
+       <td>
+         <button type="button" className="button" onClick={() => onSelect(city.id)}>
+-          Apri
++          Open
+         </button>
+       </td>
+     </tr>
+diff --git a/apps/web/src/data/store.test.ts b/apps/web/src/data/store.test.ts
+index 74b6a55..2cf9704 100644
+--- a/apps/web/src/data/store.test.ts
++++ b/apps/web/src/data/store.test.ts
+@@ -103,6 +103,7 @@ describe("selezione nella URL", () => {
+       expandedCategory: "transit",
+       releaseId: "2026-11-24",
+       tableMode: true,
++      dnaOpen: false,
+       compareCityIds: ["zagreb", "rotterdam"],
+     };
+     expect(readUrlSelection(writeUrlSelection(selection))).toEqual(selection);
+@@ -122,6 +123,7 @@ describe("selezione nella URL", () => {
+       expandedCategory: null,
+       releaseId: null,
+       tableMode: false,
++      dnaOpen: false,
+       compareCityIds: [],
+     });
+     expect(search).not.toContain("area=");
+diff --git a/apps/web/src/data/store.ts b/apps/web/src/data/store.ts
+index a2ea4bf..1587ee3 100644
+--- a/apps/web/src/data/store.ts
++++ b/apps/web/src/data/store.ts
+@@ -28,6 +28,8 @@ export interface Selection {
+   expandedCategory: string | null;
+   releaseId: string | null;
+   tableMode: boolean;
++  /** The DNA profile panel is opened by the user, never by default. */
++  dnaOpen: boolean;
+   compareCityIds: string[];
+ }
+ 
+@@ -47,6 +49,7 @@ interface State extends Selection {
+   toggleCategory: (categoryKey: string) => void;
+   setAreaId: (areaId: string) => void;
+   setTableMode: (enabled: boolean) => void;
++  setDnaOpen: (open: boolean) => void;
+   openSource: (sourceId: string | null) => void;
+   toggleCompareCity: (cityId: string) => void;
+ }
+@@ -60,6 +63,7 @@ const DEFAULTS: Selection = {
+   expandedCategory: null,
+   releaseId: null,
+   tableMode: false,
++  dnaOpen: false,
+   compareCityIds: [],
+ };
+ 
+@@ -78,6 +82,7 @@ export function readUrlSelection(search: string): Partial<Selection> {
+   if (params.get("category")) result.expandedCategory = params.get("category");
+   if (params.get("release")) result.releaseId = params.get("release");
+   if (params.get("table") === "1") result.tableMode = true;
++  if (params.get("dna") === "1") result.dnaOpen = true;
+   if (compare) result.compareCityIds = compare.split(",").filter(Boolean);
+   return result;
+ }
+@@ -92,6 +97,7 @@ export function writeUrlSelection(selection: Selection): string {
+   if (selection.expandedCategory) params.set("category", selection.expandedCategory);
+   if (selection.releaseId) params.set("release", selection.releaseId);
+   if (selection.tableMode) params.set("table", "1");
++  if (selection.dnaOpen) params.set("dna", "1");
+   if (selection.compareCityIds.length) {
+     params.set("compare", selection.compareCityIds.join(","));
+   }
+@@ -141,7 +147,7 @@ export const useStore = create<State>((set, get) => ({
+       const detail =
+         error instanceof ReleaseLoadError
+           ? error.message
+-          : `Errore inatteso: ${(error as Error).message}`;
++          : `Unexpected error: ${(error as Error).message}`;
+       set({ loading: false, error: detail, release: null });
+     }
+   },
+@@ -164,7 +170,7 @@ export const useStore = create<State>((set, get) => ({
+       if ((error as Error).name === "AbortError") return;
+       set((current) => ({
+         cellDetailsLoading: current.cellDetailsLoading.filter((item) => item !== key),
+-        error: `Dettaglio per cella non caricato: ${(error as Error).message}`,
++        error: `Cell detail not loaded: ${(error as Error).message}`,
+       }));
+     }
+   },
+@@ -177,7 +183,7 @@ export const useStore = create<State>((set, get) => ({
+   selectCity: (cityId) => {
+     // Cambiare città non azzera l'indicatore attivo: la lettura continua sulla
+     // stessa dimensione, come richiesto dal percorso di navigazione.
+-    set({ cityId, view: cityId ? "city" : "world", areaId: "city" });
++    set({ cityId, view: cityId ? "city" : "world", areaId: "city", dnaOpen: false });
+     syncUrl(get());
+   },
+ 
+@@ -203,6 +209,11 @@ export const useStore = create<State>((set, get) => ({
+     syncUrl(get());
+   },
+ 
++  setDnaOpen: (open) => {
++    set({ dnaOpen: open });
++    syncUrl(get());
++  },
++
+   openSource: (sourceId) => set({ sourceDrawerId: sourceId }),
+ 
+   toggleCompareCity: (cityId) => {
+@@ -389,7 +400,7 @@ export function cityStatus(release: Release | null, cityId: string) {
+     indicators: rows.length,
+     withValue,
+     /** Nessun indicatore pubblicato: la città è "in attesa di dati", non completata. */
+-    label: withValue === 0 ? "In attesa di dati" : `${withValue}/${rows.length} indicatori`,
++    label: withValue === 0 ? "Awaiting data" : `${withValue}/${rows.length} indicators`,
+     awaiting: withValue === 0,
+   };
+ }
+diff --git a/apps/web/src/main.tsx b/apps/web/src/main.tsx
+index 7acf9f8..5af3fd0 100644
+--- a/apps/web/src/main.tsx
++++ b/apps/web/src/main.tsx
+@@ -1,11 +1,16 @@
+ import { StrictMode } from "react";
+ import { createRoot } from "react-dom/client";
+ import "maplibre-gl/dist/maplibre-gl.css";
++import "@fontsource/hanken-grotesk/300.css";
++import "@fontsource/hanken-grotesk/400.css";
++import "@fontsource/hanken-grotesk/500.css";
++import "@fontsource/hanken-grotesk/600.css";
+ import "./styles.css";
++import "./theme.css";
+ import App from "./App";
+ 
+ const container = document.getElementById("root");
+-if (!container) throw new Error("Elemento #root assente in index.html");
++if (!container) throw new Error("Missing #root element in index.html");
+ 
+ createRoot(container).render(
+   <StrictMode>
+diff --git a/apps/web/src/map/basemap.ts b/apps/web/src/map/basemap.ts
+index 64dcca8..ea4df64 100644
+--- a/apps/web/src/map/basemap.ts
++++ b/apps/web/src/map/basemap.ts
+@@ -1,14 +1,17 @@
+ /**
+- * Risoluzione dello style della mappa.
++ * Map style resolution.
+  *
+- * MapLibre non fornisce una basemap globale di produzione: lo style arriva da
+- * `VITE_BASEMAP_STYLE_URL`, di cui vanno accettate le condizioni d'uso e
+- * conservata l'attribuzione. Senza quella variabile la mappa usa uno stile
+- * vuoto, dichiarato nell'interfaccia: una mappa senza basemap è un limite
+- * visibile, non un errore da nascondere.
++ * MapLibre ships no production basemap. By default the app draws its own
++ * minimal base: pure black background plus Natural Earth coastlines bundled with
++ * the app (public domain, no network, no API key). A richer vector basemap can
++ * be supplied with `VITE_BASEMAP_STYLE_URL`; its terms of use and attribution
++ * then become the deployer's responsibility.
+  */
+ 
+ import type { StyleSpecification } from "maplibre-gl";
++import { feature } from "topojson-client";
++import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
++import landTopology from "world-atlas/land-110m.json";
+ 
+ export const BASEMAP_STYLE_URL: string | null =
+   import.meta.env.VITE_BASEMAP_STYLE_URL?.trim() || null;
+@@ -16,23 +19,41 @@ export const BASEMAP_STYLE_URL: string | null =
+ export const BASEMAP_ATTRIBUTION: string | null =
+   import.meta.env.VITE_BASEMAP_ATTRIBUTION?.trim() || null;
+ 
+-/** Stile vuoto: fondo scuro coerente con l'interfaccia, nessuna tile remota. */
+-export const BLANK_STYLE: StyleSpecification = {
++/** Land polygons, converted once from the bundled TopoJSON. */
++// eslint-disable-next-line @typescript-eslint/no-explicit-any
++const land = feature(landTopology as any, (landTopology as any).objects.land) as unknown as
++  | FeatureCollection<Polygon | MultiPolygon>
++  | never;
++
++/** Built-in base: black, with coastlines. No glyphs: the base draws no text. */
++export const BUILTIN_STYLE: StyleSpecification = {
+   version: 8,
+-  name: "Moreless — nessuna basemap configurata",
+-  sources: {},
++  name: "Moreless — built-in coastlines",
++  sources: {
++    land: { type: "geojson", data: land as unknown as GeoJSON.GeoJSON },
++  },
+   layers: [
++    { id: "background", type: "background", paint: { "background-color": "#000000" } },
++    {
++      id: "land-fill",
++      type: "fill",
++      source: "land",
++      paint: { "fill-color": "#05080a" },
++    },
+     {
+-      id: "background",
+-      type: "background",
+-      paint: { "background-color": "#0b0d11" },
++      id: "land-line",
++      type: "line",
++      source: "land",
++      paint: {
++        "line-color": "#56636a",
++        "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.6, 8, 1.2],
++      },
+     },
+   ],
+-  glyphs: undefined,
+ };
+ 
+ export function resolveStyle(): string | StyleSpecification {
+-  return BASEMAP_STYLE_URL ?? BLANK_STYLE;
++  return BASEMAP_STYLE_URL ?? BUILTIN_STYLE;
+ }
+ 
+ export function webglAvailable(): boolean {
+diff --git a/apps/web/src/map/useMapInstance.ts b/apps/web/src/map/useMapInstance.ts
+index ac61f8d..ac4e679 100644
+--- a/apps/web/src/map/useMapInstance.ts
++++ b/apps/web/src/map/useMapInstance.ts
+@@ -28,7 +28,11 @@ export interface MapInstanceState {
+ 
+ export function useMapInstance(
+   container: React.RefObject<HTMLDivElement>,
+-  options: { center: [number, number]; zoom: number },
++  options: {
++    center: [number, number];
++    zoom: number;
++    navigation?: "top-left" | "top-right" | "bottom-right";
++  },
+ ): MapInstanceState {
+   const mapRef = useRef<MapLibreMap | null>(null);
+   const [ready, setReady] = useState(false);
+@@ -48,7 +52,10 @@ export function useMapInstance(
+       fadeDuration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300,
+     });
+ 
+-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
++    map.addControl(
++      new maplibregl.NavigationControl({ visualizePitch: false }),
++      options.navigation ?? "top-left",
++    );
+     map.addControl(
+       new maplibregl.AttributionControl({ compact: true, customAttribution: [] }),
+       "bottom-right",
+diff --git a/apps/web/src/theme.css b/apps/web/src/theme.css
+new file mode 100644
+index 0000000..e67156a
+--- /dev/null
++++ b/apps/web/src/theme.css
+@@ -0,0 +1,115 @@
++/* Theme v2: black, bright, quiet. Loaded after styles.css and overrides its tokens. */
++:root {
++  --bg: #000;
++  --bg-raised: #0b0d0e;
++  --bg-sunken: #050607;
++  --line: #1c2124;
++  --line-strong: #2f373c;
++  --text: #f2f4f3;
++  --text-muted: #9aa4a8;
++  --text-faint: #6b7579;
++  --accent: #79dfe8;
++  --font: "TWK Everett", "Hanken Grotesk", Helvetica, Arial, sans-serif;
++  --glass: rgba(8, 10, 11, 0.78);
++}
++body { font-family: var(--font); font-weight: 400; letter-spacing: 0.005em; background: #000; }
++.app { display: flex; flex-direction: column; height: 100vh; }
++.app__main { flex: 1; min-height: 0; overflow: auto; }
++.app__main--bleed { overflow: hidden; position: relative; padding: 0; }
++.muted { color: var(--text-muted); }
++
++/* App bar */
++.bar { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.6rem; border-bottom: 1px solid var(--line); background: #000; z-index: 5; }
++.bar__left, .bar__nav { display: flex; align-items: center; gap: 1.4rem; }
++.bar__brand { background: none; border: 0; color: var(--text); font: inherit; font-weight: 500; font-size: 1rem; cursor: pointer; padding: 0; }
++.bar__sep { width: 1px; height: 1rem; background: var(--line-strong); }
++.bar__city { color: var(--text-muted); }
++.bar__link { background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 0.9rem; cursor: pointer; padding: 0.2rem 0; }
++.bar__link:hover { color: var(--text); }
++.bar__cta, .cta { background: var(--text); color: #000; border: 0; border-radius: 999px; padding: 0.55rem 1.2rem; font: inherit; font-weight: 500; font-size: 0.9rem; cursor: pointer; }
++.cta { padding: 0.8rem 1.6rem; font-size: 1rem; }
++.cta--small { padding: 0.5rem 1rem; font-size: 0.85rem; }
++.bar__cta:hover, .cta:hover { background: var(--accent); }
++:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
++
++/* Landing */
++.landing { position: relative; height: 100%; display: grid; place-items: center; overflow: hidden; background: #000; }
++.landing__dna { position: absolute; right: 4%; top: 0; height: 100%; width: min(60%, 760px); }
++.landing__copy { position: absolute; left: 6%; top: 50%; transform: translateY(-50%); max-width: 30rem; }
++.landing__copy h1 { font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1; font-weight: 300; margin: 0 0 1.2rem; }
++.landing__lead { color: var(--text-muted); font-size: 1.15rem; margin: 0 0 2rem; }
++.landing__foot { position: absolute; left: 6%; bottom: 1.6rem; margin: 0; font-size: 0.8rem; color: var(--text-faint); display: flex; flex-direction: column; gap: 0.2rem; }
++
++/* Floating chips and panels */
++.chip { background: var(--glass); backdrop-filter: blur(8px); color: var(--text); border: 1px solid var(--line-strong); border-radius: 999px; padding: 0.45rem 0.95rem; font: inherit; font-size: 0.85rem; cursor: pointer; display: inline-flex; gap: 0.5rem; align-items: center; }
++.chip:hover { border-color: var(--text-muted); }
++.chip--strong { border-color: var(--text-muted); }
++.chip--on { background: var(--text); color: #000; }
++.chip--check input { accent-color: var(--accent); }
++.chip__value { color: var(--text-muted); max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.popover { margin-top: 0.5rem; width: min(24rem, 90vw); max-height: 60vh; overflow: auto; background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--line-strong); border-radius: 12px; padding: 0.6rem; }
++
++/* World */
++.world { position: relative; height: 100%; }
++.world__map { position: absolute; inset: 0; }
++.world__map--hidden { display: none; }
++.map-canvas { position: absolute; inset: 0; }
++.world__hint { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); margin: 0; color: var(--text-muted); font-size: 0.85rem; pointer-events: none; }
++.world__bottomleft { position: absolute; left: 1.2rem; bottom: 1.2rem; display: flex; gap: 0.5rem; z-index: 2; }
++.pin { position: relative; width: 22px; height: 22px; border: 0; background: none; padding: 0; cursor: pointer; }
++.pin__core { position: absolute; inset: 6px; border-radius: 50%; background: var(--pin); box-shadow: 0 0 10px var(--pin); }
++.pin__ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--pin); opacity: 0.5; transition: transform 0.2s, opacity 0.2s; }
++.pin:hover .pin__ring, .pin--selected .pin__ring { transform: scale(1.35); opacity: 1; }
++.pin__label { display: none; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font-size: 0.75rem; margin-top: 2px; color: var(--text); text-shadow: 0 0 4px #000; }
++.world__map--focus .pin__label { display: block; }
++.citycard { position: absolute; right: 1.6rem; top: 50%; transform: translateY(-50%); width: 18rem; background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--line-strong); border-radius: 14px; padding: 1.3rem; z-index: 2; }
++.citycard__country { margin: 0; color: var(--text-muted); font-size: 0.8rem; }
++.citycard__name { margin: 0.2rem 0 0.8rem; font-size: 1.8rem; font-weight: 300; }
++.citycard__status { margin: 0 0 0.3rem; display: flex; align-items: center; gap: 0.5rem; }
++.citycard__dot { width: 9px; height: 9px; border-radius: 50%; }
++.citycard__detail { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 1rem; }
++.citycard__soon { color: var(--text-faint); margin: 0; }
++.citylist { position: absolute; left: 1.2rem; bottom: 3.8rem; max-height: 55vh; overflow: auto; width: 17rem; background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--line-strong); border-radius: 12px; padding: 0.4rem; z-index: 2; }
++.citylist__item { display: flex; gap: 0.7rem; align-items: center; width: 100%; background: none; border: 0; color: var(--text); padding: 0.5rem; border-radius: 8px; cursor: pointer; text-align: left; font: inherit; }
++.citylist__item:hover { background: var(--bg-raised); }
++.citylist__dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
++.citylist__text { display: flex; flex-direction: column; }
++.citylist__meta { color: var(--text-muted); font-size: 0.75rem; }
++.table-scroll--pad { padding: 1.5rem; overflow: auto; height: 100%; }
++.maplibregl-ctrl-group { background: var(--glass); border: 1px solid var(--line-strong); }
++.maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
++
++/* City: map centre, DNA opened by the user */
++.city { position: relative; height: 100%; display: flex; }
++.city__stage { position: relative; flex: 1; min-width: 0; height: 100%; }
++.city__map { position: absolute; inset: 0; }
++.city__map--hidden { display: none; }
++.city__topleft { position: absolute; top: 1rem; left: 1rem; z-index: 3; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start; max-width: calc(100% - 2rem); }
++.city__topleft .popover { flex-basis: 100%; }
++.city__topright { position: absolute; top: 1rem; right: 1rem; z-index: 3; display: flex; gap: 0.5rem; }
++.city__bottomleft { position: absolute; left: 1rem; bottom: 1rem; z-index: 2; max-width: min(26rem, calc(100% - 2rem)); display: flex; flex-direction: column; gap: 0.5rem; }
++.city__bottomleft .legend { background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--line-strong); border-radius: 12px; padding: 0.9rem; max-height: 40vh; overflow: auto; }
++.city__dna { width: min(26rem, 42vw); flex: none; height: 100%; overflow: auto; background: #050607; border-left: 1px solid var(--line); padding: 1rem; }
++.city__stage .data-table, .city__stage .table-view { margin: 4.5rem 1rem 1rem; }
++.city--dna .city__topright { right: 1rem; }
++
++/* Dialog, tabs, data */
++.dialog__backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: grid; place-items: center; z-index: 20; }
++.dialog { background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 14px; padding: 1.8rem; width: min(38rem, 92vw); max-height: 85vh; overflow: auto; }
++.dialog h2 { margin-top: 0; font-weight: 300; }
++.dialog__small { color: var(--text-muted); font-size: 0.85rem; }
++.dataview { padding: 1.5rem 1.6rem; }
++.tabs { display: flex; gap: 0.4rem; margin-bottom: 1.2rem; }
++.tab { background: none; border: 1px solid var(--line-strong); color: var(--text-muted); border-radius: 999px; padding: 0.4rem 1rem; font: inherit; cursor: pointer; }
++.tab--active { background: var(--text); color: #000; border-color: var(--text); }
++.notice--center { margin: 1rem auto; max-width: 40rem; }
++
++@media (max-width: 760px) {
++  .landing__dna { width: 100%; right: 0; opacity: 0.55; }
++  .landing__copy { left: 1.2rem; right: 1.2rem; }
++  .city { flex-direction: column; }
++  .city__dna { width: 100%; height: 50%; border-left: 0; border-top: 1px solid var(--line); }
++  .citycard { right: 0.8rem; left: 0.8rem; width: auto; top: auto; bottom: 4rem; transform: none; }
++  .bar { padding: 0.7rem 1rem; }
++  .bar__nav { gap: 0.9rem; }
++}
+diff --git a/apps/web/src/vite-env.d.ts b/apps/web/src/vite-env.d.ts
+new file mode 100644
+index 0000000..e69de29
+-- 
+2.43.0
+

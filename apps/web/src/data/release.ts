@@ -35,10 +35,10 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
     throw new ReleaseLoadError(path, response.status, `HTTP ${response.status}`);
   }
   const text = await response.text();
-  // Un server statico mal configurato restituisce index.html con 200: va
-  // distinto da un artefatto valido, non interpretato come dato assente.
+  // A badly configured static server returns index.html with 200: it must be
+  // told apart from a valid artefact, not read as absent data.
   if (text.trimStart().startsWith("<")) {
-    throw new ReleaseLoadError(path, response.status, "risposta HTML, non JSON");
+    throw new ReleaseLoadError(path, response.status, "HTML response, not JSON");
   }
   return JSON.parse(text) as T;
 }
@@ -49,7 +49,7 @@ export async function resolveActiveReleaseId(signal?: AbortSignal): Promise<stri
     signal,
   );
   if (!pointer.active_release_id) {
-    throw new ReleaseLoadError(`${BASE}/active.json`, null, "puntatore senza release");
+    throw new ReleaseLoadError(`${BASE}/active.json`, null, "pointer without a release");
   }
   return pointer.active_release_id;
 }

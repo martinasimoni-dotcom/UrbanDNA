@@ -89,7 +89,7 @@ body { font-family: var(--font); font-weight: 400; letter-spacing: 0.005em; back
 .city__topleft { position: absolute; top: 1rem; left: 1rem; z-index: 3; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start; max-width: calc(100% - 2rem); }
 .city__topleft .popover { flex-basis: 100%; }
 .city__topright { position: absolute; top: 1rem; right: 1rem; z-index: 3; display: flex; gap: 0.5rem; }
-.city__bottomleft { position: absolute; left: 1rem; bottom: 1rem; z-index: 2; max-width: min(26rem, calc(100% - 2rem)); display: flex; flex-direction: column; gap: 0.5rem; }
+.city__bottomleft { position: absolute; left: 1rem; bottom: 3.2rem; z-index: 2; max-width: min(26rem, calc(100% - 2rem)); display: flex; flex-direction: column; gap: 0.5rem; }
 .city__bottomleft .legend { background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--line-strong); border-radius: 12px; padding: 0.9rem; max-height: 40vh; overflow: auto; }
 .city__dna { width: min(26rem, 42vw); flex: none; height: 100%; overflow: auto; background: #050607; border-left: 1px solid var(--line); padding: 1rem; }
 .city__stage .data-table, .city__stage .table-view { margin: 4.5rem 1rem 1rem; }
@@ -141,3 +141,18 @@ body { font-family: var(--font); font-weight: 400; letter-spacing: 0.005em; back
 
 /* Not applicable is a flat swatch with a plain outline: it is not missing data, so it is not hatched. */
 .legend__swatch--na { border: 1px solid #2c3d4d; }
+
+/* Compact legend: a segmented bar, low to high, with the first stop almost black. */
+.city__bottomleft .legend { padding: 0.65rem 0.8rem; width: min(19rem, 100%); }
+.legend__title { font-size: 0.9rem; margin: 0; }
+.legend__meta { margin: 0.15rem 0 0.5rem; font-size: 0.75rem; }
+.legend__bar { list-style: none; display: flex; margin: 0 0 1.1rem; padding: 0; height: 0.55rem; border-radius: 3px; outline: 1px solid var(--line-strong); }
+.legend__bar li { position: relative; flex: 1; }
+.legend__tick { position: absolute; top: 0.7rem; left: 0; font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; }
+.legend__bar li:last-child .legend__tick { }
+.legend__flags { list-style: none; margin: 0 0 0.3rem; padding: 0; display: grid; gap: 0.2rem; font-size: 0.78rem; }
+.legend__flags li { display: flex; align-items: center; gap: 0.45rem; }
+.legend__basis { margin: 0.2rem 0; font-size: 0.72rem; line-height: 1.35; }
+.legend__more { margin-top: 0.3rem; font-size: 0.75rem; }
+.legend__more summary { cursor: pointer; color: var(--text-muted); }
+.legend__more[open] summary { margin-bottom: 0.35rem; }

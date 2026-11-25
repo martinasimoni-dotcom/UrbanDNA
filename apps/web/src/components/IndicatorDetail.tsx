@@ -52,7 +52,7 @@ export function IndicatorDetail({
           className="indicator__select"
           aria-current={active ? "true" : undefined}
           onClick={() => selectIndicator(indicator.id)}
-          title="Mostra questo indicatore in mappa"
+          title="Show this indicator on the map"
         >
           <span className="indicator__id" style={{ borderColor: category.color }}>
             {indicator.id}
@@ -68,7 +68,7 @@ export function IndicatorDetail({
             </>
           ) : (
             <span className="missing missing--dashed">
-              {record ? missingExplanation(record) : "Dato non disponibile"}
+              {record ? missingExplanation(record) : "Data not available"}
             </span>
           )}
         </span>
@@ -76,10 +76,10 @@ export function IndicatorDetail({
 
       <dl className="indicator__meta">
         <div>
-          <dt>Natura del valore</dt>
+          <dt>Nature of the value</dt>
           <dd>
             {record ? EVIDENCE_TYPE_LABELS[record.evidence_type] : "—"}
-            {" · attesa dalla fonte: "}
+            {" · expected from the source: "}
             {EVIDENCE_CODE_LABELS[indicator.evidence_default]}
           </dd>
         </div>
@@ -90,36 +90,36 @@ export function IndicatorDetail({
           </dd>
         </div>
         <div>
-          <dt>Unità e supporto</dt>
+          <dt>Unit and support</dt>
           <dd>
             {indicator.unit ?? "—"}
             {indicator.support ? ` · ${indicator.support}` : ""}
           </dd>
         </div>
         <div>
-          <dt>Periodo</dt>
-          <dd>{record?.period ?? "non definito"}</dd>
+          <dt>Period</dt>
+          <dd>{record?.period ?? "not defined"}</dd>
         </div>
         <div>
-          <dt>Copertura</dt>
+          <dt>Coverage</dt>
           <dd>
             {record?.coverage_fraction === null || record?.coverage_fraction === undefined
-              ? "sconosciuta"
+              ? "unknown"
               : `${Math.round(record.coverage_fraction * 100)}%`}
           </dd>
         </div>
         {record?.missing_reason ? (
           <div>
-            <dt>Motivo della lacuna</dt>
+            <dt>Reason for the gap</dt>
             <dd>{MISSING_REASON_LABELS[record.missing_reason]}</dd>
           </div>
         ) : null}
         <div>
-          <dt>Calcolo</dt>
+          <dt>Computation</dt>
           <dd>
             {indicator.compute_implemented
-              ? "funzione implementata"
-              : "funzione non ancora implementata"}
+              ? "function implemented"
+              : "function not implemented yet"}
           </dd>
         </div>
       </dl>
@@ -128,7 +128,7 @@ export function IndicatorDetail({
 
       {indicator.sources.length ? (
         <p className="indicator__sources">
-          Fonti candidate:{" "}
+          Candidate sources:{" "}
           {indicator.sources.map((sourceId, index) => {
             const source = release.sources.sources.find(
               (entry) => entry.source_id === sourceId,
@@ -145,7 +145,7 @@ export function IndicatorDetail({
         </p>
       ) : (
         <p className="indicator__sources muted">
-          Nessuna fonte individuata per questo indicatore in questo audit.
+          No source identified for this indicator in this audit.
         </p>
       )}
 
@@ -159,14 +159,14 @@ export function IndicatorDetail({
                 className="link"
                 onClick={() => selectIndicator(indicator.id, subseries.id)}
               >
-                mostra
+                show
               </button>
               <span className="subseries__value">
                 {subRecord && subRecord.value !== null ? (
                   formatValue(subRecord)
                 ) : (
                   <span className="missing missing--dashed">
-                    {subRecord ? missingExplanation(subRecord) : "Dato non disponibile"}
+                    {subRecord ? missingExplanation(subRecord) : "Data not available"}
                   </span>
                 )}
               </span>

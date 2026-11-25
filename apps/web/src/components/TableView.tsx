@@ -24,19 +24,19 @@ export function TableView({ release, cityId, areaId }: Props) {
     <div className="table-scroll">
       <table className="data-table">
         <caption>
-          {rows.length} record per questa città e questa area, con natura del
-          valore, copertura e motivo della lacuna.
+          {rows.length} records for this city and this area, with the nature of the
+          value, coverage and the reason for the gap.
         </caption>
         <thead>
           <tr>
-            <th scope="col">Indicatore</th>
-            <th scope="col">Sottoserie</th>
-            <th scope="col">Valore</th>
-            <th scope="col">Unità</th>
-            <th scope="col">Natura</th>
-            <th scope="col">Copertura</th>
-            <th scope="col">Periodo</th>
-            <th scope="col">Motivo della lacuna</th>
+            <th scope="col">Indicator</th>
+            <th scope="col">Subseries</th>
+            <th scope="col">Value</th>
+            <th scope="col">Unit</th>
+            <th scope="col">Nature</th>
+            <th scope="col">Coverage</th>
+            <th scope="col">Period</th>
+            <th scope="col">Reason for the gap</th>
           </tr>
         </thead>
         <tbody>
@@ -46,7 +46,7 @@ export function TableView({ release, cityId, areaId }: Props) {
               <td>{record.subseries ?? "—"}</td>
               <td>
                 {record.value === null ? (
-                  <span className="missing">Dato non disponibile</span>
+                  <span className="missing">Data not available</span>
                 ) : (
                   formatValue(record)
                 )}
@@ -55,10 +55,10 @@ export function TableView({ release, cityId, areaId }: Props) {
               <td>{record.evidence_type}</td>
               <td>
                 {record.coverage_fraction === null
-                  ? "sconosciuta"
+                  ? "unknown"
                   : `${Math.round(record.coverage_fraction * 100)}%`}
               </td>
-              <td>{record.period ?? "non definito"}</td>
+              <td>{record.period ?? "not defined"}</td>
               <td>
                 {record.missing_reason
                   ? MISSING_REASON_LABELS[record.missing_reason]

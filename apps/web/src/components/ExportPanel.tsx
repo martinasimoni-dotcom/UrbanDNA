@@ -50,9 +50,9 @@ export function buildCsv(release: Release, records: IndicatorRecord[]): string {
     `# method_version: ${release.manifest.method_version}`,
     `# built_at: ${release.manifest.built_at}`,
     `# grid: ${release.manifest.grid.size_m} m (${release.manifest.grid.version})`,
-    `# records esportati: ${records.length}`,
-    `# attribuzioni: ${release.manifest.attribution.join(" | ")}`,
-    "# null significa dato mancante, non zero. Il motivo è in missing_reason.",
+    `# records exported: ${records.length}`,
+    `# attributions: ${release.manifest.attribution.join(" | ")}`,
+    "# null means missing data, not zero. The reason is in missing_reason.",
   ].join("\n");
 
   const rows = records.map((record) =>
@@ -82,20 +82,20 @@ export function ExportPanel({ release }: { release: Release }) {
 
   return (
     <section className="export" aria-labelledby="export-title">
-      <h3 id="export-title">Esportazione</h3>
+      <h3 id="export-title">Export</h3>
       <div className="export__actions">
         <button
           type="button"
           className="button"
           onClick={() =>
             download(
-              `moreless-${release.manifest.release_id}-${cityId ?? "tutte"}.csv`,
+              `moreless-${release.manifest.release_id}-${cityId ?? "all"}.csv`,
               buildCsv(release, scoped),
               "text/csv;charset=utf-8",
             )
           }
         >
-          CSV con metadati ({scoped.length} record)
+          CSV with metadata ({scoped.length} records)
         </button>
         <button
           type="button"
@@ -108,17 +108,17 @@ export function ExportPanel({ release }: { release: Release }) {
             )
           }
         >
-          Manifest della release
+          Release manifest
         </button>
         <button type="button" className="button" disabled={!hasLayer} aria-disabled={!hasLayer}>
-          Immagine con legenda
+          Image with legend
         </button>
       </div>
       {!hasLayer ? (
         <p className="muted">
-          Esportazione immagine non disponibile: nessun layer pubblicato per
-          questa combinazione. Un'immagine senza legenda, periodo e fonte non è
-          un'esportazione valida.
+          Image export is not available: no layer is published for this
+          combination. An image without legend, period and source is not a
+          valid export.
         </p>
       ) : null}
     </section>

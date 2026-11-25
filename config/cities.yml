@@ -26,9 +26,9 @@ grid:
   sensitivity_size_m: 500
   origin_rule: "snap_to_multiples_of_250m_in_city_analysis_crs"
   note: >
-    Le celle sono quadrati nella proiezione locale della città, con origine
-    fissata dalla regola sopra e versionata. Il confronto internazionale avviene
-    fra indicatori con definizioni omogenee, non fra celle geometricamente identiche.
+    Cells are squares in the city's local projection, with an origin fixed by
+    the rule above and versioned. International comparison happens between
+    indicators with consistent definitions, not between geometrically identical cells.
 
 routing_defaults:
   network_buffer_km: 2.0
@@ -37,8 +37,8 @@ routing_defaults:
   walk_speed_sensitivity_kmh: 3.6
   snap_distance_m: 50
   walk_speed_note: >
-    Assunzione progettuale dichiarata, con analisi di sensibilità. Non è una
-    velocità universale e non si applica a persone con disabilità.
+    Declared project assumption, with a sensitivity analysis. It is not a
+    universal speed and does not apply to people with disabilities.
 
 cities:
   - id: rotterdam
@@ -63,17 +63,17 @@ cities:
       acquired_by_adapter: src-L17-cbs-wijkbuurtkaart-2024
       candidate_source_ids: [src-L17-cbs-wijkbuurtkaart-2024, src-L01-cbs-wijk-buurt]
       note: >
-        Il perimetro comunale va distinto dall'urban centre GHSL, che resta un
-        secondo perimetro separato e non sostituisce quello amministrativo. Il
-        perimetro di analisi usa la sola parte statistica: l'acqua esterna ha
-        ogni attributo soppresso dal produttore.
+        The municipal perimeter must be kept apart from the GHSL urban centre,
+        which stays a separate second perimeter and does not replace the
+        administrative one. The analysis perimeter uses the statistical part
+        only: outer water has every attribute suppressed by the producer.
     center: null
     label_point:
       lon: 4.4777
       lat: 51.9244
       evidence_type: proxy
       provenance: approximate_label_point
-      note: Punto di etichetta per la mappa mondiale, non centroide del perimetro.
+      note: Label point for the world map, not the centroid of the perimeter.
     local_source_ids: [src-L17-cbs-wijkbuurtkaart-2024, src-L01-cbs-wijk-buurt]
 
   - id: barcelona
@@ -99,8 +99,8 @@ cities:
         expected_wikidata: Q1492
       candidate_source_ids: [src-G10-osm-admin-boundaries, src-L02-gencat-lloguers]
       note: >
-        Il comune di Barcelona non equivale all'area metropolitana né alla
-        comarca; districtes e barris sono le unità statistiche native.
+        The municipality of Barcelona is not the metropolitan area nor the
+        comarca; districtes and barris are the native statistical units.
     center: null
     label_point:
       lon: 2.1734
@@ -131,7 +131,7 @@ cities:
         expected_admin_level: "7"
         expected_wikidata: Q31487
       candidate_source_ids: [src-G10-osm-admin-boundaries, src-L03-krakow-cas]
-      note: Il collegamento MSIP è un percorso di ricerca, non disponibilità accertata.
+      note: The MSIP link is a search route, not an established availability.
     center: null
     label_point:
       lon: 19.9450
@@ -163,8 +163,8 @@ cities:
         expected_wikidata: Q174
       candidate_source_ids: [src-G10-osm-admin-boundaries, src-L04-ibge-censo-2022, src-L05-geosampa]
       note: >
-        Il município de São Paulo non equivale alla Região Metropolitana:
-        i due perimetri non vanno mescolati nei denominatori.
+        The município of São Paulo is not the Região Metropolitana: the two
+        perimeters must not be mixed in the denominators.
     center: null
     label_point:
       lon: -46.6333
@@ -198,8 +198,8 @@ cities:
         expected_wikidata: Q334
       candidate_source_ids: [src-G10-osm-admin-boundaries, src-L06-hdb-resale, src-L07-lta-datamall]
       note: >
-        Città Stato: il perimetro amministrativo coincide con quello nazionale e
-        va dichiarato come tale nei confronti con città comunali.
+        City-state: the administrative perimeter coincides with the national one
+        and must be declared as such in comparisons with municipal cities.
     center: null
     label_point:
       lon: 103.8198
@@ -231,8 +231,8 @@ cities:
         expected_wikidata: Q13037436
       candidate_source_ids: [src-G10-osm-admin-boundaries, src-L08-instat-cens-2023]
       note: >
-        Il municipio (bashkia) di Tirana non equivale alla prefettura (qarku):
-        i dati di prefettura non si usano come dati di quartiere.
+        The municipality (bashkia) of Tirana is not the prefecture (qarku):
+        prefecture data is not used as neighbourhood data.
     center: null
     label_point:
       lon: 19.8187
@@ -264,9 +264,9 @@ cities:
         expected_wikidata: Q2575820
       candidate_source_ids: [src-G10-osm-admin-boundaries, src-L09-makstat-dwellings]
       note: >
-        La Città di Skopje comprende dieci municipalità e non equivale alla
-        regione statistica. Nelle somme non aggiungere il totale "City of
-        Skopje" ai dieci comuni: sarebbe un doppio conteggio.
+        The City of Skopje comprises ten municipalities and is not the
+        statistical region. In sums, do not add the "City of Skopje" total to
+        the ten municipalities: it would be a double count.
     center: null
     label_point:
       lon: 21.4280
@@ -337,8 +337,8 @@ cities:
           Chosen by the project owner; the dossier does not address this case.
       candidate_source_ids: [src-G10-osm-admin-boundaries, src-L12-dadep-espacio-publico, src-L13-dane-cnpv-2018]
       note: >
-        Bogotá D.C. include area rurale: distinguere il suolo urbano dal
-        perimetro distrettuale.
+        Bogotá D.C. includes rural land: distinguish urban land from the
+        district perimeter.
     center: null
     label_point:
       lon: -74.0721
@@ -370,8 +370,8 @@ cities:
         expected_wikidata: Q3335223
       candidate_source_ids: [src-G10-osm-admin-boundaries, src-L14-knbs-census-2019]
       note: >
-        I servizi e gli insediamenti informali non sono necessariamente
-        rappresentati in OSM: la copertura va dichiarata per sub-area.
+        Informal services and settlements are not necessarily represented in
+        OSM: coverage must be declared per sub-area.
     center: null
     label_point:
       lon: 36.8219
@@ -406,8 +406,9 @@ cities:
       includes_islands: unknown
       candidate_source_ids: [src-G10-osm-admin-boundaries, src-L15-bps-dki-population, src-L16-satudata-kependudukan]
       note: >
-        Il perimetro deve dichiarare se comprende le Kepulauan Seribu. La fonte
-        L16 descrive solo Jakarta Pusat e non si estende alle altre kota.
+        The perimeter must state whether it includes the Kepulauan Seribu.
+        Source L16 describes Central Jakarta only and does not extend to the
+        other kota.
     center: null
     label_point:
       lon: 106.8451

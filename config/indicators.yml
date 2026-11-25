@@ -1,17 +1,17 @@
-# The Moreless City — catalogo dei 70 indicatori (§2 della specifica)
+# The Moreless City — catalogue of the 70 indicators (§2 of the specification)
 #
-# Le formule sono definizioni operative del progetto, salvo le conversioni del
-# produttore citate esplicitamente (C01). Non sono standard ufficiali e non sono
-# ancora state eseguite su nessuna città.
+# The formulas are operational definitions of the project, except for the
+# producer's conversions cited explicitly (C01). They are not official standards
+# and have not yet been run on any city.
 #
-# `evidence_default` è la natura del valore ATTESA dalla fonte prevista
-# (O = osservato/amministrativo, P = proxy/modello, M = mancante). Non dichiara
-# che il dato sia disponibile: quello è `acquisition_status` nel registro fonti
-# e nel coverage per città × indicatore.
+# `evidence_default` is the nature of the value EXPECTED from the intended source
+# (O = observed/administrative, P = proxy/model, M = missing). It does not claim
+# that the data is available: that is `acquisition_status` in the source register
+# and in the coverage per city × indicator.
 #
-# Notazione: A area del supporto, A_land superficie terrestre, P popolazione
-# residente, H famiglie, N conteggio, L lunghezza, a_b footprint dell'edificio,
-# h_b altezza, f_b numero di piani. Denominatore nullo o sconosciuto -> null.
+# Notation: A area of the support, A_land land surface, P resident population,
+# H households, N count, L length, a_b building footprint, h_b height,
+# f_b number of floors. A zero or unknown denominator -> null.
 
 schema_version: "1.0.0"
 method_version: "1.0.0"
@@ -23,74 +23,75 @@ categories:
     color: "#F472D0"
     indicators:
       - id: M01
-        name: Copertura edilizia
-        formula: "100 × area unione footprint / A_land"
+        name: "Building coverage"
+        formula: "100 × union area of footprints / A_land"
         unit: "%"
-        support: cella
+        support: cell
         evidence_default: P
         sources: [src-G01-ghsl, src-G04-overture, src-G05-osm]
         limits: >
-          P su base globale, O solo con rilievo locale. Deduplicare edifici e
-          parti di edificio prima dell'unione.
+          P at global scale, O only with a local survey. Deduplicate buildings and
+          building parts before the union.
       - id: M02
-        name: FAR (Floor Area Ratio)
-        formula: "somma(a_b × f_b) / A_land"
+        name: "FAR (Floor Area Ratio)"
+        formula: "sum(a_b × f_b) / A_land"
         unit: "m²/m²"
-        support: cella
+        support: cell
         evidence_default: P
         sources: [src-G04-overture, src-G05-osm]
         limits: >
-          Richiede piani mappati; M se non noti. La conversione altezza/3 m è
-          ammessa solo come scenario separato e marcato P.
+          Needs mapped floors; M if unknown. The height/3 m conversion is allowed only
+          as a separate scenario marked P.
       - id: M03
-        name: Altezza media pesata
-        formula: "somma(a_b × h_b) / somma(a_b); anche P10/P50/P90"
+        name: "Weighted mean height"
+        formula: "sum(a_b × h_b) / sum(a_b); also P10/P50/P90"
         unit: m
-        support: cella/edifici
+        support: cell/buildings
         evidence_default: P
         subseries: [mean, p10, p50, p90]
         sources: [src-G01-ghsl, src-G04-overture]
         limits: >
-          GHS-BUILT-H è un'altezza raster stimata, non l'altezza osservata di
-          ogni edificio.
+          GHS-BUILT-H is an estimated raster height, not the observed height of each
+          building.
       - id: M04
-        name: Intensità volumetrica
-        formula: "somma(a_b × h_b) / A_land"
+        name: "Volumetric intensity"
+        formula: "sum(a_b × h_b) / A_land"
         unit: "m³/m²"
-        support: cella
+        support: cell
         evidence_default: P
         sources: [src-G01-ghsl, src-G04-overture]
         limits: >
-          Gestire parti sovrapposte e registrare la quota di edifici con altezza
-          nota.
+          Handle overlapping parts and record the share of buildings with a known
+          height.
       - id: M05
-        name: Area mediana degli isolati chiusi dalla rete
-        formula: "mediana(area dei poligoni chiusi dalla rete stradale)"
+        name: "Median area of blocks enclosed by the network"
+        formula: "median(area of polygons enclosed by the street network)"
         unit: "m²"
-        support: cella/quartiere
+        support: cell/neighbourhood
         evidence_default: P
         sources: [src-G05-osm]
         limits: >
-          Escludere poligoni aperti al bordo, infrastrutture e acqua secondo una
-          regola versionata.
+          Exclude polygons open at the edge, infrastructure and water by a versioned
+          rule.
       - id: M06
-        name: Compattezza degli edifici
-        formula: "mediana(4π·a_b / perimetro_b²)"
+        name: "Building compactness"
+        formula: "median(4π·a_b / perimeter_b²)"
         unit: "0–1"
-        support: cella
-        evidence_default: P
-        sources: [src-G04-overture, src-G05-osm]
-        limits: Dipende dalla generalizzazione delle geometrie di origine.
-      - id: M07
-        name: Diversità morfologica
-        formula: "−somma(p_k · ln p_k) / ln K"
-        unit: "0–1"
-        support: cella
+        support: cell
         evidence_default: P
         sources: [src-G04-overture, src-G05-osm]
         limits: >
-          Classi fisse di area footprint e altezza; K e soglie registrati. Non è
-          un indicatore di qualità urbana.
+          Depends on the generalisation of the source geometries.
+      - id: M07
+        name: "Morphological diversity"
+        formula: "−sum(p_k · ln p_k) / ln K"
+        unit: "0–1"
+        support: cell
+        evidence_default: P
+        sources: [src-G04-overture, src-G05-osm]
+        limits: >
+          Fixed classes of footprint area and height; K and thresholds are recorded.
+          It is not an indicator of urban quality.
 
   - id: "02"
     key: green_blue
@@ -98,76 +99,75 @@ categories:
     color: "#46D6B3"
     indicators:
       - id: G01
-        name: Copertura vegetata
-        formula: "100 × area classi vegetali / area terrestre valida"
+        name: "Vegetated cover"
+        formula: "100 × area of vegetation classes / valid land area"
         unit: "%"
-        support: cella
+        support: cell
         evidence_default: P
         sources: [src-G02-worldcover]
         limits: >
-          Classi WorldCover 10, 20, 30, 40, 90, 95, 100: include i coltivi, e va
-          dichiarato. Indicatore comune del primo rilascio.
+          WorldCover classes 10, 20, 30, 40, 90, 95, 100: it includes cropland, and
+          this must be stated. Common indicator of the first release.
       - id: G02
-        name: Copertura della classe arborea
-        formula: "100 × area classe 10 / area terrestre valida"
+        name: "Tree-class cover"
+        formula: "100 × area of class 10 / valid land area"
         unit: "%"
-        support: cella
+        support: cell
         evidence_default: P
         sources: [src-G02-worldcover]
         limits: >
-          Non è un censimento delle chiome né degli alberi stradali; le mangrovie
-          (classe 95) restano separabili.
+          Not a census of canopies or street trees; mangroves (class 95) stay
+          separable.
       - id: G03
-        name: Copertura d'acqua
-        formula: "100 × area classe 80 / area valida totale"
+        name: "Water cover"
+        formula: "100 × area of class 80 / total valid area"
         unit: "%"
-        support: cella
+        support: cell
         evidence_default: P
         sources: [src-G02-worldcover]
         limits: >
-          Richiede una maschera costiera esplicita; non misura l'accessibilità
-          alle rive.
+          Needs an explicit coastal mask; it does not measure access to the shore.
       - id: G04
-        name: Residenti entro 300 m pedonali da un ingresso di verde pubblico
+        name: "Residents within 300 m walking of a public green entrance"
         formula: "F_access(300 m)"
         unit: "%"
-        support: cella/quartiere
+        support: cell/neighbourhood
         evidence_default: P
         sources: [src-G05-osm, src-G01-ghsl, src-G07-worldpop]
         limits: >
-          Proprietà e ingresso pubblico devono essere noti: un ingresso assente
-          non equivale all'ingresso al centro del parco.
+          Ownership and the public entrance must be known: a missing entrance is not
+          the same as an entrance at the centre of the park.
       - id: G05
-        name: Verde pubblico per abitante
-        formula: "area unione verde accessibile / P"
-        unit: "m²/persona"
-        support: quartiere/città
+        name: "Public green space per inhabitant"
+        formula: "union area of accessible green / P"
+        unit: "m²/person"
+        support: neighbourhood/city
         evidence_default: O/P
         sources: [src-G05-osm, src-G07-worldpop]
         limits: >
-          O con inventario locale dell'area e popolazione ufficiale. Non usare
-          tutta la vegetazione privata come verde pubblico.
+          O with a local inventory of the area and official population. Do not count
+          all private vegetation as public green.
       - id: G06
-        name: Frammentazione delle patch vegetali
-        formula: "numero patch vegetali / A_land_km²"
-        unit: "patch/km²"
-        support: cella
+        name: "Fragmentation of vegetation patches"
+        formula: "number of vegetation patches / A_land_km²"
+        unit: "patches/km²"
+        support: cell
         evidence_default: P
         sources: [src-G02-worldcover]
         limits: >
-          Connettività a 8 vicini, area minima 100 m², analisi ripetuta anche a
-          500 m.
+          8-neighbour connectivity, minimum area 100 m², analysis repeated at 500 m as
+          well.
       - id: G07
-        name: Superficie impermeabile
-        formula: "100 × area impermeabile / A_land"
+        name: "Impervious surface"
+        formula: "100 × impervious area / A_land"
         unit: "%"
-        support: cella
+        support: cell
         evidence_default: M
         default_missing_reason: not_sourced
         sources: []
         limits: >
-          M senza un layer dedicato all'impermeabilità. La classe built-up di
-          WorldCover è un proxy distinto, non una misura equivalente.
+          M without a dedicated imperviousness layer. The WorldCover built-up class is
+          a separate proxy, not an equivalent measure.
 
   - id: "03"
     key: climate
@@ -175,76 +175,75 @@ categories:
     color: "#F6D85E"
     indicators:
       - id: C01
-        name: Temperatura superficiale (LST)
-        formula: "DN × 0.00341802 + 149 − 273.15; mediana dei passaggi validi"
+        name: "Land surface temperature (LST)"
+        formula: "DN × 0.00341802 + 149 − 273.15; median of valid passes"
         unit: "°C"
-        support: raster/cella
+        support: raster/cell
         evidence_default: P
         sources: [src-G03-landsat-st]
         limits: >
-          Conversione USGS Collection 2. Mascherare nuvole, ombre e fill; almeno
-          3 osservazioni valide per pixel prima della sintesi. LST non è
-          temperatura dell'aria.
+          USGS Collection 2 conversion. Mask clouds, shadows and fill; at least 3
+          valid observations per pixel before summarising. LST is not air temperature.
       - id: C02
-        name: Anomalia superficiale
-        formula: "LST_cella − mediana LST del riferimento periurbano"
+        name: "Surface anomaly"
+        formula: "LST_cell − median LST of the peri-urban reference"
         unit: "°C"
-        support: cella
+        support: cell
         evidence_default: P
         sources: [src-G03-landsat-st]
         limits: >
-          Stessa data/stagione e quota comparabile; il riferimento periurbano va
-          salvato e versionato.
+          Same date/season and comparable elevation; the peri-urban reference must be
+          saved and versioned.
       - id: C03
-        name: Temperatura dell'aria
-        formula: "media temporale(t2m − 273.15), con P95"
+        name: "Air temperature"
+        formula: "temporal mean(t2m − 273.15), with P95"
         unit: "°C"
-        support: griglia nativa
+        support: native grid
         evidence_default: P
         subseries: [mean, p95]
         sources: [src-G06-era5-land]
         limits: >
-          Griglia di circa 0.1°: non è microclima a 250 m. Sensori locali sono O
-          solo con QA documentata.
+          Grid of about 0.1°: not microclimate at 250 m. Local sensors are O only with
+          documented QA.
       - id: C04
-        name: Esposizione della popolazione al calore superficiale
-        formula: "100 × somma(P_i × I[LST_i > T]) / somma(P_i)"
-        unit: "% popolazione"
-        support: cella/città
+        name: "Population exposure to surface heat"
+        formula: "100 × sum(P_i × I[LST_i > T]) / sum(P_i)"
+        unit: "% of population"
+        support: cell/city
         evidence_default: P
         sources: [src-G03-landsat-st, src-G01-ghsl, src-G07-worldpop]
         limits: >
-          T = P90 del baseline locale congelato. Non è una soglia clinica.
+          T = P90 of the frozen local baseline. It is not a clinical threshold.
       - id: C05
-        name: Radiazione e ombra
-        formula: "energia integrata/m²; quota di area pedonale ombreggiata all'ora t"
-        unit: "kWh/m² e %"
-        support: cella
+        name: "Radiation and shade"
+        formula: "integrated energy/m²; share of pedestrian area shaded at hour t"
+        unit: "kWh/m² and %"
+        support: cell
         evidence_default: M
         default_missing_reason: not_sourced
         subseries: [radiation_kwh_m2, shaded_share]
         sources: []
         limits: >
-          M finché manca una simulazione validata con 3D, alberi e meteo. Due
-          output distinti, non un unico numero.
+          M until a validated simulation with 3D, trees and weather exists. Two
+          distinct outputs, not a single number.
       - id: C06
-        name: Ventilazione e comfort
-        formula: "mediana velocità vento pedonale; ore UTCI negli intervalli dichiarati"
-        unit: "m/s e ore"
-        support: cella
+        name: "Ventilation and comfort"
+        formula: "median pedestrian wind speed; UTCI hours in the declared ranges"
+        unit: "m/s and hours"
+        support: cell
         evidence_default: M
         default_missing_reason: not_sourced
         subseries: [pedestrian_wind, utci_hours]
         sources: []
         limits: >
-          M senza modello e input idonei. UTCI richiede aria, umidità, vento e
-          temperatura media radiante; il vento a quota standard non equivale a
-          ventilazione pedonale.
+          M without a suitable model and inputs. UTCI needs air temperature, humidity,
+          wind and mean radiant temperature; wind at standard height is not pedestrian
+          ventilation.
       - id: C07
-        name: Precipitazione ed esposizione alluvionale
-        formula: "somma di intervalli non sovrapposti; 100 × P in hazard / P"
-        unit: "mm/periodo e %"
-        support: griglia nativa / cella
+        name: "Precipitation and flood exposure"
+        formula: "sum of non-overlapping intervals; 100 × P in hazard / P"
+        unit: "mm/period and %"
+        support: native grid / cell
         evidence_default: P
         subseries:
           - id: precipitation
@@ -254,9 +253,9 @@ categories:
             default_missing_reason: not_sourced
         sources: [src-G06-era5-land]
         limits: >
-          Solo il ramo pioggia è P da ERA5-Land: vietato sommare cumulati
-          sovrapposti. L'esposizione resta M senza mappa di hazard, scenario e
-          tempo di ritorno. La pioggia non equivale al rischio.
+          Only the rainfall branch is P from ERA5-Land: summing overlapping
+          accumulations is forbidden. Exposure stays M without a hazard map, scenario
+          and return period. Rainfall is not risk.
 
   - id: "04"
     key: walkability
@@ -264,72 +263,73 @@ categories:
     color: "#A7D94C"
     indicators:
       - id: W01
-        name: Densità di intersezioni pedonali
-        formula: "nodi fisici di grado ≥3 / A_land_km²"
+        name: "Pedestrian intersection density"
+        formula: "physical nodes of degree ≥3 / A_land_km²"
         unit: "n/km²"
-        support: cella
+        support: cell
         evidence_default: P
         sources: [src-G05-osm]
         limits: >
-          Semplificare i nodi tecnici e gli incroci a livelli diversi prima del
-          conteggio.
+          Simplify technical nodes and grade-separated crossings before counting.
       - id: W02
-        name: Lunghezza mediana dei segmenti tra intersezioni
-        formula: "mediana(lunghezza dei segmenti tra due intersezioni)"
+        name: "Median segment length between intersections"
+        formula: "median(length of segments between two intersections)"
         unit: m
-        support: cella
+        support: cell
         evidence_default: P
         sources: [src-G05-osm]
-        limits: Non chiamarla automaticamente lunghezza degli isolati.
+        limits: >
+          Do not call it block length automatically.
       - id: W03
-        name: Continuità della rete pedonale
-        formula: "100 × L nella maggiore componente connessa / L rete"
+        name: "Pedestrian network continuity"
+        formula: "100 × L in the largest connected component / L network"
         unit: "%"
-        support: cella/città
+        support: cell/city
         evidence_default: P
         sources: [src-G05-osm]
-        limits: Non misura lo stato della pavimentazione.
+        limits: >
+          It does not measure the state of the pavement.
       - id: W04
-        name: Marciapiedi con presenza confermata
-        formula: "100 × L con presenza confermata / L con stato noto"
-        unit: "% e copertura"
-        support: cella
+        name: "Sidewalks with confirmed presence"
+        formula: "100 × L with confirmed presence / L with known status"
+        unit: "% and coverage"
+        support: cell
         evidence_default: O
         sources: [src-G05-osm]
         limits: >
-          O parziale da tag o audit. Contare i lati strada separatamente ed
-          evitare duplicati fra tag `sidewalk` e geometrie dedicate. Pubblicare
+          Partial O from tags or audits. Count street sides separately and avoid
+          duplicates between `sidewalk` tags and dedicated geometries. Publish
           `known_fraction`.
       - id: W05
-        name: Attraversamenti mappati
-        formula: "N attraversamenti / km di strada pedonalmente rilevante"
+        name: "Mapped crossings"
+        formula: "N crossings / km of pedestrian-relevant street"
         unit: "n/km"
-        support: cella
+        support: cell
         evidence_default: O
         sources: [src-G05-osm]
         limits: >
-          O parziale: non implica sicurezza. Mostrare sempre la completezza del
-          rilievo.
+          Partial O: it does not imply safety. Always show the completeness of the
+          survey.
       - id: W06
-        name: Pendenza dei percorsi
-        formula: "100 × dislivello / distanza orizzontale per segmento; quota L oltre soglia"
+        name: "Route gradient"
+        formula: "100 × elevation difference / horizontal distance per segment; share of L above threshold"
         unit: "%"
-        support: segmento/cella
+        support: segment/cell
         evidence_default: O/P
         sources: [src-G08-elevation]
         limits: >
-          DTM locale O/P; il DEM globale resta P grossolano. Nessuna
-          certificazione di rampa può derivare da un DSM.
+          Local DTM is O/P; the global DEM remains a coarse P. No ramp certification
+          can be derived from a DSM.
       - id: W07
-        name: Detour ratio
-        formula: "distanza di rete / distanza euclidea fra origini e destinazioni definite"
-        unit: "rapporto ≥1"
-        support: cella
+        name: "Detour ratio"
+        formula: "network distance / Euclidean distance between defined origins and destinations"
+        unit: "ratio ≥1"
+        support: cell
         evidence_default: P
         sources: [src-G05-osm]
         limits: >
-          Escludere le coppie coincidenti; tenere gli irraggiungibili in una
-          serie separata, non nascosti dalla media.
+          Exclude coincident pairs; keep unreachable ones in a separate series, not
+          hidden by the mean.
 
   - id: "05"
     key: transit
@@ -337,74 +337,75 @@ categories:
     color: "#5AB6FF"
     indicators:
       - id: T01
-        name: Residenti entro 500 m pedonali da una fermata
+        name: "Residents within 500 m walking of a stop"
         formula: "F_access(500 m)"
         unit: "%"
-        support: cella/città
+        support: cell/city
         evidence_default: P
         sources: [src-G05-osm, src-L10-zagreb-zet-stops, src-L07-lta-datamall]
-        limits: Prossimità a una fermata non significa servizio frequente.
+        limits: >
+          Proximity to a stop does not mean frequent service.
       - id: T02
-        name: Frequenza del servizio
-        formula: "partenze utili nella fascia / durata della fascia"
-        unit: "partenze/ora"
-        support: fermata/cella
+        name: "Service frequency"
+        formula: "useful departures in the band / duration of the band"
+        unit: "departures/h"
+        support: stop/cell
         evidence_default: P
         sources: [src-G09-gtfs-standard, src-L07-lta-datamall]
         limits: >
-          Richiede un feed GTFS ufficiale con calendario e validità. Il servizio
-          programmato è P rispetto al servizio effettivo.
+          Needs an official GTFS feed with calendar and validity. Scheduled service is
+          P with respect to actual service.
       - id: T03
-        name: Span del servizio
-        formula: "ultima partenza − prima partenza del giorno di servizio"
-        unit: ore
-        support: fermata/linea
+        name: "Service span"
+        formula: "last departure − first departure of the service day"
+        unit: "hours"
+        support: stop/line
         evidence_default: P
         sources: [src-G09-gtfs-standard]
         limits: >
-          Gestire gli orari oltre 24:00. Lo span non va confuso con la
-          continuità del servizio.
+          Handle times beyond 24:00. Span must not be confused with continuity of
+          service.
       - id: T04
-        name: Accesso alla rete frequente
-        formula: "F_access(500 m) verso fermate con almeno 4 partenze/ora"
+        name: "Access to the frequent network"
+        formula: "F_access(500 m) to stops with at least 4 departures/hour"
         unit: "%"
-        support: cella/città
+        support: cell/city
         evidence_default: P
         sources: [src-G09-gtfs-standard]
         limits: >
-          Fascia 07–09 di un giorno feriale locale; la soglia è progettuale, non
-          universale.
+          Weekday 07–09 band of a local day; the threshold is a design choice, not
+          universal.
       - id: T05
-        name: Opportunità raggiungibili
-        formula: "somma dei servizi raggiungibili entro 30 e 45 minuti"
-        unit: "n e quota"
-        support: cella
+        name: "Reachable opportunities"
+        formula: "sum of services reachable within 30 and 45 minutes"
+        unit: "n and share"
+        support: cell
         evidence_default: P
         subseries: [t30, t45]
         sources: [src-G09-gtfs-standard, src-G05-osm]
         limits: >
-          Routing multimodale con attese e trasbordi, campionando le partenze
-          ogni 10 minuti.
+          Multimodal routing with waits and transfers, sampling departures every 10
+          minutes.
       - id: T06
-        name: Fermate e stazioni accessibili
-        formula: "100 × N con stato sì / N con stato noto"
-        unit: "% e copertura"
-        support: città
+        name: "Accessible stops and stations"
+        formula: "100 × N with status yes / N with known status"
+        unit: "% and coverage"
+        support: city
         evidence_default: O
         sources: [src-G09-gtfs-standard]
         limits: >
-          Da `wheelchair_boarding` o audit, O parziale. Applicare le regole di
-          ereditarietà dello standard: un flag assente non diventa "no".
+          From `wheelchair_boarding` or audits, partial O. Apply the inheritance rules
+          of the standard: a missing flag does not become "no".
       - id: T07
-        name: Viaggi con mezzi accessibili
-        formula: "100 × viaggi con stato sì / viaggi con stato noto"
-        unit: "% e copertura"
-        support: città
+        name: "Trips with accessible vehicles"
+        formula: "100 × trips with status yes / trips with known status"
+        unit: "% and coverage"
+        support: city
         evidence_default: O
         sources: [src-G09-gtfs-standard]
         limits: >
-          Da `wheelchair_accessible` dichiarato. Ascensori e percorsi interni non
-          sono deducibili dal solo veicolo.
+          From declared `wheelchair_accessible`. Lifts and indoor routes cannot be
+          deduced from the vehicle alone.
 
   - id: "06"
     key: amenities
@@ -412,72 +413,72 @@ categories:
     color: "#B69CFF"
     indicators:
       - id: A01
-        name: Accesso alla scuola primaria
+        name: "Access to primary school"
         formula: "F_access(15 min)"
-        unit: "% residenti; anche min"
-        support: cella
+        unit: "% of residents; also min"
+        support: cell
         evidence_default: P
         sources: [src-G05-osm]
         limits: >
-          Popolazione 6–11 anni come denominatore solo se disponibile e
-          compatibile con la geografia.
+          Population aged 6–11 as the denominator only if available and compatible
+          with the geography.
       - id: A02
-        name: Accesso agli asili
+        name: "Access to nurseries"
         formula: "F_access(10 min)"
-        unit: "%; capacità/100 bambini se nota"
-        support: cella
+        unit: "%; capacity/100 children if known"
+        support: cell
         evidence_default: P
         sources: [src-G05-osm, src-L11-zagreb-vrtici]
-        limits: La vicinanza non garantisce né un posto né la gratuità.
+        limits: >
+          Proximity guarantees neither a place nor that it is free.
       - id: A03
-        name: Accesso alla sanità primaria
-        formula: "F_access(15 min); ospedali in serie separata"
-        unit: "% e min"
-        support: cella
+        name: "Access to primary healthcare"
+        formula: "F_access(15 min); hospitals in a separate series"
+        unit: "% and min"
+        support: cell
         evidence_default: P
         subseries: [primary_care, hospital]
         sources: [src-G05-osm]
         limits: >
-          Non equiparare studio medico, farmacia e pronto soccorso.
+          Do not equate a doctor's surgery, a pharmacy and an emergency department.
       - id: A04
-        name: Accesso agli alimentari
+        name: "Access to food shops"
         formula: "F_access(10 min)"
-        unit: "% e min"
-        support: cella
+        unit: "% and min"
+        support: cell
         evidence_default: P
         sources: [src-G05-osm, src-G04-overture]
         limits: >
-          Tassonomia fissa supermercato/alimentari/mercato; la ristorazione non
-          rientra.
+          Fixed taxonomy supermarket/grocery/market; catering is not included.
       - id: A05
-        name: Accesso alla farmacia
+        name: "Access to a pharmacy"
         formula: "F_access(10 min)"
-        unit: "% e min"
-        support: cella
+        unit: "% and min"
+        support: cell
         evidence_default: P
         sources: [src-G05-osm]
-        limits: Orari e turni solo se disponibili dalla fonte.
+        limits: >
+          Opening hours and duty rotas only if available from the source.
       - id: A06
-        name: Accesso a sport, cultura e ricreazione
-        formula: "F_access(15 min) per ciascuna classe"
-        unit: "tre quote %"
-        support: cella
+        name: "Access to sport, culture and recreation"
+        formula: "F_access(15 min) for each class"
+        unit: "three % shares"
+        support: cell
         evidence_default: P
         subseries: [sport, culture, recreation]
         sources: [src-G05-osm, src-L03-krakow-cas]
         limits: >
-          Mantenere tre sottoserie distinte: non confonderle in un unico
-          conteggio.
+          Keep three distinct subseries: do not merge them into a single count.
       - id: A07
-        name: Mix di prossimità
-        formula: "numero delle 8 classi raggiunte / 8 × 100"
-        unit: "% classi"
-        support: cella
+        name: "Proximity mix"
+        formula: "number of the 8 classes reached / 8 × 100"
+        unit: "% of classes"
+        support: cell
         evidence_default: P
         sources: [src-G05-osm]
         limits: >
-          Le otto classi sono scuola, asilo, sanità primaria, alimentari,
-          farmacia, sport, cultura, ricreazione. Non misura qualità né capacità.
+          The eight classes are school, nursery, primary healthcare, food, pharmacy,
+          sport, culture, recreation. It measures neither quality nor capacity.
 
   - id: "07"
     key: housing
@@ -485,76 +486,78 @@ categories:
     color: "#FFB17A"
     indicators:
       - id: H01
-        name: Densità di alloggi
-        formula: "N alloggi / A_land_ha"
-        unit: "alloggi/ha"
-        support: unità statistica nativa
+        name: "Dwelling density"
+        formula: "N dwellings / A_land_ha"
+        unit: "dwellings/ha"
+        support: native statistical unit
         evidence_default: O
         sources: [src-L01-cbs-wijk-buurt, src-L04-ibge-censo-2022, src-L13-dane-cnpv-2018]
-        limits: Gli edifici non equivalgono agli alloggi.
+        limits: >
+          Buildings are not the same as dwellings.
       - id: H02
-        name: Superficie abitativa per persona
-        formula: "superficie utile degli alloggi occupati / residenti negli stessi alloggi"
-        unit: "m²/persona"
-        support: unità statistica nativa
+        name: "Floor area per person"
+        formula: "usable floor area of occupied dwellings / residents of the same dwellings"
+        unit: "m²/person"
+        support: native statistical unit
         evidence_default: O
         sources: [src-L09-makstat-dwellings]
         limits: >
-          Vietato sostituirla con il volume edificato senza un modello separato e
-          dichiarato.
+          Forbidden to replace it with built volume without a separate, declared
+          model.
       - id: H03
-        name: Affollamento
-        formula: "persone / stanze abitabili; quota famiglie >1 persona/stanza"
-        unit: "rapporto e %"
-        support: unità statistica nativa
+        name: "Overcrowding"
+        formula: "persons / habitable rooms; share of households with >1 person/room"
+        unit: "ratio and %"
+        support: native statistical unit
         evidence_default: O
         sources: [src-L09-makstat-dwellings]
         limits: >
-          Soglia operativa del progetto, non la definizione Eurostat. Le classi
-          aperte richiedono bounds dichiarati.
+          Project working threshold, not the Eurostat definition. Open classes need
+          declared bounds.
       - id: H04
-        name: Epoca e tipologia degli alloggi
-        formula: "quota alloggi per classe di anno e per tipo"
-        unit: "% per classe"
-        support: unità statistica nativa
+        name: "Dwelling age and type"
+        formula: "share of dwellings by year class and by type"
+        unit: "% per class"
+        support: native statistical unit
         evidence_default: O
         subseries: [period_class, dwelling_type]
         sources: [src-L01-cbs-wijk-buurt]
-        limits: L'età stimata da satellite resta una serie P separata.
+        limits: >
+          Age estimated from satellite stays a separate P series.
       - id: H05
-        name: Vacanza e condizioni carenti
-        formula: "100 × alloggi non occupati / alloggi totali; condizioni in sottoserie"
+        name: "Vacancy and poor conditions"
+        formula: "100 × unoccupied dwellings / total dwellings; conditions as a subseries"
         unit: "%"
-        support: unità statistica nativa
+        support: native statistical unit
         evidence_default: O
         subseries: [vacancy, poor_conditions]
         sources: [src-L01-cbs-wijk-buurt, src-L04-ibge-censo-2022, src-L14-knbs-census-2019]
         limits: >
-          Distinguere stagionale, vuoto e inagibile. Le condizioni seguono la
-          definizione locale, che va citata.
+          Distinguish seasonal, empty and uninhabitable. Conditions follow the local
+          definition, which must be cited.
       - id: H06
-        name: Prestazione energetica certificata
-        formula: "quota per classe EPC; intensità teorica se numerica"
-        unit: "% e kWh/m²/anno"
-        support: edificio/unità statistica
+        name: "Certified energy performance"
+        formula: "share by EPC class; theoretical intensity if numeric"
+        unit: "% and kWh/m²/year"
+        support: building/statistical unit
         evidence_default: M
         default_missing_reason: not_sourced
         subseries: [epc_class_share, theoretical_intensity]
         sources: []
         limits: >
-          M senza registro EPC. Le classi nazionali non sono omogenee e una
-          classe non è un consumo reale.
+          M without an EPC register. National classes are not homogeneous and a class
+          is not actual consumption.
       - id: H07
-        name: Consumi energetici misurati
-        formula: "energia annuale misurata / superficie servita; elettricità e gas separati"
-        unit: "kWh/m²/anno"
-        support: unità statistica nativa
+        name: "Measured energy consumption"
+        formula: "annual measured energy / area served; electricity and gas separate"
+        unit: "kWh/m²/year"
+        support: native statistical unit
         evidence_default: O
         subseries: [electricity, gas]
         sources: [src-L01-cbs-wijk-buurt]
         limits: >
-          CBS pubblica anche aggregati per abitazione: mantenere l'unità
-          originale, nessuna conversione inventata.
+          CBS also publishes aggregates per dwelling: keep the original unit, no
+          invented conversion.
 
   - id: "08"
     key: affordability
@@ -562,76 +565,76 @@ categories:
     color: "#F58EAB"
     indicators:
       - id: F01
-        name: Affitto su reddito
-        formula: "100 × costo annuo affitto / reddito netto annuo familiare"
+        name: "Rent to income"
+        formula: "100 × annual rent cost / annual net household income"
         unit: "%"
-        support: famiglia / unità statistica
+        support: household / statistical unit
         evidence_default: O/P
         sources: [src-L02-gencat-lloguers, src-L01-cbs-wijk-buurt]
         limits: >
-          O solo se affitto e reddito sono abbinati per famiglia. Il rapporto fra
-          due aggregati territoriali è P e va denominato come tale.
+          O only if rent and income are matched per household. The ratio between two
+          territorial aggregates is P and must be named as such.
       - id: F02
-        name: Prezzo su reddito
-        formula: "prezzo dell'abitazione di riferimento / reddito netto annuo familiare"
-        unit: anni di reddito
-        support: unità statistica
+        name: "Price to income"
+        formula: "reference dwelling price / annual net household income"
+        unit: "years of income"
+        support: statistical unit
         evidence_default: O/P
         sources: [src-L06-hdb-resale]
         limits: >
-          Stesso periodo e stesso universo. Non è il prezzo al m² diviso il
-          reddito familiare.
+          Same period and same universe. It is not the price per m² divided by
+          household income.
       - id: F03
-        name: Sovraccarico dei costi abitativi
-        formula: "100 × famiglie con costi/reddito > 0.40 / famiglie eleggibili"
-        unit: "% famiglie"
-        support: unità statistica
+        name: "Housing cost overburden"
+        formula: "100 × households with costs/income > 0.40 / eligible households"
+        unit: "% of households"
+        support: statistical unit
         evidence_default: M
         default_missing_reason: not_sourced
         sources: []
         limits: >
-          M senza distribuzione congiunta di costi e redditi. Soglia progettuale:
-          non rivendicare equivalenza con le statistiche ufficiali.
+          M without a joint distribution of costs and incomes. Design threshold: do
+          not claim equivalence with official statistics.
       - id: F04
-        name: Peso della spesa energetica
-        formula: "100 × spesa energetica annua / reddito netto annuo"
+        name: "Weight of energy expenditure"
+        formula: "100 × annual energy expenditure / annual net income"
         unit: "%"
-        support: famiglia / unità statistica
+        support: household / statistical unit
         evidence_default: O/P
         sources: [src-L01-cbs-wijk-buurt]
         limits: >
-          O da microdati, P da aggregati. Non dedurre la spesa dalla classe EPC.
+          O from microdata, P from aggregates. Do not deduce expenditure from the EPC
+          class.
       - id: F05
-        name: Reddito disponibile mediano equivalente
-        formula: "mediana del reddito disponibile equivalente"
-        unit: valuta/persona equivalente/anno
-        support: unità statistica
+        name: "Median equivalised disposable income"
+        formula: "median of equivalised disposable income"
+        unit: "currency/equivalent person/year"
+        support: statistical unit
         evidence_default: O
         sources: [src-L01-cbs-wijk-buurt]
         limits: >
-          Mantenere la scala di equivalenza originale; il confronto
-          internazionale richiede armonizzazione esplicita.
+          Keep the original equivalence scale; international comparison needs explicit
+          harmonisation.
       - id: F06
-        name: Povertà relativa
-        formula: "100 × persone sotto il 60% della mediana nazionale equivalente / persone"
+        name: "Relative poverty"
+        formula: "100 × persons below 60% of the national equivalised median / persons"
         unit: "%"
-        support: unità statistica
+        support: statistical unit
         evidence_default: O
         sources: []
         limits: >
-          Non sostituire la mediana nazionale con la media cittadina.
+          Do not replace the national median with the city mean.
       - id: F07
-        name: Distribuzione di prezzi e affitti
-        formula: "P10, P50, P90 e rapporto P90/P10"
-        unit: valuta e rapporto
-        support: unità statistica
+        name: "Distribution of prices and rents"
+        formula: "P10, P50, P90 and the P90/P10 ratio"
+        unit: "currency and ratio"
+        support: statistical unit
         evidence_default: O
         subseries: [p10, p50, p90, p90_p10]
         sources: [src-L06-hdb-resale, src-L02-gencat-lloguers]
         limits: >
-          Distinguere offerta, nuovi contratti, transazioni e stock. La fonte
-          L02 pubblica una media di nuovi contratti: non inventare percentili da
-          una media.
+          Distinguish asking prices, new contracts, transactions and stock. Source L02
+          publishes a mean of new contracts: do not invent percentiles from a mean.
 
   - id: "09"
     key: inclusion
@@ -639,77 +642,79 @@ categories:
     color: "#79DFE8"
     indicators:
       - id: S01
-        name: Divario di accesso
-        formula: "F_access(gruppo svantaggiato) − F_access(riferimento)"
-        unit: punti percentuali
-        support: unità statistica
+        name: "Access gap"
+        formula: "F_access(disadvantaged group) − F_access(reference)"
+        unit: "percentage points"
+        support: statistical unit
         evidence_default: P
         sources: []
         limits: >
-          Derivato: richiede gruppi e geografie compatibili. Il segno negativo
-          indica svantaggio.
+          Derived: needs compatible groups and geographies. A negative sign indicates
+          disadvantage.
       - id: S02
-        name: Indice di dissimilarità
-        formula: "0.5 × somma_i |a_i/A_tot − b_i/B_tot|"
+        name: "Dissimilarity index"
+        formula: "0.5 × sum_i |a_i/A_tot − b_i/B_tot|"
         unit: "0–1"
-        support: città
+        support: city
         evidence_default: O
         sources: []
         limits: >
-          Derivato da due gruppi, sensibile a confini e scala. Non assegna
-          qualità ai gruppi.
+          Derived from two groups, sensitive to boundaries and scale. It assigns no
+          quality to the groups.
       - id: S03
-        name: Accessibilità in carrozzina
-        formula: "F_access su rete e ingressi conformi al profilo wheelchair"
-        unit: "% e intervallo"
-        support: cella
+        name: "Wheelchair accessibility"
+        formula: "F_access on network and entrances compliant with the wheelchair profile"
+        unit: "% and interval"
+        support: cell
         evidence_default: P
         subseries: [strict, permissive]
         sources: [src-G05-osm]
         limits: >
-          Richiede audit e un profilo concordato con competenze di accessibilità.
-          Ignoto resta ignoto: pubblicare lo scenario stretto e quello permissivo
-          come intervallo informativo, non probabilistico.
+          Needs audits and a profile agreed with accessibility expertise. Unknown
+          stays unknown: publish the strict and the permissive scenario as an
+          informative interval, not a probabilistic one.
       - id: S04
-        name: Accesso senza gradini
-        formula: "F_access su itinerari senza gradini e con ascensori funzionanti noti"
-        unit: "% e copertura"
-        support: cella
+        name: "Step-free access"
+        formula: "F_access on step-free routes with known working lifts"
+        unit: "% and coverage"
+        support: cell
         evidence_default: P
         sources: [src-G05-osm]
-        limits: Distinto dalla piena fruibilità in carrozzina.
+        limits: >
+          Distinct from full wheelchair usability.
       - id: S05
-        name: Supporti per persone cieche o ipovedenti
-        formula: "100 × N attraversamenti con ausili richiesti / N verificati"
-        unit: "% e copertura"
-        support: cella/città
+        name: "Supports for blind or partially sighted people"
+        formula: "100 × N crossings with required aids / N verified"
+        unit: "% and coverage"
+        support: cell/city
         evidence_default: O
         subseries: [tactile_paving, acoustic_signals]
         sources: [src-G05-osm]
         limits: >
-          Audit e tag parziali. Tattili e segnali acustici restano separati e non
-          certificano un itinerario autonomo. Non riusare il profilo wheelchair.
+          Partial audits and tags. Tactile paving and acoustic signals stay separate
+          and do not certify an independent route. Do not reuse the wheelchair
+          profile.
       - id: S06
-        name: Servizi economicamente accessibili
-        formula: "100 × N servizi gratuiti o sotto soglia esplicita / N con tariffa nota"
+        name: "Economically accessible services"
+        formula: "100 × N free services or below an explicit threshold / N with known fee"
         unit: "%"
-        support: città
+        support: city
         evidence_default: M
         default_missing_reason: not_sourced
         sources: []
         limits: >
-          M senza tariffe, esenzioni e condizioni di accesso. Va definito un
-          profilo di famiglia di riferimento.
+          M without fees, exemptions and access conditions. A reference household
+          profile must be defined.
       - id: S07
-        name: Partecipazione e inclusione percepita
-        formula: "media pesata delle risposte comparabili e tasso di partecipazione"
-        unit: "scala e %"
-        support: città
+        name: "Participation and perceived inclusion"
+        formula: "weighted mean of comparable responses and participation rate"
+        unit: "scale and %"
+        support: city
         evidence_default: O
         sources: []
         limits: >
-          Indagine con questionario, campione e intervallo di confidenza
-          obbligatori. Non si inferisce dai social media.
+          Survey with questionnaire, sample and confidence interval required. It is
+          not inferred from social media.
 
   - id: "10"
     key: public_realm
@@ -717,72 +722,70 @@ categories:
     color: "#D7DCE5"
     indicators:
       - id: R01
-        name: Spazio pubblico fruibile per abitante
-        formula: "area unione degli spazi pubblici aperti / P"
-        unit: "m²/persona"
-        support: quartiere/città
+        name: "Usable public space per inhabitant"
+        formula: "union area of open public spaces / P"
+        unit: "m²/person"
+        support: neighbourhood/city
         evidence_default: O/P
         sources: [src-L12-dadep-espacio-publico, src-G05-osm]
         limits: >
-          Escludere le carreggiate, salvo in una sottoserie esplicita. O con
-          inventario locale, P da OSM.
+          Exclude carriageways, except in an explicit subseries. O with a local
+          inventory, P from OSM.
       - id: R02
-        name: Quota di suolo pubblico fruibile
-        formula: "100 × area degli spazi pubblici aperti / A_land"
+        name: "Share of usable public land"
+        formula: "100 × area of open public spaces / A_land"
         unit: "%"
-        support: cella/quartiere
+        support: cell/neighbourhood
         evidence_default: O/P
         sources: [src-L12-dadep-espacio-publico, src-G05-osm]
-        limits: Distinguere la proprietà pubblica dall'accesso pubblico.
+        limits: >
+          Distinguish public ownership from public access.
       - id: R03
-        name: Continuità degli spazi pubblici
-        formula: "100 × L rete pedonale pubblica nella componente maggiore / L totale"
+        name: "Continuity of public spaces"
+        formula: "100 × L of public pedestrian network in the largest component / L total"
         unit: "%"
-        support: cella/città
+        support: cell/city
         evidence_default: P
         sources: [src-G05-osm]
         limits: >
-          Separato da W03 perché limitato agli spazi pubblici, non a tutta la
-          rete.
+          Separate from W03 because it is limited to public spaces, not the whole
+          network.
       - id: R04
-        name: Ombra dello spazio pubblico
-        formula: "100 × area ombreggiata / area pubblica analizzata"
-        unit: "%, con ora e data"
-        support: spazio pubblico
+        name: "Shade in public space"
+        formula: "100 × shaded area / public area analysed"
+        unit: "%, with time and date"
+        support: public space
         evidence_default: M
         default_missing_reason: not_sourced
         sources: []
         limits: >
-          M senza 3D e dati meteo. Non usare la copertura arborea come ombra
-          certa.
+          M without 3D and weather data. Do not use tree cover as certain shade.
       - id: R05
-        name: Sedute e illuminazione
-        formula: "panchine/km pedonale; 100 × L illuminata / L con stato noto"
-        unit: "n/km e %"
-        support: cella
+        name: "Seating and lighting"
+        formula: "benches/pedestrian km; 100 × L lit / L with known status"
+        unit: "n/km and %"
+        support: cell
         evidence_default: O
         subseries: [benches_per_km, lit_share]
         sources: [src-G05-osm]
         limits: >
-          O parziale da audit. La densità di lampioni non equivale
-          all'illuminamento misurato.
+          Partial O from audits. Lamp-post density is not measured illuminance.
       - id: R06
-        name: Bagni pubblici accessibili
-        formula: "N con accesso verificato / 10.000 residenti; quota con stato noto"
-        unit: "n/10.000 e %"
-        support: città
+        name: "Accessible public toilets"
+        formula: "N with verified access / 10,000 residents; share with known status"
+        unit: "n/10,000 and %"
+        support: city
         evidence_default: O
         sources: [src-G05-osm]
         limits: >
-          O parziale. Orari, tariffa, accessibilità dell'ingresso e dell'interno
-          restano attributi separati.
+          Partial O. Opening hours, fee, and accessibility of the entrance and the
+          interior stay separate attributes.
       - id: R07
-        name: Sicurezza percepita
-        formula: "quota rispondenti che si sentono sicuri, per fascia oraria e gruppo"
+        name: "Perceived safety"
+        formula: "share of respondents who feel safe, by time band and group"
         unit: "%"
-        support: città/quartiere
+        support: city/neighbourhood
         evidence_default: O
         sources: []
         limits: >
-          Indagine. I reati denunciati non sono un sostituto automatico della
-          percezione.
+          Survey. Reported crime is not an automatic substitute for perception.

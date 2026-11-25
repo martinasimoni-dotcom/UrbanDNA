@@ -1,9 +1,8 @@
 /**
- * Formattazione dei valori e degli stati per l'interfaccia.
+ * Formatting of values and states for the interface.
  *
- * Regola non negoziabile: un valore assente non diventa mai 0, "—" senza
- * spiegazione, o una barra piena. Produce il testo "Dato non disponibile" più il
- * motivo registrato.
+ * Non-negotiable rule: an absent value never becomes 0, a bare "—" or a full
+ * bar. It produces the text "Data not available" plus the recorded reason.
  */
 
 import type {
@@ -14,52 +13,52 @@ import type {
   VerificationStatus,
 } from "./types";
 
-export const MISSING_LABEL = "Dato non disponibile";
+export const MISSING_LABEL = "Data not available";
 
 export const MISSING_REASON_LABELS: Record<MissingReason, string> = {
-  not_sourced: "Fonte non ancora acquisita",
-  access_blocked: "Accesso alla fonte bloccato (403, 502 o timeout)",
-  license_pending: "Licenza o condizioni di riuso da accertare",
-  insufficient_coverage: "Copertura insufficiente per pubblicare il valore",
-  not_applicable: "Non applicabile a questo territorio o periodo",
-  suppressed: "Valore soppresso dal produttore",
-  incompatible_period: "Periodi incompatibili fra gli input",
-  incompatible_geography: "Geografie incompatibili fra gli input",
-  download_failed: "Download non riuscito o file non interpretabile",
+  not_sourced: "Source not acquired yet",
+  access_blocked: "Access to the source blocked (403, 502 or timeout)",
+  license_pending: "Licence or reuse terms still to be established",
+  insufficient_coverage: "Insufficient coverage to publish the value",
+  not_applicable: "Not applicable to this territory or period",
+  suppressed: "Value suppressed by the producer",
+  incompatible_period: "Inputs have incompatible periods",
+  incompatible_geography: "Inputs have incompatible geographies",
+  download_failed: "Download failed or file not readable",
 };
 
 export const EVIDENCE_TYPE_LABELS: Record<EvidenceType, string> = {
-  observed: "Osservato o amministrativo",
-  proxy: "Proxy o modello",
-  missing: "Mancante",
+  observed: "Observed or administrative",
+  proxy: "Proxy or model",
+  missing: "Missing",
 };
 
 export const EVIDENCE_CODE_LABELS: Record<EvidenceCode, string> = {
-  O: "Osservato o amministrativo",
-  P: "Proxy o modello",
-  M: "Mancante",
-  "O/P": "Osservato o proxy, secondo la provenienza",
+  O: "Observed or administrative",
+  P: "Proxy or model",
+  M: "Missing",
+  "O/P": "Observed or proxy, depending on origin",
 };
 
 export const VERIFICATION_LABELS: Record<VerificationStatus, string> = {
-  V: "Documentazione o scheda letta",
-  R: "Risorsa dati leggibile",
-  L: "Collegamento al file identificato",
-  I: "Fonte individuata, accesso incompleto",
-  N: "Non verificato",
+  V: "Documentation or datasheet read",
+  R: "Data resource readable",
+  L: "Link to the file identified",
+  I: "Source identified, access incomplete",
+  N: "Not verified",
 };
 
 export const ACQUISITION_LABELS: Record<string, string> = {
-  identified: "Fonte individuata",
-  resolved: "Risorsa risolta",
-  downloaded: "Scaricata",
-  validated: "Validata",
-  publishable: "Pubblicabile",
+  identified: "Source identified",
+  resolved: "Resource resolved",
+  downloaded: "Downloaded",
+  validated: "Validated",
+  publishable: "Publishable",
 };
 
-const numberFormat = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
+const numberFormat = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
 
-/** Testo del valore. Non inventa precisione e non converte le unità. */
+/** Text of the value. It invents no precision and converts no units. */
 export function formatValue(record: IndicatorRecord): string {
   if (record.value === null) return MISSING_LABEL;
   if (typeof record.value === "string") return record.value;
@@ -71,8 +70,8 @@ export function formatUnit(unit: string | null): string {
 }
 
 export function formatPercentShare(fraction: number | null): string {
-  if (fraction === null) return "copertura sconosciuta";
-  return `${numberFormat.format(fraction * 100)}% dell'area o degli oggetti con stato noto`;
+  if (fraction === null) return "coverage unknown";
+  return `${numberFormat.format(fraction * 100)}% of the area or of the objects with a known status`;
 }
 
 export function missingExplanation(record: IndicatorRecord): string {
@@ -83,18 +82,18 @@ export function missingExplanation(record: IndicatorRecord): string {
 }
 
 /**
- * Periodi del dato, tenuti distinti: il fenomeno, la fonte e il calcolo non
- * sono lo stesso anno e non vanno fusi in un'etichetta sola.
+ * Periods of the data, kept apart: the phenomenon, the source and the
+ * computation are not the same year and must not be merged into one label.
  */
 export function formatPeriods(record: IndicatorRecord): Array<[string, string]> {
   return [
-    ["Periodo del fenomeno", record.period ?? "non definito"],
-    ["Periodo della fonte", record.source_period ?? "non definito"],
-    ["Calcolato il", record.computed_at ?? "non calcolato"],
+    ["Phenomenon period", record.period ?? "not defined"],
+    ["Source period", record.source_period ?? "not defined"],
+    ["Calculated on", record.computed_at ?? "not calculated"],
   ];
 }
 
 export function subseriesLabel(subseries: string | null): string {
-  if (!subseries) return "Serie principale";
+  if (!subseries) return "Main series";
   return subseries.replace(/_/g, " ");
 }

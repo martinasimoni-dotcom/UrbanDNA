@@ -1,5 +1,5 @@
 /**
- * Area selezionata: cella della griglia o unità statistica nativa.
+ * Selected area: cella della griglia o unità statistica nativa.
  *
  * Le due geografie non si confondono. Finché non esistono aree pubblicate,
  * l'unico supporto disponibile è il totale cittadino `city`, e questo
@@ -29,52 +29,52 @@ export function AreaInspector({ city, manifest, areaId, onResetArea }: Props) {
 
   return (
     <section className="inspector" aria-labelledby="inspector-title">
-      <h3 id="inspector-title">Area selezionata</h3>
+      <h3 id="inspector-title">Selected area</h3>
       <dl className="kv">
         <div>
-          <dt>Supporto</dt>
+          <dt>Support</dt>
           <dd>
             {isCityTotal
-              ? "Totale cittadino (area_id: city)"
+              ? "City total (area_id: city)"
               : `Area ${areaId}`}
           </dd>
         </div>
         <div>
-          <dt>Griglia metrica</dt>
+          <dt>Metric grid</dt>
           <dd>
-            {manifest.grid.size_m} m · sensibilità {manifest.grid.sensitivity_size_m} m ·{" "}
+            {manifest.grid.size_m} m · sensitivity {manifest.grid.sensitivity_size_m} m ·{" "}
             {manifest.grid.version}
           </dd>
         </div>
         <div>
-          <dt>CRS di analisi</dt>
+          <dt>Analysis CRS</dt>
           <dd>
             <code>{city.analysis_crs}</code>
           </dd>
         </div>
         <div>
-          <dt>Perimetro</dt>
+          <dt>Perimeter</dt>
           <dd>
             {city.perimeter.official_boundary ? (
               <>
                 <code>{city.perimeter.official_boundary}</code>
                 <br />
-                versione {city.perimeter.boundary_version}
+                version {city.perimeter.boundary_version}
               </>
             ) : (
               <span className="missing">
-                Non acquisito ({city.perimeter.missing_reason})
+                Not acquired ({city.perimeter.missing_reason})
               </span>
             )}
           </dd>
         </div>
         {city.perimeter.analysis_area_km2 !== undefined ? (
           <div>
-            <dt>Area del perimetro di analisi</dt>
+            <dt>Analysis perimeter area</dt>
             <dd>
               {city.perimeter.analysis_area_km2} km²
               {city.perimeter.admin_area_km2 !== undefined
-                ? ` · amministrativa ${city.perimeter.admin_area_km2} km²`
+                ? ` · administrative ${city.perimeter.admin_area_km2} km²`
                 : ""}
             </dd>
           </div>
@@ -84,7 +84,7 @@ export function AreaInspector({ city, manifest, areaId, onResetArea }: Props) {
       {cell || gapReason ? (
         <dl className="kv">
           <div>
-            <dt>Cella</dt>
+            <dt>Cell</dt>
             <dd>
               <code>{areaId}</code>
             </dd>
@@ -92,30 +92,30 @@ export function AreaInspector({ city, manifest, areaId, onResetArea }: Props) {
           {cell ? (
             <>
               <div>
-                <dt>Copertura della cella</dt>
-                <dd>{Math.round(cell.c * 100)}% con classificazione valida</dd>
+                <dt>Cell coverage</dt>
+                <dd>{Math.round(cell.c * 100)}% with a valid classification</dd>
               </div>
               <div>
-                <dt>Numeratore e denominatore</dt>
+                <dt>Numerator and denominator</dt>
                 <dd>
                   {cell.n} / {cell.d}
                 </dd>
               </div>
               {cell.p === 1 ? (
                 <div>
-                  <dt>Nota</dt>
+                  <dt>Note</dt>
                   <dd>
-                    Cella parzialmente interna al perimetro: il denominatore è la
-                    sola parte interna.
+                    Cell partly inside the perimeter: the denominator is the
+                    inside part only.
                   </dd>
                 </div>
               ) : null}
             </>
           ) : (
             <div>
-              <dt>Stato</dt>
+              <dt>Status</dt>
               <dd>
-                <span className="missing">Dato non disponibile ({gapReason})</span>
+                <span className="missing">Data not available ({gapReason})</span>
               </dd>
             </div>
           )}
@@ -125,20 +125,20 @@ export function AreaInspector({ city, manifest, areaId, onResetArea }: Props) {
       {city.perimeter.note ? <p className="muted">{city.perimeter.note}</p> : null}
 
       <p className="notice notice--inline">
-        Avviso di scala: i dati sociali conservano l'unità statistica di origine.
-        Non vengono trasferiti a celle o edifici come se fossero misurati a quella
-        scala; una disaggregazione resterebbe un layer proxy separato.
+        Scale notice: social data keep the statistical unit they come from.
+        They are not passed down to cells or buildings as if measured at that
+        scale; a disaggregation would stay a separate proxy layer.
       </p>
 
       {!isCityTotal ? (
         <button type="button" className="button" onClick={onResetArea}>
-          Torna al totale cittadino
+          Back to the city total
         </button>
       ) : (
         <p className="muted">
           {(manifest.counts.layers ?? 0) > 0
-            ? `Nessuna cella selezionata: il profilo mostra il totale cittadino. Clic su una cella della griglia a ${manifest.grid.size_m} m per il suo profilo.`
-            : `Nessuna area sub-cittadina è pubblicata in questa release: la griglia a ${manifest.grid.size_m} m e le unità statistiche native richiedono prima il perimetro ufficiale e la popolazione.`}
+            ? `No cell selected: the profile shows the city total. Click a ${manifest.grid.size_m} m grid cell for its profile.`
+            : `No sub-city area is published in this release: the ${manifest.grid.size_m} m grid and the native statistical units first need the official perimeter and the population.`}
         </p>
       )}
     </section>

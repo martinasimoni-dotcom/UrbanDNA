@@ -16,13 +16,13 @@ schema_version: "1.0.0"
 profiles:
   - id: pedestrian_default
     status: project_assumption
-    label: Pedonale ordinario
+    label: Ordinary pedestrian
     speed_kmh: 4.8
     speed_sensitivity_kmh: 3.6
     snap_distance_m: 50
     note: >
-      Velocità dichiarata come assunzione, con analisi di sensibilità. Non è una
-      velocità universale e non si applica a persone con disabilità.
+      Speed declared as an assumption, with a sensitivity analysis. It is not a
+      universal speed and does not apply to people with disabilities.
     impedance:
       slope: declared_when_dtm_available
       crossing: declared_when_tagged
@@ -31,10 +31,10 @@ profiles:
 
   - id: wheelchair
     status: draft_requires_expert_review
-    label: Carrozzina
+    label: Wheelchair
     requires_audit: true
     speed_kmh: null
-    speed_note: "Non riusare 4.8 km/h. Nessuna velocità assunta senza rilievo."
+    speed_note: "Do not reuse 4.8 km/h. No speed is assumed without a survey."
     attributes_required:
       - wheelchair
       - width
@@ -50,30 +50,30 @@ profiles:
         include: [confirmed_compliant, unknown]
         exclude: [non_compliant]
     reporting: >
-      Pubblicare la quota raggiungibile nei due scenari come intervallo
-      informativo, non probabilistico. Distinguere "non raggiungibile sulla rete
-      nota" da "accertato non accessibile".
+      Publish the reachable share under the two scenarios as an informative
+      interval, not a probabilistic one. Distinguish "not reachable on the known
+      network" from "established as not accessible".
 
   - id: step_free
     status: draft_requires_expert_review
-    label: Senza gradini
+    label: Step-free
     requires_audit: true
     attributes_required:
       - step_count
       - elevator
       - elevator_operational_status
     note: >
-      Distinto dalla piena fruibilità in carrozzina: un itinerario senza gradini
-      non garantisce larghezze e manovre adeguate.
+      Distinct from full wheelchair usability: a step-free route does not
+      guarantee adequate widths and manoeuvring space.
 
   - id: blind_low_vision
     status: draft_requires_expert_review
-    label: Supporti per persone cieche o ipovedenti
+    label: Supports for blind or partially sighted people
     requires_audit: true
     attributes_required:
       - tactile_paving
       - "traffic_signals:sound"
     note: >
-      Requisiti e rilievi diversi da quelli del profilo wheelchair: non riusarlo.
-      Tattili e segnali acustici restano serie separate e non certificano un
-      itinerario autonomo.
+      Requirements and surveys differ from those of the wheelchair profile: do
+      not reuse it. Tactile paving and acoustic signals stay separate series and
+      do not certify an independent route.

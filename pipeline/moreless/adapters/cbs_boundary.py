@@ -197,17 +197,17 @@ def acquire() -> dict[str, Any]:
             "mass_balance_ok": mass_balance_ok,
             "mass_balance_tolerance_ha": MASS_BALANCE_TOLERANCE_HA,
             "analysis_perimeter_rule": (
-                "solo le parti statistiche; l'acqua esterna ha ogni attributo "
-                "soppresso dal produttore e non entra nei denominatori"
+                "statistical parts only; outer water has every attribute suppressed "
+                "by the producer and does not enter the denominators"
             ),
             "a_land_note": (
-                "oppervlakte_land_in_ha è la superficie terrestre ufficiale e NON "
-                "coincide con l'area del perimetro di analisi, che comprende le "
-                "acque interne. A_land degli indicatori si deriva dalla "
-                "classificazione del suolo e si confronta con questo valore."
+                "oppervlakte_land_in_ha is the official land area and does NOT "
+                "coincide with the area of the analysis perimeter, which includes "
+                "inland water. A_land of the indicators is derived from the land "
+                "cover classification and compared with this value."
             ),
             "suppression_code_note": (
-                f"valori minori o uguali a {SUPPRESSED_THRESHOLD} letti come null"
+                f"values less than or equal to {SUPPRESSED_THRESHOLD} are read as null"
             ),
         },
         lineage=[

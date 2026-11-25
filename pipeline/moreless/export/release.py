@@ -172,9 +172,9 @@ def build_indicators_payload() -> dict[str, Any]:
         "method_version": config.method_version(),
         "categories": categories,
         "palette_note": (
-            "Palette identitaria delle categorie, non una scala di valori. Gli "
-            "indicatori quantitativi usano scale sequenziali o divergenti "
-            "coerenti con unità e punto centrale."
+            "Identity palette of the dimensions, not a value scale. Quantitative "
+            "indicators use sequential or diverging scales consistent with their "
+            "unit and midpoint."
         ),
     }
 
@@ -198,11 +198,11 @@ def build_sources_payload() -> dict[str, Any]:
     return {
         "verification_date": config.sources_config()["verification_date"],
         "status_legend": {
-            "V": "Pagina o scheda ufficiale aperta e leggibile; non certifica il download",
-            "R": "Risorsa dati aperta dal verificatore; non equivale a QA completa",
-            "L": "Collegamento al file risolto; formato non interpretato",
-            "I": "Fonte individuata con accesso incompleto (403, 502, timeout)",
-            "N": "Non verificato; nessuna disponibilità promessa",
+            "V": "Official page or datasheet opened and readable; does not certify the download",
+            "R": "Data resource opened by the verifier; not a full QA",
+            "L": "Link to the file resolved; format not interpreted",
+            "I": "Source identified with incomplete access (403, 502, timeout)",
+            "N": "Not verified; no availability promised",
         },
         "sources": entries,
     }
@@ -376,8 +376,8 @@ def write_bundle_artefacts(
             )
             if cell_errors:
                 raise RuntimeError(
-                    f"valori per cella non validi, nessuna pubblicazione: "
-                    f"{cell_errors[:3]} ({len(cell_errors)} errori)"
+                    f"invalid cell values, nothing published: "
+                    f"{cell_errors[:3]} ({len(cell_errors)} errors)"
                 )
 
             layers_module.write_cell_details(
@@ -495,13 +495,13 @@ def build_manifest(
         "known_limits": limits_module.known_limits(area_checks, bundles),
         "layers": descriptors,
         "layers_note": (
-            "Nessun layer pubblicato per questo indicatore in questa città: la "
-            "lacuna è dichiarata nel profilo con il suo motivo."
+            "No layer is published for this indicator in this city: the gap is "
+            "declared in the profile with its reason."
             if not descriptors
             else (
-                "I layer pubblicati sono griglie a 250 m calcolate nel CRS metrico "
-                "locale. Una cella priva del valore non ha la proprietà e viene "
-                "disegnata come dato non disponibile."
+                "Published layers are 250 m grids computed in the local metric CRS. "
+                "A cell with no value has no property and is drawn as data not "
+                "available."
             )
         ),
         "qa": {
@@ -544,19 +544,22 @@ def build_manifest(
         "basemap": {
             "configured": False,
             "note": (
-                "MapLibre non fornisce una basemap globale di produzione: "
-                "configurare VITE_BASEMAP_STYLE_URL con un servizio dalle "
-                "proprie condizioni d'uso e conservarne l'attribuzione."
+                "MapLibre provides no production global basemap: set "
+                "VITE_BASEMAP_STYLE_URL to a service whose terms of use you accept "
+                "and keep its attribution."
             ),
         },
         "artefacts": list(ARTEFACTS),
         "disclaimer": (
-            "Release tracciabile: 11 città, 10 categorie e 70 indicatori con stati "
-            "mancanti motivati. I valori pubblicati riguardano la copertura del "
-            "suolo di Rotterdam da ESA WorldCover 2021, classificazione "
-            "satellitare quindi proxy, sul perimetro amministrativo CBS 2024."
+            "Traceable release: 11 cities, 10 dimensions and 70 indicators with "
+            "reasoned missing states. The published values are land cover (G01, "
+            "G02, G03, G06) for "
+            f"{len({d['city_id'] for d in descriptors})} cities from ESA WorldCover "
+            "2021, a satellite classification and therefore Proxy. Perimeters are "
+            "official (CBS and Kadaster 2024) for Rotterdam and from OpenStreetMap, "
+            "Proxy, for the others."
             if descriptors
-            else "Release di sola struttura: nessun valore urbano calcolato."
+            else "Structure-only release: no urban value has been computed."
         ),
     }
 

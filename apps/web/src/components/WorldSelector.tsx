@@ -201,7 +201,7 @@ export function WorldSelector({ release, onSelect }: Props) {
                   <span className="citylist__text">
                     <span className="citylist__name">{city.name}</span>
                     <span className="citylist__meta">
-                      {city.country} · {status.awaiting ? "In preparation" : "Partial coverage"}
+                      {city.country} · {status.awaiting ? "Awaiting data" : "Partial coverage"}
                     </span>
                   </span>
                 </button>
@@ -220,7 +220,7 @@ export function WorldSelector({ release, onSelect }: Props) {
                 style={{ backgroundColor: CITY_COLORS[focus.id] }}
                 aria-hidden="true"
               />
-              {focusStatus.awaiting ? "In preparation" : "Partial coverage"}
+              {focusStatus.awaiting ? "Awaiting data" : "Partial coverage"}
             </p>
             <p className="citycard__detail">
               {focusStatus.awaiting

@@ -1,7 +1,7 @@
 /**
  * Test del confronto e dell'esportazione.
  *
- * Il confronto deve RIFIUTARE periodi, unità, supporti e versioni di metodo
+ * Il confronto deve REFUSE periods, units, supports and method versions
  * incompatibili: è un test di accettazione della specifica. Il CSV deve portare
  * i metadati di tracciabilità, altrimenti il valore esportato non risale alla
  * release che lo ha prodotto.
@@ -47,34 +47,34 @@ describe("compatibilità del confronto", () => {
     expect(verdict.reasons).toEqual([]);
   });
 
-  it("rifiuta periodi del fenomeno diversi", () => {
+  it("refuses different phenomenon periods", () => {
     const verdict = compatibility([
       record({}),
       record({ city_id: "barcelona", period: "2018" }),
     ]);
     expect(verdict.comparable).toBe(false);
-    expect(verdict.reasons.join(" ")).toContain("periodi del fenomeno diversi");
+    expect(verdict.reasons.join(" ")).toContain("different phenomenon periods");
   });
 
-  it("rifiuta versioni di metodo diverse", () => {
+  it("refuses different method versions", () => {
     const verdict = compatibility([
       record({}),
       record({ city_id: "barcelona", method_version: "1.1.0" }),
     ]);
     expect(verdict.comparable).toBe(false);
-    expect(verdict.reasons.join(" ")).toContain("versioni di metodo diverse");
+    expect(verdict.reasons.join(" ")).toContain("different method versions");
   });
 
-  it("rifiuta supporti nativi diversi, anche con la stessa unità", () => {
+  it("refuses different native supports, even with the same unit", () => {
     const verdict = compatibility([
       record({}),
       record({ city_id: "barcelona", native_support: "statistical_unit" }),
     ]);
     expect(verdict.comparable).toBe(false);
-    expect(verdict.reasons.join(" ")).toContain("supporti nativi diversi");
+    expect(verdict.reasons.join(" ")).toContain("different native supports");
   });
 
-  it("rifiuta il confronto con meno di due valori pubblicati", () => {
+  it("refuses a comparison with fewer than two published values", () => {
     const verdict = compatibility([
       record({}),
       record({
@@ -86,7 +86,7 @@ describe("compatibilità del confronto", () => {
       }),
     ]);
     expect(verdict.comparable).toBe(false);
-    expect(verdict.reasons.join(" ")).toContain("meno di due città");
+    expect(verdict.reasons.join(" ")).toContain("fewer than two cities");
   });
 });
 
@@ -101,12 +101,12 @@ describe("esportazione CSV", () => {
     },
   } as unknown as Release;
 
-  it("include release, metodo e attribuzioni nell'intestazione", () => {
+  it("includes release, method and attributions in the header", () => {
     const csv = buildCsv(release, [record({})]);
     expect(csv).toContain("# release_id: draft");
     expect(csv).toContain("# method_version: 1.0.0");
     expect(csv).toContain("© OpenStreetMap contributors (ODbL)");
-    expect(csv).toContain("null significa dato mancante, non zero");
+    expect(csv).toContain("null means missing data, not zero");
   });
 
   it("esporta il mancante come cella vuota con il motivo, non come zero", () => {
@@ -129,8 +129,8 @@ describe("spiegazione del dato mancante", () => {
     const text = missingExplanation(
       record({ value: null, evidence_type: "missing", missing_reason: "license_pending" }),
     );
-    expect(text).toContain("Dato non disponibile");
-    expect(text).toContain("Licenza");
+    expect(text).toContain("Data not available");
+    expect(text).toContain("Licence");
   });
 
   it("resta vuota per un record con valore", () => {

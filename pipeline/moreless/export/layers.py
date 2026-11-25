@@ -23,12 +23,14 @@ from typing import Any
 
 from pyproj import Transformer
 
-# Scale sequenziali: l'intensità cresce con il valore. Non è la palette
-# categorica delle dimensioni, che identifica e non ordina.
+# Sequential scales for a black background: the lowest value is almost black, tinted
+# with the hue of the dimension, and the scale climbs to vivid colours. A light start
+# would turn a whole city into a pale block. Not the categorical palette of the
+# dimensions, which identifies and does not order.
 RAMPS: dict[str, list[str]] = {
-    "vegetation": ["#edf7ed", "#b7e3bd", "#74c68c", "#35a06a", "#14714a", "#06341f"],
-    "water": ["#eef4fb", "#bcd8f0", "#7fb4e0", "#3f86c4", "#1d5a93", "#0a2f50"],
-    "fragmentation": ["#f3eefb", "#d9cbf2", "#b6a0e4", "#8e72cf", "#63479f", "#331f59"],
+    "vegetation": ["#07130c", "#0f3d24", "#1b7a3d", "#33b84a", "#86e04f", "#d6ff5c"],
+    "water": ["#050e18", "#0a2c4f", "#0f60a3", "#1f96ea", "#4dd2ff", "#b9f4ff"],
+    "fragmentation": ["#0d0817", "#2b1559", "#5b2ca8", "#9a4ef2", "#d886ff", "#f7cdff"],
 }
 
 RAMP_BY_INDICATOR: dict[str, str] = {

@@ -22,26 +22,26 @@ export function compatibility(records: IndicatorRecord[]): CompatibilityVerdict 
 
   const methods = new Set(records.map((record) => record.method_version));
   if (methods.size > 1) {
-    reasons.push(`versioni di metodo diverse: ${[...methods].join(", ")}`);
+    reasons.push(`different method versions: ${[...methods].join(", ")}`);
   }
 
-  const periods = new Set(withValue.map((record) => record.period ?? "non definito"));
+  const periods = new Set(withValue.map((record) => record.period ?? "not defined"));
   if (periods.size > 1) {
-    reasons.push(`periodi del fenomeno diversi: ${[...periods].join(", ")}`);
+    reasons.push(`different phenomenon periods: ${[...periods].join(", ")}`);
   }
 
-  const units = new Set(withValue.map((record) => record.unit ?? "senza unità"));
+  const units = new Set(withValue.map((record) => record.unit ?? "no unit"));
   if (units.size > 1) {
-    reasons.push(`unità diverse: ${[...units].join(", ")}`);
+    reasons.push(`different units: ${[...units].join(", ")}`);
   }
 
-  const supports = new Set(withValue.map((record) => record.native_support ?? "non dichiarato"));
+  const supports = new Set(withValue.map((record) => record.native_support ?? "not declared"));
   if (supports.size > 1) {
-    reasons.push(`supporti nativi diversi: ${[...supports].join(", ")}`);
+    reasons.push(`different native supports: ${[...supports].join(", ")}`);
   }
 
   if (withValue.length < 2) {
-    reasons.push("meno di due città con un valore pubblicato");
+    reasons.push("fewer than two cities with a published value");
   }
 
   return { comparable: reasons.length === 0, reasons };
@@ -62,15 +62,15 @@ export function ComparePanel({ release }: { release: Release }) {
 
   return (
     <section className="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title">Confronto</h2>
+      <h2 id="compare-title">Compare</h2>
       <p className="muted">
-        Il confronto internazionale richiede definizioni omogenee, non celle
-        geometricamente identiche. Nessuna classifica delle undici città è
-        prevista prima dell'armonizzazione.
+        An international comparison needs consistent definitions, not
+        geometrically identical cells. No ranking of the eleven cities is
+        planned before harmonisation.
       </p>
 
       <fieldset className="compare__cities">
-        <legend>Città da confrontare</legend>
+        <legend>Cities to compare</legend>
         {release.cities.map((city) => (
           <label key={city.id} className="toggle">
             <input
@@ -85,16 +85,16 @@ export function ComparePanel({ release }: { release: Release }) {
 
       {found ? (
         <p>
-          Indicatore: <strong>{found.indicator.id}</strong> {found.indicator.name}
-          {subseries ? ` · sottoserie ${subseries}` : ""}
+          Indicator: <strong>{found.indicator.id}</strong> {found.indicator.name}
+          {subseries ? ` · subseries ${subseries}` : ""}
         </p>
       ) : (
-        <p className="missing">Nessun indicatore selezionato.</p>
+        <p className="missing">No indicator selected.</p>
       )}
 
       {!verdict.comparable ? (
         <div className="notice notice--warning" role="status">
-          <strong>Confronto rifiutato.</strong>
+          <strong>Comparison refused.</strong>
           <ul>
             {verdict.reasons.map((reason) => (
               <li key={reason}>{reason}</li>
@@ -107,19 +107,19 @@ export function ComparePanel({ release }: { release: Release }) {
         <table className="data-table">
           <thead>
             <tr>
-              <th scope="col">Città</th>
-              <th scope="col">Valore</th>
-              <th scope="col">Unità</th>
-              <th scope="col">Natura</th>
-              <th scope="col">Periodo</th>
-              <th scope="col">Metodo</th>
+              <th scope="col">City</th>
+              <th scope="col">Value</th>
+              <th scope="col">Unit</th>
+              <th scope="col">Nature</th>
+              <th scope="col">Period</th>
+              <th scope="col">Method</th>
             </tr>
           </thead>
           <tbody>
             {records.length === 0 ? (
               <tr>
                 <td colSpan={6} className="muted">
-                  Selezionare almeno una città e un indicatore.
+                  Select at least one city and one indicator.
                 </td>
               </tr>
             ) : (
@@ -139,7 +139,7 @@ export function ComparePanel({ release }: { release: Release }) {
                     </td>
                     <td>{record.unit ?? "—"}</td>
                     <td>{record.evidence_type}</td>
-                    <td>{record.period ?? "non definito"}</td>
+                    <td>{record.period ?? "not defined"}</td>
                     <td>{record.method_version}</td>
                   </tr>
                 );

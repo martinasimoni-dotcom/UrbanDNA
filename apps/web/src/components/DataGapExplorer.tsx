@@ -18,17 +18,17 @@ import type { Release, Source } from "../data/types";
 type Stage = "identified" | "resolved" | "downloaded" | "validated" | "publishable";
 
 const STAGE_LABELS: Record<Stage, string> = {
-  identified: "Fonte individuata",
-  resolved: "Risorsa risolta",
-  downloaded: "Scaricata",
-  validated: "Validata",
-  publishable: "Pubblicabile",
+  identified: "Source identified",
+  resolved: "Resource resolved",
+  downloaded: "Downloaded",
+  validated: "Validated",
+  publishable: "Publishable",
 };
 
 /**
- * Stato più avanzato raggiunto da una fonte, secondo ciò che la release attesta.
- * `downloaded` e `validated` richiedono un'attestazione nel manifest: in assenza
- * restano non attestati, mai dedotti dall'esistenza di un URL.
+ * Furthest stage a source has reached, according to what the release attests.
+ * `downloaded` and `validated` need an attestation in the manifest: without one
+ * they stay unattested, never inferred from the existence of a URL.
  */
 function stageOf(source: Source, release: Release): { stage: Stage; attested: boolean } {
   const publishedSources = new Set(
@@ -63,23 +63,23 @@ export function DataGapExplorer({ release }: { release: Release }) {
         <div>
           <h2 id="gaps-title">Data Gap Explorer</h2>
           <p className="muted">
-            Verifica del {release.sources.verification_date}. Un risultato
-            indicizzato o un'apertura riuscita non garantiscono la disponibilità
-            futura del servizio: l'audit va rieseguito prima di ogni release.
+            Checked on {release.sources.verification_date}. An indexed result
+            or a successful open does not guarantee the service stays
+            available: the audit is rerun before every release.
           </p>
         </div>
         <label className="toggle">
-          Ambito
+          Scope
           <select value={scope} onChange={(event) => setScope(event.target.value as typeof scope)}>
-            <option value="all">Tutte le fonti</option>
-            <option value="global">Globali</option>
-            <option value="local">Locali</option>
+            <option value="all">All sources</option>
+            <option value="global">Global</option>
+            <option value="local">Local</option>
           </select>
         </label>
       </header>
 
       <div className="gaps__summary">
-        <h3>Record mancanti per motivo</h3>
+        <h3>Missing records by reason</h3>
         <ul className="chips">
           {reasons.map(([reason, count]) => (
             <li key={reason}>
@@ -89,29 +89,29 @@ export function DataGapExplorer({ release }: { release: Release }) {
           ))}
         </ul>
         <p className="muted">
-          Su {release.manifest.counts.records} record del contratto dati,{" "}
-          {release.manifest.counts.records_with_value} hanno un valore pubblicato.
+          Of {release.manifest.counts.records} records in the data contract,{" "}
+          {release.manifest.counts.records_with_value} have a published value.
         </p>
       </div>
 
       <div className="table-scroll">
         <table className="data-table">
           <caption>
-            Catena di acquisizione per fonte. Le colonne non si sommano: ogni
-            stato presuppone il precedente.
+            Acquisition chain by source. The columns do not add up: each
+            stage assumes the previous one.
           </caption>
           <thead>
             <tr>
-              <th scope="col">Fonte</th>
-              <th scope="col">Ambito</th>
-              <th scope="col">Verifica</th>
-              <th scope="col">Licenza</th>
+              <th scope="col">Source</th>
+              <th scope="col">Scope</th>
+              <th scope="col">Check</th>
+              <th scope="col">Licence</th>
               {(Object.keys(STAGE_LABELS) as Stage[]).map((stage) => (
                 <th scope="col" key={stage}>
                   {STAGE_LABELS[stage]}
                 </th>
               ))}
-              <th scope="col">Errore registrato</th>
+              <th scope="col">Recorded error</th>
             </tr>
           </thead>
           <tbody>
@@ -142,12 +142,12 @@ export function DataGapExplorer({ release }: { release: Release }) {
                   {order.map((candidate, index) => (
                     <td key={candidate} className="cell-state">
                       {index <= reachedIndex ? (
-                        <span className="state state--yes" aria-label="raggiunto">
-                          sì
+                        <span className="state state--yes" aria-label="reached">
+                          yes
                         </span>
                       ) : (
-                        <span className="state state--unknown" aria-label="non attestato">
-                          non attestato
+                        <span className="state state--unknown" aria-label="not attested">
+                          not attested
                         </span>
                       )}
                     </td>

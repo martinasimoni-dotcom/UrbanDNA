@@ -25,6 +25,18 @@ export const MISSING_COLOR = "#5b6472";
 export const NOT_APPLICABLE_COLOR = "#16212c";
 export const NOT_APPLICABLE_OUTLINE = "#2c3d4d";
 
+/**
+ * Outlines are drawn only when a cell is big enough on screen to have one. At low zoom
+ * thousands of 250 m cells are a few pixels wide, and their outlines and anti-aliased
+ * edges interfere (moiré). The ramp is the same fade for every outline.
+ */
+
+function fadedOpacity(max: number): ExpressionSpecification {
+  return [
+    "interpolate", ["linear"], ["zoom"], 11, 0, 13.5, max,
+  ] as unknown as ExpressionSpecification;
+}
+
 export function sourceId(descriptor: MapLayerDescriptor): string {
   return `grid-${descriptor.city_id}-${descriptor.native_support ?? "cells"}`;
 }
@@ -131,14 +143,18 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
       type: "fill",
       source,
       filter: notApplicableFilter(valueProperty),
-      paint: { "fill-color": naColor, "fill-opacity": 0.95 },
+      paint: { "fill-color": naColor, "fill-opacity": 0.95, "fill-antialias": false },
     });
     map.addLayer({
       id: ids.notApplicableLine,
       type: "line",
       source,
       filter: notApplicableFilter(valueProperty),
-      paint: { "line-color": NOT_APPLICABLE_OUTLINE, "line-width": 0.5 },
+      paint: {
+        "line-color": NOT_APPLICABLE_OUTLINE,
+        "line-width": 0.5,
+        "line-opacity": fadedOpacity(1),
+      },
     });
   } else {
     map.setFilter(ids.notApplicable, notApplicableFilter(valueProperty));
@@ -153,7 +169,7 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
       type: "fill",
       source,
       filter: missingFilter(valueProperty),
-      paint: { "fill-color": missingColor, "fill-opacity": 0.22 },
+      paint: { "fill-color": missingColor, "fill-opacity": 0.22, "fill-antialias": false },
     });
     map.addLayer({
       id: ids.missingDash,
@@ -164,7 +180,7 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
         "line-color": missingColor,
         "line-width": 0.6,
         "line-dasharray": [2, 2],
-        "line-opacity": 0.8,
+        "line-opacity": fadedOpacity(0.8),
       },
     });
   } else {
@@ -181,7 +197,9 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
       filter: hasValueFilter(valueProperty),
       paint: {
         "fill-color": colorExpression(valueProperty, legend),
-        "fill-opacity": 0.82,
+        "fill-opacity": 0.92,
+        // No anti-aliased edges: neighbouring cells would show seams and moiré.
+        "fill-antialias": false,
       },
     });
   } else {
