@@ -23,14 +23,15 @@ from typing import Any
 
 from pyproj import Transformer
 
-# Sequential scales for a black background: the lowest value is almost black, tinted
-# with the hue of the dimension, and the scale climbs to vivid colours. A light start
+# Sequential scales for a black background: the lowest value is a very dark tone of the
+# dimension's hue, still distinguishable from the black background and from
+# the flat grey of not-applicable cells, and the scale climbs to vivid colours. A light start
 # would turn a whole city into a pale block. Not the categorical palette of the
 # dimensions, which identifies and does not order.
 RAMPS: dict[str, list[str]] = {
-    "vegetation": ["#07130c", "#0f3d24", "#1b7a3d", "#33b84a", "#86e04f", "#d6ff5c"],
-    "water": ["#050e18", "#0a2c4f", "#0f60a3", "#1f96ea", "#4dd2ff", "#b9f4ff"],
-    "fragmentation": ["#0d0817", "#2b1559", "#5b2ca8", "#9a4ef2", "#d886ff", "#f7cdff"],
+    "vegetation": ["#0f2e1c", "#17572f", "#23913f", "#46c855", "#92e854", "#d9ff5e"],
+    "water": ["#0c2a45", "#0f4a7c", "#1678c2", "#2eaef0", "#6fdcff", "#c2f6ff"],
+    "fragmentation": ["#2a1850", "#47267f", "#6e38b8", "#a255f0", "#dc8dff", "#f7cdff"],
 }
 
 RAMP_BY_INDICATOR: dict[str, str] = {
@@ -93,7 +94,7 @@ def legend_for(indicator_id: str, unit: str | None, values: list[float]) -> dict
         "missing_color": "#5b6472",
         "missing_label": "Data not available",
         # A cell with no land is not missing data: it is drawn flat, not hatched.
-        "not_applicable_color": "#16212c",
+        "not_applicable_color": "#262d34",
         "not_applicable_label": "Not applicable (no land)",
     }
 

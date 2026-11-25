@@ -1,14 +1,19 @@
 /**
- * DNA Profile: dieci bande, una per dimensione.
+ * DNA Profile: one row per dimension, one tick per indicator.
  *
- * Espandendo una banda compaiono i sette indicatori con valore grezzo, unità,
- * stato O/P/M, formula, fonte e periodo. Una dimensione senza dati non mostra
- * né uno zero né una barra piena: mostra una traccia tratteggiata e il conteggio
- * degli indicatori pubblicati.
+ * A tick says how the indicator is known, and does not depend on colour alone: the three
+ * states differ in shape and each carries a text alternative.
+ *   filled      Observed
+ *   hatched     Proxy
+ *   broken line Missing (the reason is in the expanded row)
+ * Expanding a row shows the indicator details, with the reason when a value is missing.
+ * These rows are data, not decoration: the decorative drawing of the landing page is the
+ * only thing labelled "Illustrative scheme".
  */
 
+import { MISSING_REASON_LABELS } from "../data/format";
 import { categoryStatus, cellRecord, findRecord, useStore } from "../data/store";
-import type { Category, Release } from "../data/types";
+import type { Category, EvidenceType, IndicatorRecord, Release } from "../data/types";
 import { IndicatorDetail } from "./IndicatorDetail";
 
 interface Props {
@@ -26,21 +31,22 @@ export function DNAProfile({ release, cityId, areaId }: Props) {
     <section className="dna-profile" aria-labelledby="dna-profile-title">
       <h3 id="dna-profile-title">DNA Profile</h3>
       <p className="muted">
-        Ten dimensions, seven indicators each. The bands are not a score:
-        they show how many indicators have a published value and, for each one,
-        the nature of the data.
+        Ten dimensions, seven indicators each. A row is not a score: each tick
+        shows how one indicator is known.
       </p>
+      <TickKey />
       {isCell ? (
         <p className="notice notice--inline">
-          Profile of cell <code>{areaId}</code> of the{" "}
-          {release.manifest.grid.size_m} m grid. Indicators computed on other
-          supports stay at the city total and say so.
+          Profile of cell <code>{areaId}</code> of the {release.manifest.grid.size_m} m grid.
+          Indicators computed on other supports stay at the city total and say so.
         </p>
-      ) : null}
+      ) : (
+        <p className="muted">City total.</p>
+      )}
 
-      <ul className="bands">
+      <ul className="dna-rows">
         {release.catalogue.categories.map((category) => (
-          <Band
+          <DnaRow
             key={category.key}
             release={release}
             cityId={cityId}
@@ -55,7 +61,7 @@ export function DNAProfile({ release, cityId, areaId }: Props) {
   );
 }
 
-function Band({
+function DnaRow({
   release,
   cityId,
   areaId,
@@ -89,7 +95,6 @@ function Band({
 
   const status = categoryStatus(release, cityId, category, areaId, recordFor);
   const panelId = `band-panel-${category.key}`;
-  const empty = status.withValue === 0;
 
   return (
     <li className="band">
@@ -106,22 +111,27 @@ function Band({
           {category.name}
         </span>
         <span className="band__count">
-          {status.withValue}/{status.total} indicatori
-        </span>
-        <span
-          className={empty ? "band__track band__track--empty" : "band__track"}
-          role="img"
-          aria-label={
-            empty
-              ? `No indicator published for ${category.name}: data not available`
-              : `${status.withValue} of ${status.total} indicators published for ${category.name}`
-          }
-        >
-          {!empty ? (
-            <span className="band__fill" style={{ width: `${status.share * 100}%` }} />
-          ) : null}
+          {status.withValue}/{status.total} published
         </span>
       </button>
+
+      <ul className="ticks" aria-label={`Indicators of ${category.name}`}>
+        {category.indicators.map((indicator) => {
+          const record = recordFor(indicator.id);
+          const state = tickState(record);
+          return (
+            <li key={indicator.id} className="tick" title={`${indicator.id} ${indicator.name}: ${STATE_TEXT[state]}`}>
+              <TickGlyph state={state} color={category.color} uid={`${category.key}-${indicator.id}`} />
+              <span className="sr-only">
+                {indicator.id} {indicator.name}: {STATE_TEXT[state]}
+                {state === "missing" && record?.missing_reason
+                  ? `, ${MISSING_REASON_LABELS[record.missing_reason]}`
+                  : ""}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
 
       <div id={panelId} className="band__panel" hidden={!expanded}>
         <ul className="indicator-list">
@@ -141,5 +151,55 @@ function Band({
         </ul>
       </div>
     </li>
+  );
+}
+
+/** A tick is Observed or Proxy only when there is a value; anything else is Missing. */
+export function tickState(record: IndicatorRecord | null): EvidenceType {
+  return record && record.value !== null ? record.evidence_type : "missing";
+}
+
+export const STATE_TEXT: Record<EvidenceType, string> = {
+  observed: "Observed",
+  proxy: "Proxy",
+  missing: "Missing",
+};
+
+/** One tick. Shape, not colour, tells the states apart. */
+function TickGlyph({ state, color, uid }: { state: EvidenceType; color: string; uid: string }) {
+  const hatch = `hatch-${uid}`;
+  return (
+    <svg className="tick__glyph" width="14" height="26" viewBox="0 0 14 26" aria-hidden="true" focusable="false">
+      {state === "observed" ? (
+        <rect x="1" y="1" width="12" height="24" rx="2" fill={color} />
+      ) : null}
+      {state === "proxy" ? (
+        <>
+          <defs>
+            <pattern id={hatch} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="4" stroke={color} strokeWidth="1.6" />
+            </pattern>
+          </defs>
+          <rect x="1" y="1" width="12" height="24" rx="2" fill={`url(#${hatch})`} stroke={color} strokeWidth="1" />
+        </>
+      ) : null}
+      {state === "missing" ? (
+        <line x1="7" y1="1" x2="7" y2="25" stroke="var(--missing, #7b8696)" strokeWidth="2" strokeDasharray="5 4" />
+      ) : null}
+    </svg>
+  );
+}
+
+/** Key to the three tick shapes, drawn with the same glyphs. */
+function TickKey() {
+  return (
+    <ul className="tick-key" aria-label="Key to the ticks">
+      {(["observed", "proxy", "missing"] as EvidenceType[]).map((state) => (
+        <li key={state}>
+          <TickGlyph state={state} color="#c9d2de" uid={`key-${state}`} />
+          {STATE_TEXT[state]}
+        </li>
+      ))}
+    </ul>
   );
 }

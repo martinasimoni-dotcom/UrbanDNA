@@ -714,24 +714,22 @@ a {
   white-space: nowrap;
 }
 
-.band__track {
-  height: 6px;
-  border-radius: 3px;
-  background: #1b212b;
-  overflow: hidden;
-}
+.band__count { grid-column: 3; }
 
-/* Nessun dato: traccia tratteggiata vuota, non una barra piena. */
-.band__track--empty {
-  background: transparent;
-  border: 1px dashed var(--missing);
-}
+.dna-rows { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
 
-.band__fill {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
+.band__header { grid-template-columns: 10px minmax(0, 1fr) auto; }
+
+/* The ticks: one per indicator, under the row header. */
+.ticks { list-style: none; display: flex; gap: 0.45rem; margin: 0; padding: 0 0.7rem 0.6rem 1.9rem; }
+.tick { display: block; line-height: 0; }
+.tick__glyph { display: block; }
+
+.tick-key { list-style: none; display: flex; gap: 1rem; margin: 0.4rem 0 0.7rem; padding: 0; font-size: 0.78rem; color: var(--text-muted); }
+.tick-key li { display: flex; align-items: center; gap: 0.4rem; }
+.tick-key .tick__glyph { height: 16px; width: 9px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .band__panel[hidden] {
   display: none;

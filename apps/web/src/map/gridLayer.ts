@@ -22,8 +22,8 @@ import type {
 import type { LegendSpec, MapLayerDescriptor } from "../data/types";
 
 export const MISSING_COLOR = "#5b6472";
-export const NOT_APPLICABLE_COLOR = "#16212c";
-export const NOT_APPLICABLE_OUTLINE = "#2c3d4d";
+export const NOT_APPLICABLE_COLOR = "#262d34";
+export const NOT_APPLICABLE_OUTLINE = "#3b444d";
 
 /**
  * Outlines are drawn only when a cell is big enough on screen to have one. At low zoom
@@ -43,6 +43,7 @@ export function sourceId(descriptor: MapLayerDescriptor): string {
 
 export interface GridLayerIds {
   fill: string;
+  outline: string;
   missing: string;
   missingDash: string;
   notApplicable: string;
@@ -54,6 +55,7 @@ export function layerIds(descriptor: MapLayerDescriptor): GridLayerIds {
   const base = sourceId(descriptor);
   return {
     fill: `${base}-fill`,
+    outline: `${base}-outline`,
     missing: `${base}-missing`,
     missingDash: `${base}-missing-dash`,
     notApplicable: `${base}-na`,
@@ -207,6 +209,24 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
     map.setPaintProperty(ids.fill, "fill-color", colorExpression(valueProperty, legend));
   }
 
+  // A thin outline on valued cells, so a cell at 0% reads as a cell and not as background.
+  // It fades in with zoom for the same reason as the other outlines.
+  if (!map.getLayer(ids.outline)) {
+    map.addLayer({
+      id: ids.outline,
+      type: "line",
+      source,
+      filter: hasValueFilter(valueProperty),
+      paint: {
+        "line-color": "#ffffff",
+        "line-width": 0.4,
+        "line-opacity": fadedOpacity(0.16),
+      },
+    });
+  } else {
+    map.setFilter(ids.outline, hasValueFilter(valueProperty));
+  }
+
   if (!map.getLayer(ids.selected)) {
     map.addLayer({
       id: ids.selected,
@@ -231,6 +251,7 @@ export function removeGridLayer(map: MapLibreMap, descriptor: MapLayerDescriptor
   const ids = layerIds(descriptor);
   for (const id of [
     ids.selected,
+    ids.outline,
     ids.fill,
     ids.missingDash,
     ids.missing,
