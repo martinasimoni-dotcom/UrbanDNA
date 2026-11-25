@@ -130,8 +130,8 @@ accertata. Il Data Gap Explorer mostra questa catena senza fonderla.
 ## Test
 
 ```bash
-python -m pytest                 # 168 test della pipeline
-cd apps/web && npx vitest run    # 36 test del frontend
+python -m pytest                 # 216 test della pipeline
+cd apps/web && npx vitest run    # 45 test del frontend
 cd apps/web && npm run build     # typecheck + bundle
 ```
 

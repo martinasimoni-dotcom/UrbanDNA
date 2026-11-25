@@ -80,6 +80,8 @@ export interface City {
   label_point: LabelPoint;
   local_source_ids: string[];
   bbox_wgs84?: [number, number, number, number];
+  /** Box of the cells with a value. The map frames the city on this, not on the perimeter. */
+  focus_bbox_wgs84?: [number, number, number, number];
 }
 
 export interface Subseries {
@@ -227,6 +229,8 @@ export interface MapLayerDescriptor {
   features?: number;
   published_cells?: number;
   gap_cells?: number;
+  /** Cells with no land: not applicable, not drawn, not counted in the city totals. */
+  excluded_cells?: number;
   native_support?: string;
   native_resolution_m?: number;
   period?: string;
@@ -255,6 +259,12 @@ export interface CellDetails {
   fields: Record<string, string>;
   cells: Record<string, { v: number; c: number; n: number; d: number; p: number }>;
   gaps: Record<string, MissingReason>;
+}
+
+export interface CellRule {
+  id: string;
+  title: string;
+  text: string;
 }
 
 export interface Manifest {
@@ -287,6 +297,8 @@ export interface Manifest {
   missing_by_reason: Record<string, number>;
   layers: MapLayerDescriptor[];
   layers_note: string;
+  /** Rules about which cells exist, published by the pipeline and shown in the Method dialog. */
+  cell_rules?: CellRule[];
   default_indicator_id: string;
   attribution: string[];
   basemap: { configured: boolean; note: string };

@@ -19,6 +19,7 @@ import {
   removeBoundary,
 } from "../map/boundaryLayer";
 import { applyGridLayer, layerIds, removeGridLayer } from "../map/gridLayer";
+import { cityViewport } from "../map/viewport";
 import { useMapInstance } from "../map/useMapInstance";
 import { AreaInspector } from "./AreaInspector";
 import { DNAProfile } from "./DNAProfile";
@@ -59,8 +60,9 @@ export function CityMap({ release, city, onBack }: Props) {
   useEffect(() => {
     if (!map || !ready) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (city.bbox_wgs84) {
-      const [west, south, east, north] = city.bbox_wgs84;
+    const viewport = cityViewport(city);
+    if (viewport) {
+      const [west, south, east, north] = viewport;
       map.fitBounds(
         [
           [west, south],

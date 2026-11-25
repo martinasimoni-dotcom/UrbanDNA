@@ -67,3 +67,9 @@ cd apps/web && npx tsc --noEmit && npm run build && npx vitest run
   `adapters/base.py` (`MIN_INTERVAL_S`).
 - Ogni download va mostrato (URL, dimensione, licenza) e approvato prima; ogni fonte
   scaricata va in `docs/SOURCES_LOG.md` con data, dimensione e città.
+- `build` non scarica mai: legge le tile da `worldcover.cached_tiles`. I download di tile
+  passano da `download_tiles`, che li fa uno alla volta, li confronta con dimensione ed ETag del
+  listing (multiparte, parti da 8 MiB) e si ferma al primo errore.
+- Un dev server acceso su `apps/web/` blocca l'`export` su Windows: fermarlo prima.
+- Aree ufficiali che si leggono bene da qui: Idescat (API emex), IBGE SIDRA, SingStat Table
+  Builder. Non rispondono bene: IBGE Cidades (403), BPS (403), KNBS (TLS), sdp.gov.co.

@@ -74,7 +74,18 @@ def cmd_fetch(args: argparse.Namespace) -> int:
                 }
             )
             return 1
-        _print({"status": "ok", **runner()})
+        try:
+            _print({"status": "ok", **runner()})
+        except GapError as error:
+            _print(
+                {
+                    "source_id": error.source_id or args.source,
+                    "status": "gap",
+                    "missing_reason": error.reason,
+                    "detail": error.detail,
+                }
+            )
+            return 1
         return 0
 
     try:

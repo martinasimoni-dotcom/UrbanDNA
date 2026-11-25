@@ -15,7 +15,7 @@ How to read it:
 - "Licence (read)" gives the wording found on the producer's page and the day it
   was read. Where the licence was only taken from the project dossier, it says so.
 
-Last updated: 2026-11-25 · step: city perimeters from OpenStreetMap
+Last updated: 2026-11-25 · step: WorldCover tiles for all cities, cell rule
 
 ---
 
@@ -53,15 +53,15 @@ Last updated: 2026-11-25 · step: city perimeters from OpenStreetMap
 | Stored at | `data/raw/src-G02-worldcover/tiles/` |
 | Nature | Proxy (satellite classification) |
 
-### 1.3 ESA WorldCover — bucket listing (index of tile names)
+### 1.3 ESA WorldCover — bucket listing (index of tile names, sizes and ETags)
 
 | | |
 |---|---|
-| City | All (used to resolve tile URLs) |
+| City | All (used to resolve tile URLs and to verify downloads) |
 | Exact URL | https://esa-worldcover.s3.amazonaws.com/?list-type=2&prefix=v200/2021/map/&max-keys=1000 (3 pages, followed with `continuation-token`) |
 | Licence | Same product as 1.2 |
-| Cached | 2026-11-24T00:14:41Z |
-| Size | 206,846 bytes (0.2 MB) as cached JSON; 2,651 tiles listed |
+| Fetched | 2026-11-24T00:14:41Z (names only), and again 2026-11-25T20:39:19Z with size and ETag per tile |
+| Size | 611,428 bytes (0.6 MB) as cached JSON; 2,651 tiles listed |
 | Stored at | `data/interim/src-G02-worldcover/tile-listing.json` |
 
 ### 1.4 OpenStreetMap administrative relations — perimeters of ten cities
@@ -133,6 +133,70 @@ Jakarta (analysis, relation 6362934, version 102)
   version:  https://api.openstreetmap.org/api/0.6/relation/6362934.json
 ```
 
+### 1.5 ESA WorldCover 2021 v200 — tiles for all eleven cities (verified against the listing)
+
+| | |
+|---|---|
+| Cities | All eleven (tile to city mapping in the table) |
+| Used for | G01, G02, G03, G06 (land-cover indicators) |
+| Licence (read) | "The ESA WorldCover product is provided free of charge, without restriction of use." Creative Commons Attribution 4.0 International. Read on https://esa-worldcover.org/en/data-access, 2026-11-25 |
+| Attribution required | © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium |
+| How | One tile at a time, in city order, stopping at the first failure. Each file was compared with the size and ETag in the bucket listing. 13 of the 14 files were downloaded on 2026-11-25; N51E003 was already in the cache from 2026-11-24 and was checked again. All 14 passed |
+| ETag check | The listing's ETags are multipart. They were reproduced from the downloaded bytes as the MD5 of the MD5 of each 8 MiB part, which matches the listing exactly. S27W048 is a single-part file and matched by plain MD5 |
+| Stored at | `data/raw/src-G02-worldcover/tiles/`, each with a `.meta.json` and a `.verify.json` beside it |
+| Nature | Proxy (satellite classification) |
+| Total | 14 tiles, 992,795,148 bytes (992.8 MB) |
+
+| Tile | City | Downloaded (UTC) | Size (bytes) | MB | ETag check | SHA-256 |
+|---|---|---|---|---|---|---|
+| N51E003 | Rotterdam | 2026-11-24T00:15:05Z | 54,556,617 | 54.6 | ok, multipart md5, 8 MiB parts | `33190aed23427fede8bcb6b99d70aa423ba718644cf2c07453cb6ce09ff08464` |
+| N39E000 | Barcelona | 2026-11-25T20:39:57Z | 54,214,296 | 54.2 | ok, multipart md5, 8 MiB parts | `6e30666f95174faebf25815f76634300eeb53c805ac1f300a31f58bee871dca3` |
+| N48E018 | Kraków | 2026-11-25T20:40:00Z | 96,378,981 | 96.4 | ok, multipart md5, 8 MiB parts | `505f9390aa5a21ea47aa5cfa101fe0578407535355628fa8ce05c959d87191e7` |
+| S24W048 | São Paulo | 2026-11-25T20:40:05Z | 121,365,788 | 121.4 | ok, multipart md5, 8 MiB parts | `6ae0e5a620216c30dab28ffd1f4b35321b5ce0462cc72e1056174e0460c6a7d2` |
+| S27W048 | São Paulo | 2026-11-25T20:40:06Z | 5,579,591 | 5.6 | ok, md5 | `01428e8b5b1207d6f33f31cc794124a277ec97e3e6eb98542271f7e358904a90` |
+| N00E102 | Singapore | 2026-11-25T20:40:08Z | 36,505,930 | 36.5 | ok, multipart md5, 8 MiB parts | `24f5c220bc195e2d9e136666901cafad26b8e16790ac19a9a6d7016199c1bfdf` |
+| N39E018 | Tirana | 2026-11-25T20:40:10Z | 60,148,624 | 60.1 | ok, multipart md5, 8 MiB parts | `221cd99d48e0066bae1df97c3221f2fa6e02fc3e38122d8aedb9726dc20915cf` |
+| N39E021 | Skopje | 2026-11-25T20:40:13Z | 87,399,010 | 87.4 | ok, multipart md5, 8 MiB parts | `ab3f8cd2b984deb530e53100ab97ec7e4801e3a3b96ebb3bb764332bb64fcf30` |
+| N42E021 | Skopje | 2026-11-25T20:40:16Z | 84,628,979 | 84.6 | ok, multipart md5, 8 MiB parts | `abd79b6b7ded84268d43cf5fcd320e391397415c5983a677db64578efa76aa6b` |
+| N45E015 | Zagreb | 2026-11-25T20:40:21Z | 88,855,733 | 88.9 | ok, multipart md5, 8 MiB parts | `f4284dd04d616aafa0f33ac33c5e7220f174a9a48fcf859ec44570c8fc630155` |
+| N03W075 | Bogotá | 2026-11-25T20:40:25Z | 96,344,211 | 96.3 | ok, multipart md5, 8 MiB parts | `4d3c47c38880aec393cd9a994458f408ce48e5c6a7280d7dba731791dbf0eeb7` |
+| S03E036 | Nairobi | 2026-11-25T20:40:30Z | 135,162,419 | 135.2 | ok, multipart md5, 8 MiB parts | `89db764127e7d49d00247ae92a76e3f2d6147df41f7058653ba9882700cbf31d` |
+| S06E105 | Jakarta | 2026-11-25T20:40:32Z | 36,008,558 | 36.0 | ok, multipart md5, 8 MiB parts | `1e4ed09caa49f02b6888292b41e21cbf73cccaf8df77109062921c6f91de012a` |
+| S09E105 | Jakarta | 2026-11-25T20:40:35Z | 35,646,411 | 35.6 | ok, multipart md5, 8 MiB parts | `2578bd221a6817c939222c5e1cc1727f994f675483d3579c057d1e4ccb642f39` |
+
+Exact URLs:
+
+```
+N51E003 (Rotterdam), 54,556,617 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N51E003_Map.tif
+N39E000 (Barcelona), 54,214,296 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E000_Map.tif
+N48E018 (Kraków), 96,378,981 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N48E018_Map.tif
+S24W048 (São Paulo), 121,365,788 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S24W048_Map.tif
+S27W048 (São Paulo), 5,579,591 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S27W048_Map.tif
+N00E102 (Singapore), 36,505,930 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N00E102_Map.tif
+N39E018 (Tirana), 60,148,624 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E018_Map.tif
+N39E021 (Skopje), 87,399,010 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E021_Map.tif
+N42E021 (Skopje), 84,628,979 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42E021_Map.tif
+N45E015 (Zagreb), 88,855,733 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45E015_Map.tif
+N03W075 (Bogotá), 96,344,211 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N03W075_Map.tif
+S03E036 (Nairobi), 135,162,419 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S03E036_Map.tif
+S06E105 (Jakarta), 36,008,558 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S06E105_Map.tif
+S09E105 (Jakarta), 35,646,411 bytes
+  https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S09E105_Map.tif
+```
+
 ---
 
 ## 2. Consulted, no data kept (2026-11-25)
@@ -152,40 +216,43 @@ the reasoning can be checked, not because any number depends on them.
 | ESA WorldCover data access | https://esa-worldcover.org/en/data-access | Licence and required attribution text (see 1.2) |
 | Nominatim searches (metadata only, 1 request per second) | https://nominatim.openstreetmap.org/search | Resolved the OSM relation of each city and its `admin_level` |
 
+### 2.1 Official areas read for the comparison with the derived areas
+
+Only figures read on an official page are listed. A dash means nothing usable was found.
+
+| City | Value | Where it was read | What it says |
+|---|---|---|---|
+| Rotterdam | land 218.42 km², total 324.14 km² | CBS Wijk- en Buurtkaart 2024 v2 (1.1) | `oppervlakte_land_in_ha` 21842 and `oppervlakte_totaal_in_ha` 32414 |
+| Barcelona | 101.35 km² | Idescat, "El municipi en xifres", `https://api.idescat.cat/emex/v1/dades.json?id=080193&lang=en` | "Surface area", km², value `101.35,145.75,32107.98` for the municipality, its comarca and Catalonia. The response names municipality 080193 as Barcelona. No reference year in the field |
+| São Paulo | total 1,523.3 km² | IBGE SIDRA, `https://apisidra.ibge.gov.br/values/t/1301/n6/3550308/v/615/p/all` | "Área total das unidades territoriais", 1523.3, Quilômetros quadrados, year 2010 |
+| Singapore | land 744.3 km² (Dec 2025) | SingStat Table Builder, `https://tablebuilder.singstat.gov.sg/api/table/tabledata/M890151` | "Total Land Area", square kilometre: 735.2 (2023), 735.7 (2024), 744.3 (2025), as at December. Footnote: "From 2002 onwards, data are based on land owned parcels" |
+| Zagreb | 641.22 km² (2025) | City of Zagreb, one-page "Ključni podaci o Gradu Zagrebu" sheet (October 2026), listed on https://www.zagreb.hr/statistika/30 | "POVRŠINA, km2 641,22 2025." The PDF was saved by the fetch tool during a read; its URL is as reported by that read |
+
+Tried, nothing usable:
+
+- Kraków: Statistics Poland (GUS) Local Data Bank resolved the units (powiat m. Kraków
+  `011212161000`, Kraków `011212161011`) but the area variable was not identified; the city
+  pages carry no area.
+- Tirana: tirana.al and instat.gov.al pages read, no area figure.
+- Skopje: the City of Skopje site says "Скопје е распространет на 1818 км2" without naming the
+  unit or a year. The perimeter used here measures 571.78 km², so the figure belongs to a
+  different unit and is not used.
+- Bogotá: sdp.gov.co refused the connection, datosabiertos.bogota.gov.co returned HTTP 500,
+  dane.gov.co carries no area figure.
+- Nairobi: knbs.or.ke and nairobi.go.ke fail the TLS certificate check, opendata.go.ke refuses
+  the connection.
+- Jakarta: BPS pages return HTTP 403, jakarta.go.id shows no province total.
+
 ---
 
-## 3. Planned, not downloaded — waiting for approval
+## 3. Planned, not downloaded
 
-### 3.1 ESA WorldCover 2021 v200 tiles for the other ten cities (final set)
+### 3.1 GHS-POP R2023A, epoch 2020, 100 m, World Mollweide (EPSG:54009)
 
-Licence as in 1.2 (CC BY 4.0, with the required attribution text). The set was
-recomputed from the real perimeters with the same function the adapter uses. Every
-URL was resolved from the bucket listing and answered HTTP 200 to a HEAD request.
-Rotterdam's tile N51E003 is already downloaded (1.2).
-
-| Tile | City | Size | URL |
-|---|---|---|---|
-| N00E102 | Singapore | 36.5 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N00E102_Map.tif |
-| N03W075 | Bogotá | 96.3 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N03W075_Map.tif |
-| N39E000 | Barcelona | 54.2 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E000_Map.tif |
-| N39E018 | Tirana | 60.1 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E018_Map.tif |
-| N39E021 | Skopje | 87.4 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E021_Map.tif |
-| N42E021 | Skopje | 84.6 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42E021_Map.tif |
-| N45E015 | Zagreb | 88.9 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45E015_Map.tif |
-| N48E018 | Kraków | 96.4 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N48E018_Map.tif |
-| S03E036 | Nairobi | 135.2 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S03E036_Map.tif |
-| S06E105 | Jakarta | 36.0 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S06E105_Map.tif |
-| S09E105 | Jakarta | 35.6 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S09E105_Map.tif |
-| S24W048 | São Paulo | 121.4 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S24W048_Map.tif |
-| S27W048 | São Paulo | 5.6 MB | https://esa-worldcover.s3.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S27W048_Map.tif |
-
-Total: 13 tiles, 938.2 MB (938,238,531 bytes).
-
-### 3.2 GHS-POP R2023A, epoch 2020, 100 m, World Mollweide (EPSG:54009)
-
-Chosen, not yet downloaded. The file URLs are produced by the GHSL tile selector
-and are not resolved yet; they will be resolved from the page's own scripts and
-shown here with size and licence before any download.
+Chosen, not yet downloaded. The file URLs are produced by the GHSL tile selector and are
+not resolved yet; they will be resolved from the page's own scripts and shown here with
+size and licence before any download. The wizard's default epoch is 2025, a projection:
+2020 has to be selected explicitly.
 
 ---
 
@@ -207,3 +274,10 @@ shown here with size and licence before any download.
   (135,162,419 bytes, sha256 `89db764127e7d49d00247ae92a76e3f2d6147df41f7058653ba9882700cbf31d`)
   at 2026-11-25T20:27:39Z, before approval. The file was removed the same day. Tests can no
   longer reach the network (`tests/conftest.py`) and no longer read the real `data/` folders.
+- 2026-11-25 — Downloaded the thirteen remaining WorldCover tiles, one at a time and each checked
+  against the bucket listing's size and ETag (1.5). The set was the one shown and approved
+  beforehand (938.2 MB). Tile S03E036 came out with the same SHA-256 as the file downloaded by
+  mistake earlier that evening, so two independent downloads agree. The listing was fetched again
+  with sizes and ETags (1.3).
+- 2026-11-25 — Read official areas for the comparison (2.1): found for Rotterdam, Barcelona, São
+  Paulo, Singapore and Zagreb; not found for Kraków, Tirana, Skopje, Bogotá, Nairobi and Jakarta.

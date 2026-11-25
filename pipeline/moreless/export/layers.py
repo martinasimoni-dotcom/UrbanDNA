@@ -189,3 +189,31 @@ def write_cell_details(
     target = target_dir / f"{indicator_id}.json"
     target.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     return {"cells": len(cells), "gaps": len(gaps), "bytes": target.stat().st_size}
+
+
+def focus_bbox_wgs84(grid: dict[str, Any], published_ids: set[str]) -> list[float] | None:
+    """Bounding box, in WGS 84, of the cells that have a published value.
+
+    The map frames the city on this box, not on the perimeter: a perimeter that
+    includes open sea would otherwise leave the city small and off-centre on an empty
+    field. Gap cells are left out too, so a stray block of unclassified sea cannot
+    stretch the view. None when no cell is published.
+    """
+    xs: list[float] = []
+    ys: list[float] = []
+    for cell in grid["cells"]:
+        if cell["id"] in published_ids:
+            min_x, min_y, max_x, max_y = cell["bounds"]
+            xs += [min_x, max_x]
+            ys += [min_y, max_y]
+    if not xs:
+        return None
+    transformer = Transformer.from_crs(grid["analysis_crs"], "EPSG:4326", always_xy=True)
+    corners = [
+        transformer.transform(x, y)
+        for x in (min(xs), max(xs))
+        for y in (min(ys), max(ys))
+    ]
+    lons = [lon for lon, _ in corners]
+    lats = [lat for _, lat in corners]
+    return [round(min(lons), 6), round(min(lats), 6), round(max(lons), 6), round(max(lats), 6)]

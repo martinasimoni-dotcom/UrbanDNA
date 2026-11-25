@@ -7,6 +7,7 @@
  * descrittore del layer.
  */
 
+import { cellCountsSentence } from "../data/cells";
 import { formatPeriods, missingExplanation } from "../data/format";
 import type { Category, Indicator, IndicatorRecord, MapLayerDescriptor } from "../data/types";
 
@@ -62,7 +63,7 @@ export function Legend({ category, indicator, record, layer }: Props) {
               : layer.legend.basis
                 ? " with quantile breaks over the cells published in this release"
                 : ""}
-            . {layer.published_cells} cells with a value, {layer.gap_cells} without.
+            . {cellCountsSentence(layer)}
             {layer.attribution?.length ? ` Sources: ${layer.attribution.join(", ")}.` : ""}
           </p>
         </>

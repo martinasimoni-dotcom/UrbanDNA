@@ -100,7 +100,13 @@ export default function App() {
       </main>
 
       {source ? <SourceDrawer source={source} onClose={() => openSource(null)} /> : null}
-      {methodOpen ? <MethodDialog onClose={() => setMethodOpen(false)} /> : null}
+      {methodOpen ? (
+        <MethodDialog
+          onClose={() => setMethodOpen(false)}
+          cellRules={release?.manifest.cell_rules ?? []}
+          gridSizeM={release?.manifest.grid.size_m ?? 250}
+        />
+      ) : null}
     </div>
   );
 }

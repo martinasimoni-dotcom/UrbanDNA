@@ -25,7 +25,10 @@ CITY_SCOPED_ADAPTERS = {worldcover.SOURCE_ID, osm_boundary.SOURCE_ID}
 
 # Adapter that can run every configured city in one process, so a rate limit holds
 # across cities. Selected with `--city all`.
-ALL_CITIES_ADAPTERS = {osm_boundary.SOURCE_ID: osm_boundary.acquire_all}
+ALL_CITIES_ADAPTERS = {
+    osm_boundary.SOURCE_ID: osm_boundary.acquire_all,
+    worldcover.SOURCE_ID: worldcover.acquire_all,
+}
 
 __all__ = [
     "ADAPTERS",

@@ -58,9 +58,10 @@ class TestWorldCoverTile:
             "v200/2021/map/ESA_WorldCover_10m_2021_v200_N51E003_Map.tif"
             "</Key></Contents><IsTruncated>false</IsTruncated></ListBucketResult>"
         )
-        assert found == {
-            "N51E003": "v200/2021/map/ESA_WorldCover_10m_2021_v200_N51E003_Map.tif"
-        }
+        assert set(found) == {"N51E003"}
+        assert found["N51E003"]["key"] == (
+            "v200/2021/map/ESA_WorldCover_10m_2021_v200_N51E003_Map.tif"
+        )
         assert token is None
 
     def test_il_listing_troncato_porta_un_token_di_continuazione(self) -> None:

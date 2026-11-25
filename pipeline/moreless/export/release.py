@@ -31,6 +31,7 @@ from ..paths import DOCS_DIR, RELEASES_DIR, release_dir
 from ..quality import validate as validate_module
 from . import boundaries as boundaries_module
 from . import layers as layers_module
+from .rules import CELL_RULES
 
 ARTEFACTS = (
     "manifest.json",
@@ -54,6 +55,7 @@ def _write_json(path: Path, payload: Any) -> None:
 
 def build_cities_payload(
     boundaries: dict[str, dict[str, Any]] | None = None,
+    focus: dict[str, list[float]] | None = None,
 ) -> list[dict[str, Any]]:
     """Città per l'interfaccia, con lo stato reale del perimetro.
 
@@ -113,6 +115,8 @@ def build_cities_payload(
                 "provenance": "centroid_of_analysis_geometry",
             }
             entry["bbox_wgs84"] = [round(value, 6) for value in aoi.bbox_wgs84]
+            if focus and city["id"] in focus:
+                entry["focus_bbox_wgs84"] = focus[city["id"]]
 
             published = (boundaries or {}).get(city["id"])
             if published is not None:
@@ -329,6 +333,16 @@ def write_bundle_artefacts(
             target=grid_path, grid=grid, series=series
         )
 
+        analysed = qa["cells_published"] + qa["cells_gap"]
+        if grid_stats["features"] != analysed or (
+            qa["cells_with_aoi"] != analysed + qa["cells_excluded_no_land"]
+        ):
+            raise RuntimeError(
+                f"{city_id}: cell counts do not add up: {grid_stats['features']} drawn, "
+                f"{qa['cells_published']} published, {qa['cells_gap']} gap, "
+                f"{qa['cells_excluded_no_land']} excluded, {qa['cells_with_aoi']} total"
+            )
+
         attribution = boundaries_module.attribution_texts(
             sorted(
                 {
@@ -393,6 +407,10 @@ def write_bundle_artefacts(
                     "features": grid_stats["features"],
                     "published_cells": len(series[indicator_id]),
                     "gap_cells": len(gaps[indicator_id]),
+                    "excluded_cells": qa["cells_excluded_no_land"],
+                    "focus_bbox_wgs84": layers_module.focus_bbox_wgs84(
+                        grid, set(series[indicator_id])
+                    ),
                     "native_support": f"grid_{grid['size_m']}m",
                     "native_resolution_m": city_record["native_resolution_m"],
                     "period": city_record["period"],
@@ -456,8 +474,12 @@ def build_manifest(
             "indicators_implemented": len(registry.implemented()),
             "layers": len(descriptors),
             "published_cells": sum(entry["published_cells"] for entry in descriptors),
+            "excluded_cells": sum(
+                bundle["qa"].get("cells_excluded_no_land", 0) for bundle in bundles
+            ),
         },
         "missing_by_reason": dict(sorted(missing_by_reason.items())),
+        "cell_rules": CELL_RULES,
         "layers": descriptors,
         "layers_note": (
             "Nessun layer pubblicato per questo indicatore in questa città: la "
@@ -477,13 +499,23 @@ def build_manifest(
                 for key in (
                     "aoi_area_km2",
                     "rasterised_aoi_km2",
+                    "analysed_support_km2",
+                    "excluded_support_km2",
                     "derived_land_km2",
+                    "derived_water_km2",
+                    "derived_water_whole_perimeter_km2",
                     "official_land_km2",
                     "land_delta_percent",
                     "coverage_fraction",
                     "coverage_threshold",
+                    "min_aoi_pixels",
                     "cells_with_aoi",
                     "cells_published",
+                    "cells_excluded_no_land",
+                    "cells_gap",
+                    "gap_reasons",
+                    "city_vegetation_patches",
+                    "city_g03_without_exclusion_percent",
                     "class_shares_percent",
                 )
                 if key in bundle["qa"]
@@ -578,7 +610,12 @@ def build_release(release_id: str = "draft", *, activate: bool = True) -> dict[s
     manifest["counts"]["boundaries"] = len(published_boundaries)
 
     _write_json(staging / "manifest.json", manifest)
-    _write_json(staging / "cities.json", build_cities_payload(published_boundaries))
+    focus = {
+        entry["city_id"]: entry["focus_bbox_wgs84"]
+        for entry in descriptors
+        if entry.get("focus_bbox_wgs84")
+    }
+    _write_json(staging / "cities.json", build_cities_payload(published_boundaries, focus))
     _write_json(staging / "indicators.json", build_indicators_payload())
     _write_json(staging / "sources.json", build_sources_payload())
     _write_json(staging / "records.json", record_list)

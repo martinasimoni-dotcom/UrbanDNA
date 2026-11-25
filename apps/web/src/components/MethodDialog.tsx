@@ -3,12 +3,16 @@
  */
 
 import { useEffect, useRef } from "react";
+import type { CellRule } from "../data/types";
 
 interface Props {
   onClose: () => void;
+  /** Published by the pipeline in the manifest, so this text is the rule that was applied. */
+  cellRules?: CellRule[];
+  gridSizeM?: number;
 }
 
-export function MethodDialog({ onClose }: Props) {
+export function MethodDialog({ onClose, cellRules = [], gridSizeM = 250 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,6 +56,22 @@ export function MethodDialog({ onClose }: Props) {
           their native statistical units and are never transferred to buildings as if
           they were measured there.
         </p>
+        {cellRules.length > 0 ? (
+          <section aria-labelledby="method-cells">
+            <h3 id="method-cells">Cells and open water</h3>
+            <p>
+              Cells are squares of {gridSizeM} m. Three kinds are kept apart: cells with a value,
+              cells with missing data, and cells that are not applicable.
+            </p>
+            <ul className="dialog__rules">
+              {cellRules.map((rule) => (
+                <li key={rule.id}>
+                  <strong>{rule.title}.</strong> {rule.text}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <p className="dialog__small">
           Full methodology: <code>docs/methodology.md</code> in the repository.
         </p>
