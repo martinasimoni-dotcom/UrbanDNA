@@ -57,6 +57,7 @@ sources:
     auth_required: false
     license: CC BY 4.0
     license_status: V
+    attribution_text: "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium"
     format: COG
     crs: EPSG:4326
     native_resolution_m: 10
@@ -219,6 +220,35 @@ sources:
       presenti, `frequencies` e `pathways` alimentano T02–T07. I valori
       sconosciuti e le regole di ereditarietà per l'accessibilità si
       interpretano secondo lo standard: un flag assente non diventa "no".
+
+  - source_id: src-G10-osm-admin-boundaries
+    ref: G10
+    scope: global
+    producer: OpenStreetMap contributors, served by Nominatim
+    landing_url: https://nominatim.openstreetmap.org/ui/search.html
+    documentation_urls:
+      - https://nominatim.org/release-docs/latest/api/Lookup/
+      - https://www.openstreetmap.org/copyright
+    resource_url: null
+    resource_kind: per_relation_lookup
+    verification_status: R
+    auth_required: false
+    license: ODbL 1.0
+    license_status: V
+    license_url: https://opendatacommons.org/licenses/odbl/1-0/
+    attribution_text: "© OpenStreetMap contributors"
+    format: GeoJSON
+    native_support: administrative boundary relation
+    redistribution: share_alike
+    notes: >
+      City perimeters for the nine cities without an official boundary acquired
+      from the producer. One lookup per relation, plus the OSM API call that
+      records the relation version and timestamp. Each relation id was resolved
+      from OpenStreetMap itself and is confirmed by its admin_level and wikidata
+      tags, not by its name. The geometry is Proxy: community-mapped, not the
+      official producer. ODbL share-alike applies to the published boundary files.
+      Rate limit: one request per second and a User-Agent that identifies the app,
+      as the Nominatim usage policy asks.
 
   # ------------------------------------------------------------------ locali ---
   - source_id: src-L01-cbs-wijk-buurt

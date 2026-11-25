@@ -1,6 +1,6 @@
 {
   "release_id": "draft",
-  "built_at": "2026-11-24T00:32:13+00:00",
+  "built_at": "2026-11-25T20:28:53+00:00",
   "method_version": "1.0.0",
   "grid": {
     "version": "grid-1.0.0",
@@ -31,7 +31,17 @@
     "jakarta"
   ],
   "cities_with_boundary": [
-    "rotterdam"
+    "barcelona",
+    "bogota",
+    "jakarta",
+    "krakow",
+    "nairobi",
+    "rotterdam",
+    "sao-paulo",
+    "singapore",
+    "skopje",
+    "tirana",
+    "zagreb"
   ],
   "counts": {
     "cities": 11,
@@ -43,7 +53,8 @@
     "indicators_implemented": 4,
     "layers": 4,
     "published_cells": 18562,
-    "records_replaced_by_compute": 4
+    "records_replaced_by_compute": 4,
+    "boundaries": 11
   },
   "missing_by_reason": {
     "access_blocked": 19,
@@ -68,8 +79,8 @@
       "period": "2021",
       "unit": "%",
       "attribution": [
-        "src-G02-worldcover",
-        "src-L17-cbs-wijkbuurtkaart-2024"
+        "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+        "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster"
       ],
       "legend": {
         "kind": "sequential",
@@ -127,8 +138,8 @@
       "period": "2021",
       "unit": "%",
       "attribution": [
-        "src-G02-worldcover",
-        "src-L17-cbs-wijkbuurtkaart-2024"
+        "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+        "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster"
       ],
       "legend": {
         "kind": "sequential",
@@ -186,8 +197,8 @@
       "period": "2021",
       "unit": "%",
       "attribution": [
-        "src-G02-worldcover",
-        "src-L17-cbs-wijkbuurtkaart-2024"
+        "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+        "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster"
       ],
       "legend": {
         "kind": "sequential",
@@ -245,8 +256,8 @@
       "period": "2021",
       "unit": "patch/km²",
       "attribution": [
-        "src-G02-worldcover",
-        "src-L17-cbs-wijkbuurtkaart-2024"
+        "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+        "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster"
       ],
       "legend": {
         "kind": "sequential",
@@ -313,8 +324,9 @@
   },
   "default_indicator_id": "G01",
   "attribution": [
-    "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster — confine amministrativo",
-    "ESA WorldCover 2021 v200 (CC BY 4.0) — copertura del suolo"
+    "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+    "© OpenStreetMap contributors",
+    "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster"
   ],
   "basemap": {
     "configured": false,

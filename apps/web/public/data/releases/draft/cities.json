@@ -33,7 +33,13 @@
       "analysis_perimeter_rule": "solo le parti statistiche; l'acqua esterna ha ogni attributo soppresso dal produttore e non entra nei denominatori",
       "a_land_note": "oppervlakte_land_in_ha è la superficie terrestre ufficiale e NON coincide con l'area del perimetro di analisi, che comprende le acque interne. A_land degli indicatori si deriva dalla classificazione del suolo e si confronta con questo valore.",
       "mass_balance_delta_ha": 0.4102388335959404,
-      "acquired_at": "2026-11-24T00:12:38+00:00"
+      "acquired_at": "2026-11-24T00:12:38+00:00",
+      "boundary_url": "data/releases/draft/boundaries/rotterdam.geojson",
+      "boundary_license": "Pubblicazione della geometria digitale consentita citando CBS e Kadaster come fonti",
+      "boundary_attribution": [
+        "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
     "center": {
       "lon": 4.304552,
@@ -71,17 +77,36 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "administrative_municipality",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "not_sourced",
+      "kind": "osm_admin_level_8",
+      "official_boundary": "src-G10-osm-admin-boundaries",
+      "boundary_version": "osm:relation/347950@v126",
+      "missing_reason": null,
       "includes_islands": null,
       "note": "Il comune di Barcelona non equivale all'area metropolitana né alla comarca; districtes e barris sono le unità statistiche native.",
       "candidate_source_ids": [
+        "src-G10-osm-admin-boundaries",
         "src-L02-gencat-lloguers"
-      ]
+      ],
+      "evidence_type": "proxy",
+      "analysis_area_km2": 101.266,
+      "admin_area_km2": 101.266,
+      "official_areas_ha": {},
+      "analysis_perimeter_rule": "the OSM administrative relation, whole",
+      "a_land_note": "Total area of the perimeter is not land area. A_land is derived from the land cover classification, as for Rotterdam; it is filled once the raster is acquired.",
+      "mass_balance_delta_ha": null,
+      "acquired_at": "2026-11-25T20:25:30+00:00",
+      "boundary_url": "data/releases/draft/boundaries/barcelona.geojson",
+      "boundary_license": "ODbL 1.0",
+      "boundary_attribution": [
+        "© OpenStreetMap contributors"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
-    "center": null,
+    "center": {
+      "lon": 2.151003,
+      "lat": 41.39979,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": 2.1734,
       "lat": 41.3851,
@@ -90,6 +115,12 @@
     },
     "local_source_ids": [
       "src-L02-gencat-lloguers"
+    ],
+    "bbox_wgs84": [
+      2.054064,
+      41.316123,
+      2.227647,
+      41.468244
     ]
   },
   {
@@ -105,17 +136,36 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "administrative_city",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "not_sourced",
+      "kind": "osm_admin_level_7",
+      "official_boundary": "src-G10-osm-admin-boundaries",
+      "boundary_version": "osm:relation/2768921@v112",
+      "missing_reason": null,
       "includes_islands": null,
       "note": "Il collegamento MSIP è un percorso di ricerca, non disponibilità accertata.",
       "candidate_source_ids": [
+        "src-G10-osm-admin-boundaries",
         "src-L03-krakow-cas"
-      ]
+      ],
+      "evidence_type": "proxy",
+      "analysis_area_km2": 326.433,
+      "admin_area_km2": 326.433,
+      "official_areas_ha": {},
+      "analysis_perimeter_rule": "the OSM administrative relation, whole",
+      "a_land_note": "Total area of the perimeter is not land area. A_land is derived from the land cover classification, as for Rotterdam; it is filled once the raster is acquired.",
+      "mass_balance_delta_ha": null,
+      "acquired_at": "2026-11-25T20:25:31+00:00",
+      "boundary_url": "data/releases/draft/boundaries/krakow.geojson",
+      "boundary_license": "ODbL 1.0",
+      "boundary_attribution": [
+        "© OpenStreetMap contributors"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
-    "center": null,
+    "center": {
+      "lon": 19.985016,
+      "lat": 50.053184,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": 19.945,
       "lat": 50.0647,
@@ -124,6 +174,12 @@
     },
     "local_source_ids": [
       "src-L03-krakow-cas"
+    ],
+    "bbox_wgs84": [
+      19.791531,
+      49.968903,
+      20.219114,
+      50.123206
     ]
   },
   {
@@ -139,18 +195,37 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "administrative_municipality",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "access_blocked",
+      "kind": "osm_admin_level_8",
+      "official_boundary": "src-G10-osm-admin-boundaries",
+      "boundary_version": "osm:relation/298285@v148",
+      "missing_reason": null,
       "includes_islands": null,
       "note": "Il município de São Paulo non equivale alla Região Metropolitana: i due perimetri non vanno mescolati nei denominatori.",
       "candidate_source_ids": [
+        "src-G10-osm-admin-boundaries",
         "src-L04-ibge-censo-2022",
         "src-L05-geosampa"
-      ]
+      ],
+      "evidence_type": "proxy",
+      "analysis_area_km2": 1524.081,
+      "admin_area_km2": 1524.081,
+      "official_areas_ha": {},
+      "analysis_perimeter_rule": "the OSM administrative relation, whole",
+      "a_land_note": "Total area of the perimeter is not land area. A_land is derived from the land cover classification, as for Rotterdam; it is filled once the raster is acquired.",
+      "mass_balance_delta_ha": null,
+      "acquired_at": "2026-11-25T20:25:33+00:00",
+      "boundary_url": "data/releases/draft/boundaries/sao-paulo.geojson",
+      "boundary_license": "ODbL 1.0",
+      "boundary_attribution": [
+        "© OpenStreetMap contributors"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
-    "center": null,
+    "center": {
+      "lon": -46.648289,
+      "lat": -23.650356,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": -46.6333,
       "lat": -23.5505,
@@ -160,6 +235,12 @@
     "local_source_ids": [
       "src-L04-ibge-censo-2022",
       "src-L05-geosampa"
+    ],
+    "bbox_wgs84": [
+      -46.834618,
+      -24.00713,
+      -46.363608,
+      -23.359487
     ]
   },
   {
@@ -175,18 +256,37 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "city_state_national",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "not_sourced",
+      "kind": "osm_admin_level_2",
+      "official_boundary": "src-G10-osm-admin-boundaries",
+      "boundary_version": "osm:relation/536780@v78",
+      "missing_reason": null,
       "includes_islands": null,
       "note": "Città Stato: il perimetro amministrativo coincide con quello nazionale e va dichiarato come tale nei confronti con città comunali.",
       "candidate_source_ids": [
+        "src-G10-osm-admin-boundaries",
         "src-L06-hdb-resale",
         "src-L07-lta-datamall"
-      ]
+      ],
+      "evidence_type": "proxy",
+      "analysis_area_km2": 1662.452,
+      "admin_area_km2": 1662.452,
+      "official_areas_ha": {},
+      "analysis_perimeter_rule": "the OSM administrative relation, whole",
+      "a_land_note": "Total area of the perimeter is not land area. A_land is derived from the land cover classification, as for Rotterdam; it is filled once the raster is acquired.",
+      "mass_balance_delta_ha": null,
+      "acquired_at": "2026-11-25T20:25:34+00:00",
+      "boundary_url": "data/releases/draft/boundaries/singapore.geojson",
+      "boundary_license": "ODbL 1.0",
+      "boundary_attribution": [
+        "© OpenStreetMap contributors"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
-    "center": null,
+    "center": {
+      "lon": 103.912497,
+      "lat": 1.327186,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": 103.8198,
       "lat": 1.3521,
@@ -196,6 +296,12 @@
     "local_source_ids": [
       "src-L06-hdb-resale",
       "src-L07-lta-datamall"
+    ],
+    "bbox_wgs84": [
+      103.565586,
+      1.126607,
+      104.571257,
+      1.514291
     ]
   },
   {
@@ -211,17 +317,36 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "administrative_municipality",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "not_sourced",
+      "kind": "osm_admin_level_7",
+      "official_boundary": "src-G10-osm-admin-boundaries",
+      "boundary_version": "osm:relation/1250113@v31",
+      "missing_reason": null,
       "includes_islands": null,
       "note": "Il municipio (bashkia) di Tirana non equivale alla prefettura (qarku): i dati di prefettura non si usano come dati di quartiere.",
       "candidate_source_ids": [
+        "src-G10-osm-admin-boundaries",
         "src-L08-instat-cens-2023"
-      ]
+      ],
+      "evidence_type": "proxy",
+      "analysis_area_km2": 1094.583,
+      "admin_area_km2": 1094.583,
+      "official_areas_ha": {},
+      "analysis_perimeter_rule": "the OSM administrative relation, whole",
+      "a_land_note": "Total area of the perimeter is not land area. A_land is derived from the land cover classification, as for Rotterdam; it is filled once the raster is acquired.",
+      "mass_balance_delta_ha": null,
+      "acquired_at": "2026-11-25T20:25:35+00:00",
+      "boundary_url": "data/releases/draft/boundaries/tirana.geojson",
+      "boundary_license": "ODbL 1.0",
+      "boundary_attribution": [
+        "© OpenStreetMap contributors"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
-    "center": null,
+    "center": {
+      "lon": 19.880628,
+      "lat": 41.306326,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": 19.8187,
       "lat": 41.3275,
@@ -230,6 +355,12 @@
     },
     "local_source_ids": [
       "src-L08-instat-cens-2023"
+    ],
+    "bbox_wgs84": [
+      19.589446,
+      41.113869,
+      20.238002,
+      41.517884
     ]
   },
   {
@@ -245,17 +376,36 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "administrative_city_of_ten_municipalities",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "not_sourced",
+      "kind": "osm_admin_level_6",
+      "official_boundary": "src-G10-osm-admin-boundaries",
+      "boundary_version": "osm:relation/2439740@v65",
+      "missing_reason": null,
       "includes_islands": null,
       "note": "La Città di Skopje comprende dieci municipalità e non equivale alla regione statistica. Nelle somme non aggiungere il totale \"City of Skopje\" ai dieci comuni: sarebbe un doppio conteggio.",
       "candidate_source_ids": [
+        "src-G10-osm-admin-boundaries",
         "src-L09-makstat-dwellings"
-      ]
+      ],
+      "evidence_type": "proxy",
+      "analysis_area_km2": 571.773,
+      "admin_area_km2": 571.773,
+      "official_areas_ha": {},
+      "analysis_perimeter_rule": "the OSM administrative relation, whole",
+      "a_land_note": "Total area of the perimeter is not land area. A_land is derived from the land cover classification, as for Rotterdam; it is filled once the raster is acquired.",
+      "mass_balance_delta_ha": null,
+      "acquired_at": "2026-11-25T20:25:36+00:00",
+      "boundary_url": "data/releases/draft/boundaries/skopje.geojson",
+      "boundary_license": "ODbL 1.0",
+      "boundary_attribution": [
+        "© OpenStreetMap contributors"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
-    "center": null,
+    "center": {
+      "lon": 21.365737,
+      "lat": 42.017915,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": 21.428,
       "lat": 41.9981,
@@ -264,6 +414,12 @@
     },
     "local_source_ids": [
       "src-L09-makstat-dwellings"
+    ],
+    "bbox_wgs84": [
+      21.149611,
+      41.894288,
+      21.592105,
+      42.157235
     ]
   },
   {
@@ -279,18 +435,37 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "administrative_city",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "not_sourced",
+      "kind": "osm_admin_level_4",
+      "official_boundary": "src-G10-osm-admin-boundaries",
+      "boundary_version": "osm:relation/226224@v144",
+      "missing_reason": null,
       "includes_islands": null,
       "note": null,
       "candidate_source_ids": [
+        "src-G10-osm-admin-boundaries",
         "src-L10-zagreb-zet-stops",
         "src-L11-zagreb-vrtici"
-      ]
+      ],
+      "evidence_type": "proxy",
+      "analysis_area_km2": 641.131,
+      "admin_area_km2": 641.131,
+      "official_areas_ha": {},
+      "analysis_perimeter_rule": "the OSM administrative relation, whole",
+      "a_land_note": "Total area of the perimeter is not land area. A_land is derived from the land cover classification, as for Rotterdam; it is filled once the raster is acquired.",
+      "mass_balance_delta_ha": null,
+      "acquired_at": "2026-11-25T20:25:36+00:00",
+      "boundary_url": "data/releases/draft/boundaries/zagreb.geojson",
+      "boundary_license": "ODbL 1.0",
+      "boundary_attribution": [
+        "© OpenStreetMap contributors"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
-    "center": null,
+    "center": {
+      "lon": 15.99983,
+      "lat": 45.809856,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": 15.9819,
       "lat": 45.815,
@@ -300,6 +475,12 @@
     "local_source_ids": [
       "src-L10-zagreb-zet-stops",
       "src-L11-zagreb-vrtici"
+    ],
+    "bbox_wgs84": [
+      15.774433,
+      45.613162,
+      16.238937,
+      45.969485
     ]
   },
   {
@@ -315,18 +496,37 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "administrative_district",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "access_blocked",
+      "kind": "osm_admin_level_7_urban_part_of_district",
+      "official_boundary": "src-G10-osm-admin-boundaries",
+      "boundary_version": "osm:relation/7426387@v128",
+      "missing_reason": null,
       "includes_islands": null,
       "note": "Bogotá D.C. include area rurale: distinguere il suolo urbano dal perimetro distrettuale.",
       "candidate_source_ids": [
+        "src-G10-osm-admin-boundaries",
         "src-L12-dadep-espacio-publico",
         "src-L13-dane-cnpv-2018"
-      ]
+      ],
+      "evidence_type": "proxy",
+      "analysis_area_km2": 393.399,
+      "admin_area_km2": 1630.092,
+      "official_areas_ha": {},
+      "analysis_perimeter_rule": "the urban part of the Distrito Capital; the district stays the administrative perimeter",
+      "a_land_note": "Total area of the perimeter is not land area. A_land is derived from the land cover classification, as for Rotterdam; it is filled once the raster is acquired.",
+      "mass_balance_delta_ha": null,
+      "acquired_at": "2026-11-25T20:25:39+00:00",
+      "boundary_url": "data/releases/draft/boundaries/bogota.geojson",
+      "boundary_license": "ODbL 1.0",
+      "boundary_attribution": [
+        "© OpenStreetMap contributors"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
-    "center": null,
+    "center": {
+      "lon": -74.106681,
+      "lat": 4.654205,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": -74.0721,
       "lat": 4.711,
@@ -336,6 +536,12 @@
     "local_source_ids": [
       "src-L12-dadep-espacio-publico",
       "src-L13-dane-cnpv-2018"
+    ],
+    "bbox_wgs84": [
+      -74.223684,
+      4.465709,
+      -74.009898,
+      4.833193
     ]
   },
   {
@@ -351,17 +557,36 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "administrative_county",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "access_blocked",
+      "kind": "osm_admin_level_4",
+      "official_boundary": "src-G10-osm-admin-boundaries",
+      "boundary_version": "osm:relation/3492709@v56",
+      "missing_reason": null,
       "includes_islands": null,
       "note": "I servizi e gli insediamenti informali non sono necessariamente rappresentati in OSM: la copertura va dichiarata per sub-area.",
       "candidate_source_ids": [
+        "src-G10-osm-admin-boundaries",
         "src-L14-knbs-census-2019"
-      ]
+      ],
+      "evidence_type": "proxy",
+      "analysis_area_km2": 695.937,
+      "admin_area_km2": 695.937,
+      "official_areas_ha": {},
+      "analysis_perimeter_rule": "the OSM administrative relation, whole",
+      "a_land_note": "Total area of the perimeter is not land area. A_land is derived from the land cover classification, as for Rotterdam; it is filled once the raster is acquired.",
+      "mass_balance_delta_ha": null,
+      "acquired_at": "2026-11-25T20:25:40+00:00",
+      "boundary_url": "data/releases/draft/boundaries/nairobi.geojson",
+      "boundary_license": "ODbL 1.0",
+      "boundary_attribution": [
+        "© OpenStreetMap contributors"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
-    "center": null,
+    "center": {
+      "lon": 36.86687,
+      "lat": -1.293055,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": 36.8219,
       "lat": -1.2921,
@@ -370,6 +595,12 @@
     },
     "local_source_ids": [
       "src-L14-knbs-census-2019"
+    ],
+    "bbox_wgs84": [
+      36.66458,
+      -1.444595,
+      37.104946,
+      -1.160822
     ]
   },
   {
@@ -385,18 +616,37 @@
       "verification_status": "N"
     },
     "perimeter": {
-      "kind": "administrative_province_dki",
-      "official_boundary": null,
-      "boundary_version": null,
-      "missing_reason": "access_blocked",
+      "kind": "osm_admin_level_4",
+      "official_boundary": "src-G10-osm-admin-boundaries",
+      "boundary_version": "osm:relation/6362934@v102",
+      "missing_reason": null,
       "includes_islands": "unknown",
       "note": "Il perimetro deve dichiarare se comprende le Kepulauan Seribu. La fonte L16 descrive solo Jakarta Pusat e non si estende alle altre kota.",
       "candidate_source_ids": [
+        "src-G10-osm-admin-boundaries",
         "src-L15-bps-dki-population",
         "src-L16-satudata-kependudukan"
-      ]
+      ],
+      "evidence_type": "proxy",
+      "analysis_area_km2": 6589.562,
+      "admin_area_km2": 6589.562,
+      "official_areas_ha": {},
+      "analysis_perimeter_rule": "the OSM administrative relation, whole",
+      "a_land_note": "Total area of the perimeter is not land area. A_land is derived from the land cover classification, as for Rotterdam; it is filled once the raster is acquired.",
+      "mass_balance_delta_ha": null,
+      "acquired_at": "2026-11-25T20:25:41+00:00",
+      "boundary_url": "data/releases/draft/boundaries/jakarta.geojson",
+      "boundary_license": "ODbL 1.0",
+      "boundary_attribution": [
+        "© OpenStreetMap contributors"
+      ],
+      "boundary_display_simplification_m": 10.0
     },
-    "center": null,
+    "center": {
+      "lon": 106.682018,
+      "lat": -5.628238,
+      "provenance": "centroid_of_analysis_geometry"
+    },
     "label_point": {
       "lon": 106.8451,
       "lat": -6.2088,
@@ -406,6 +656,12 @@
     "local_source_ids": [
       "src-L15-bps-dki-population",
       "src-L16-satudata-kependudukan"
+    ],
+    "bbox_wgs84": [
+      106.316754,
+      -6.376289,
+      106.969995,
+      -4.999004
     ]
   }
 ]

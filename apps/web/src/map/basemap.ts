@@ -38,7 +38,12 @@ export const BUILTIN_STYLE: StyleSpecification = {
       id: "land-fill",
       type: "fill",
       source: "land",
-      paint: { "fill-color": "#05080a" },
+      // The 110 m coastline is only meaningful at world scale. At city zoom its long
+      // straight segments read as a boundary, so it fades out between zoom 5 and 8.
+      paint: {
+        "fill-color": "#05080a",
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], 5, 1, 8, 0],
+      },
     },
     {
       id: "land-line",
@@ -47,6 +52,7 @@ export const BUILTIN_STYLE: StyleSpecification = {
       paint: {
         "line-color": "#56636a",
         "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.6, 8, 1.2],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 1, 8, 0],
       },
     },
   ],

@@ -8,12 +8,16 @@ version = "1.0.0"
 description = "The Moreless City — pipeline riproducibile per Urban DNA"
 requires-python = ">=3.11"
 # Il nucleo della pipeline (registro fonti, contratto dati, export, validazione)
-# gira con queste sole dipendenze, così l'audit e la release sono riproducibili
-# senza installare lo stack geospaziale.
+# gira con queste dipendenze. Servono anche shapely e pyproj perche export legge i
+# perimetri acquisiti; il calcolo sui raster richiede in piu l'extra `geo`.
 dependencies = [
   "PyYAML==6.0.3",
   "jsonschema==4.23.0",
   "pydantic==2.9.2",
+  # export reads the acquired perimeters and writes the boundary files, so the
+  # geometry libraries are core. Only raster work (rasterio, numpy) stays optional.
+  "shapely>=2.0",
+  "pyproj>=3.6",
 ]
 
 [project.optional-dependencies]
@@ -22,8 +26,6 @@ dependencies = [
 # sono vincoli minimi, non versioni verificate su questo repository.
 geo = [
   "geopandas>=1.0",
-  "shapely>=2.0",
-  "pyproj>=3.6",
   "rasterio>=1.3",
   "xarray>=2024.0",
   "pandas>=2.2",

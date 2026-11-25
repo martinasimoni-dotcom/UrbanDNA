@@ -27,10 +27,10 @@ Controllo esterno: la superficie terrestre derivata dalla classificazione è
 ## Avvio rapido
 
 ```bash
-# 1. Pipeline. Lo stack geospaziale serve solo per il calcolo degli indicatori:
-#    audit, export e validate girano anche senza.
+# 1. Pipeline. shapely e pyproj sono nel nucleo (export legge i perimetri);
+#    rasterio serve solo a `build`, che legge i raster.
 pip install -e ".[dev]"
-pip install rasterio pyproj                 # necessari per `build`
+pip install rasterio                        # necessario solo per `build`
 
 cd pipeline
 python -m moreless audit --all-cities       # scrive docs/source-audit.csv
@@ -130,8 +130,8 @@ accertata. Il Data Gap Explorer mostra questa catena senza fonderla.
 ## Test
 
 ```bash
-python -m pytest                 # 131 test della pipeline
-cd apps/web && npx vitest run    # 27 test del frontend
+python -m pytest                 # 168 test della pipeline
+cd apps/web && npx vitest run    # 36 test del frontend
 cd apps/web && npm run build     # typecheck + bundle
 ```
 

@@ -36,8 +36,14 @@ class TestWorldCoverTile:
         with pytest.raises(ValueError):
             worldcover.tiles_for_bbox((10.0, 10.0, 9.0, 11.0))
 
-    def test_senza_aoi_dichiara_la_lacuna_invece_di_scaricare(self) -> None:
-        # Nairobi non ha un perimetro acquisito: non si indovina un AOI.
+    def test_senza_aoi_dichiara_la_lacuna_invece_di_scaricare(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Una cartella AOI vuota: nessuna città ha un perimetro. Il test non dipende
+        # dai perimetri realmente acquisiti, che cambiano e che farebbero scaricare.
+        from moreless.geometry import aoi as aoi_module
+
+        monkeypatch.setattr(aoi_module, "AOI_DIR", tmp_path / "aoi")
         with pytest.raises(base.GapError) as error:
             worldcover.acquire("nairobi")
         assert error.value.reason == "incompatible_geography"

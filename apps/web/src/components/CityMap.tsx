@@ -11,6 +11,13 @@ import { useEffect, useRef, useState } from "react";
 import type { MapGeoJSONFeature } from "maplibre-gl";
 import { findIndicator, findLayer, findRecord, useStore } from "../data/store";
 import type { City, Release } from "../data/types";
+import {
+  addBoundary,
+  boundaryCaption,
+  boundaryState,
+  raiseBoundary,
+  removeBoundary,
+} from "../map/boundaryLayer";
 import { applyGridLayer, layerIds, removeGridLayer } from "../map/gridLayer";
 import { useMapInstance } from "../map/useMapInstance";
 import { AreaInspector } from "./AreaInspector";
@@ -45,6 +52,7 @@ export function CityMap({ release, city, onBack }: Props) {
   });
 
   const activeLayer = findLayer(release, city.id, indicatorId);
+  const boundary = boundaryState(city);
 
   // Inquadratura: il bbox dell'AOI quando il perimetro è stato acquisito,
   // altrimenti il punto di etichetta proxy, senza finta precisione.
@@ -66,6 +74,14 @@ export function CityMap({ release, city, onBack }: Props) {
     }
   }, [map, ready, city]);
 
+  // City boundary. Added once per city and removed when the city changes, so it
+  // is not reloaded every time the indicator does.
+  useEffect(() => {
+    if (!map || !ready) return;
+    addBoundary(map, city);
+    return () => removeBoundary(map, city.id);
+  }, [map, ready, city]);
+
   // Layer dell'indicatore attivo. Il descrittore e la sua URL arrivano dal
   // manifest: il frontend non costruisce percorsi di artefatti.
   useEffect(() => {
@@ -80,6 +96,13 @@ export function CityMap({ release, city, onBack }: Props) {
       if (map.getStyle()) removeGridLayer(map, activeLayer);
     };
   }, [map, ready, activeLayer, areaId]);
+
+  // Declared after the grid effect on purpose: effects run in order, so the
+  // boundary is raised above the cells each time the grid is redrawn.
+  useEffect(() => {
+    if (!map || !ready) return;
+    raiseBoundary(map, city.id);
+  }, [map, ready, city.id, activeLayer, areaId]);
 
   // Clic su una cella: aggiorna la selezione, anche quando la cella è una
   // lacuna, perché il motivo della lacuna è parte del risultato.
@@ -193,12 +216,24 @@ export function CityMap({ release, city, onBack }: Props) {
           </div>
 
           <div className="city__bottomleft">
-            {!city.perimeter.official_boundary ? (
-              <p className="notice notice--inline">
-                Boundary not drawn: the official administrative boundary is not acquired (
-                {city.perimeter.missing_reason}). A bounding box is not the city, so none is shown.
+            {boundary.drawn ? (
+              <p className="boundary-key" title={boundaryCaption(boundary)}>
+                <svg width="26" height="8" aria-hidden="true">
+                  <line
+                    x1="1"
+                    y1="4"
+                    x2="25"
+                    y2="4"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeDasharray={boundary.evidence === "observed" ? undefined : "4 3"}
+                  />
+                </svg>
+                Boundary · {boundary.evidence === "observed" ? "Observed" : "Proxy"}
               </p>
-            ) : null}
+            ) : (
+              <p className="notice notice--inline">{boundaryCaption(boundary)}</p>
+            )}
             {!activeLayer ? (
               <p className="notice notice--inline">
                 No layer published for{" "}

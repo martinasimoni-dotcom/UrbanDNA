@@ -18,6 +18,7 @@ import json
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -27,10 +28,37 @@ from typing import Any
 from .. import config
 from ..paths import raw_dir
 
-USER_AGENT = "MorelessCity-pipeline/1.0 (+ricerca urbana; contatto nel README)"
+# Identifies the application, as the OpenStreetMap usage policies ask. It carries no
+# personal contact on purpose: add one here if the project owner wants it.
+USER_AGENT = "MorelessCity/1.0 (urban-indicators thesis project; open-data lookups)"
 TIMEOUT_S = 120
 MAX_ATTEMPTS = 3
 BACKOFF_BASE_S = 2.0
+
+# Minimum seconds between two requests to the same host. The OpenStreetMap
+# Nominatim policy allows at most one request per second; 1.1 leaves a margin for
+# clock granularity. Other hosts are not throttled.
+MIN_INTERVAL_S: dict[str, float] = {
+    "nominatim.openstreetmap.org": 1.1,
+    "api.openstreetmap.org": 1.1,
+}
+_last_request_at: dict[str, float] = {}
+_clock = time.monotonic
+_sleep = time.sleep
+
+
+def _throttle(url: str) -> None:
+    """Waits so that requests to a rate-limited host are spaced out."""
+    host = urllib.parse.urlparse(url).hostname or ""
+    interval = MIN_INTERVAL_S.get(host)
+    if interval is None:
+        return
+    previous = _last_request_at.get(host)
+    if previous is not None:
+        wait = interval - (_clock() - previous)
+        if wait > 0:
+            _sleep(wait)
+    _last_request_at[host] = _clock()
 
 HTML_SNIFF_PREFIXES = (b"<!doctype html", b"<html", b"<!DOCTYPE HTML")
 
@@ -78,6 +106,7 @@ def http_get(url: str, *, source_id: str = "") -> tuple[bytes, str | None]:
     """GET con retry limitati, backoff e timeout. Nessun tentativo illimitato."""
     last_error: Exception | None = None
     for attempt in range(1, MAX_ATTEMPTS + 1):
+        _throttle(url)
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         try:
             with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
@@ -99,6 +128,7 @@ def fetch_url(
     source_id: str,
     subdir: str | None = None,
     expect_html: bool = False,
+    filename: str | None = None,
 ) -> FetchResult:
     """Scarica un URL già risolto da un listing o da una pagina ufficiale.
 
@@ -108,7 +138,7 @@ def fetch_url(
     """
     target_dir = raw_dir(source_id) / subdir if subdir else raw_dir(source_id)
     target_dir.mkdir(parents=True, exist_ok=True)
-    target = target_dir / _filename_from_url(url)
+    target = target_dir / (filename or _filename_from_url(url))
     meta_path = target.with_suffix(target.suffix + ".meta.json")
 
     if target.exists() and meta_path.exists():

@@ -29,6 +29,7 @@ from ..geometry import aoi as aoi_module
 from ..indicators import registry, store
 from ..paths import DOCS_DIR, RELEASES_DIR, release_dir
 from ..quality import validate as validate_module
+from . import boundaries as boundaries_module
 from . import layers as layers_module
 
 ARTEFACTS = (
@@ -51,7 +52,9 @@ def _write_json(path: Path, payload: Any) -> None:
     )
 
 
-def build_cities_payload() -> list[dict[str, Any]]:
+def build_cities_payload(
+    boundaries: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     """Città per l'interfaccia, con lo stato reale del perimetro.
 
     Quando l'AOI è stato acquisito, `center` è il centroide della geometria di
@@ -75,7 +78,10 @@ def build_cities_payload() -> list[dict[str, Any]]:
                 "kind": perimeter.get("kind"),
                 "official_boundary": perimeter.get("official_boundary"),
                 "boundary_version": perimeter.get("boundary_version"),
-                "missing_reason": perimeter.get("missing_reason"),
+                # A city whose config declares an adapter but whose perimeter was not
+                # acquired is still missing, and must say why.
+                "missing_reason": perimeter.get("missing_reason")
+                or ("not_sourced" if aoi is None else None),
                 "includes_islands": perimeter.get("includes_islands"),
                 "note": (perimeter.get("note") or "").strip() or None,
                 "candidate_source_ids": perimeter.get("candidate_source_ids") or [],
@@ -107,6 +113,16 @@ def build_cities_payload() -> list[dict[str, Any]]:
                 "provenance": "centroid_of_analysis_geometry",
             }
             entry["bbox_wgs84"] = [round(value, 6) for value in aoi.bbox_wgs84]
+
+            published = (boundaries or {}).get(city["id"])
+            if published is not None:
+                entry["perimeter"] = {
+                    **entry["perimeter"],
+                    "boundary_url": published["url"],
+                    "boundary_license": published["license"],
+                    "boundary_attribution": published["attribution"],
+                    "boundary_display_simplification_m": published["display_simplification_m"],
+                }
 
         payload.append(entry)
     return payload
@@ -313,12 +329,14 @@ def write_bundle_artefacts(
             target=grid_path, grid=grid, series=series
         )
 
-        attribution = sorted(
-            {
-                entry["source_id"]
-                for entry in bundle.get("lineage", [])
-                if entry.get("source_id")
-            }
+        attribution = boundaries_module.attribution_texts(
+            sorted(
+                {
+                    entry["source_id"]
+                    for entry in bundle.get("lineage", [])
+                    if entry.get("source_id")
+                }
+            )
         )
 
         for indicator_id in bundle["indicator_ids"]:
@@ -402,12 +420,22 @@ def build_manifest(
         reason = row["missing_reason"] or "unknown"
         missing_by_reason[reason] = missing_by_reason.get(reason, 0) + 1
 
-    attribution = [
-        "Wijk- en Buurtkaart 2024 v2 © CBS en Kadaster — confine amministrativo",
-        "ESA WorldCover 2021 v200 (CC BY 4.0) — copertura del suolo",
-    ]
-
     acquired = aoi_module.acquired_city_ids()
+
+    # Credits come from the producers' own wording in config/sources.yml. The set
+    # is every source that contributes to something actually published: boundaries
+    # that were acquired plus the lineage of every computed bundle.
+    credited_ids = {
+        aoi.source_id
+        for aoi in (aoi_module.load(city_id) for city_id in acquired)
+        if aoi is not None
+    }
+    for bundle in bundles:
+        credited_ids.update(
+            entry["source_id"] for entry in bundle.get("lineage", []) if entry.get("source_id")
+        )
+    attribution = boundaries_module.attribution_texts(sorted(credited_ids))
+
     return {
         "release_id": release_id,
         "built_at": _utcnow(),
@@ -544,11 +572,13 @@ def build_release(release_id: str = "draft", *, activate: bool = True) -> dict[s
     staging.mkdir(parents=True)
 
     descriptors = write_bundle_artefacts(staging, bundles, release_id)
+    published_boundaries = boundaries_module.write_boundaries(staging, release_id)
     manifest = build_manifest(release_id, record_list, coverage_rows, descriptors, bundles)
     manifest["counts"]["records_replaced_by_compute"] = replaced
+    manifest["counts"]["boundaries"] = len(published_boundaries)
 
     _write_json(staging / "manifest.json", manifest)
-    _write_json(staging / "cities.json", build_cities_payload())
+    _write_json(staging / "cities.json", build_cities_payload(published_boundaries))
     _write_json(staging / "indicators.json", build_indicators_payload())
     _write_json(staging / "sources.json", build_sources_payload())
     _write_json(staging / "records.json", record_list)

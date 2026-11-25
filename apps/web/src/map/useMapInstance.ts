@@ -52,13 +52,15 @@ export function useMapInstance(
       fadeDuration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300,
     });
 
-    map.addControl(
-      new maplibregl.NavigationControl({ visualizePitch: false }),
-      options.navigation ?? "top-left",
-    );
+    // In a bottom corner the control added last sits on top, so attribution is added
+    // first to stay on the map edge with the zoom buttons above it.
     map.addControl(
       new maplibregl.AttributionControl({ compact: true, customAttribution: [] }),
       "bottom-right",
+    );
+    map.addControl(
+      new maplibregl.NavigationControl({ visualizePitch: false }),
+      options.navigation ?? "top-left",
     );
     map.once("load", () => setReady(true));
     mapRef.current = map;

@@ -48,6 +48,12 @@ export interface CityPerimeter {
   a_land_note?: string;
   mass_balance_delta_ha?: number | null;
   acquired_at?: string;
+  /** Published display copy of the boundary, resolved by the release, never built here. */
+  boundary_url?: string;
+  boundary_license?: string;
+  /** The producers' own credit lines, to be shown with the map. */
+  boundary_attribution?: string[];
+  boundary_display_simplification_m?: number;
 }
 
 export interface CityCenter {

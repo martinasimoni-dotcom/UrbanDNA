@@ -83,8 +83,13 @@ cities:
       kind: administrative_municipality
       official_boundary: null
       boundary_version: null
-      missing_reason: not_sourced
-      candidate_source_ids: [src-L02-gencat-lloguers]
+      missing_reason: null
+      acquired_by_adapter: src-G10-osm-admin-boundaries
+      osm:
+        analysis_relation: 347950
+        expected_admin_level: "8"
+        expected_wikidata: Q1492
+      candidate_source_ids: [src-G10-osm-admin-boundaries, src-L02-gencat-lloguers]
       note: >
         Il comune di Barcelona non equivale all'area metropolitana né alla
         comarca; districtes e barris sono le unità statistiche native.
@@ -110,8 +115,13 @@ cities:
       kind: administrative_city
       official_boundary: null
       boundary_version: null
-      missing_reason: not_sourced
-      candidate_source_ids: [src-L03-krakow-cas]
+      missing_reason: null
+      acquired_by_adapter: src-G10-osm-admin-boundaries
+      osm:
+        analysis_relation: 2768921
+        expected_admin_level: "7"
+        expected_wikidata: Q31487
+      candidate_source_ids: [src-G10-osm-admin-boundaries, src-L03-krakow-cas]
       note: Il collegamento MSIP è un percorso di ricerca, non disponibilità accertata.
     center: null
     label_point:
@@ -135,8 +145,13 @@ cities:
       kind: administrative_municipality
       official_boundary: null
       boundary_version: null
-      missing_reason: access_blocked
-      candidate_source_ids: [src-L04-ibge-censo-2022, src-L05-geosampa]
+      missing_reason: null
+      acquired_by_adapter: src-G10-osm-admin-boundaries
+      osm:
+        analysis_relation: 298285
+        expected_admin_level: "8"
+        expected_wikidata: Q174
+      candidate_source_ids: [src-G10-osm-admin-boundaries, src-L04-ibge-censo-2022, src-L05-geosampa]
       note: >
         Il município de São Paulo non equivale alla Região Metropolitana:
         i due perimetri non vanno mescolati nei denominatori.
@@ -162,8 +177,13 @@ cities:
       kind: city_state_national
       official_boundary: null
       boundary_version: null
-      missing_reason: not_sourced
-      candidate_source_ids: [src-L06-hdb-resale, src-L07-lta-datamall]
+      missing_reason: null
+      acquired_by_adapter: src-G10-osm-admin-boundaries
+      osm:
+        analysis_relation: 536780
+        expected_admin_level: "2"
+        expected_wikidata: Q334
+      candidate_source_ids: [src-G10-osm-admin-boundaries, src-L06-hdb-resale, src-L07-lta-datamall]
       note: >
         Città Stato: il perimetro amministrativo coincide con quello nazionale e
         va dichiarato come tale nei confronti con città comunali.
@@ -189,8 +209,13 @@ cities:
       kind: administrative_municipality
       official_boundary: null
       boundary_version: null
-      missing_reason: not_sourced
-      candidate_source_ids: [src-L08-instat-cens-2023]
+      missing_reason: null
+      acquired_by_adapter: src-G10-osm-admin-boundaries
+      osm:
+        analysis_relation: 1250113
+        expected_admin_level: "7"
+        expected_wikidata: Q13037436
+      candidate_source_ids: [src-G10-osm-admin-boundaries, src-L08-instat-cens-2023]
       note: >
         Il municipio (bashkia) di Tirana non equivale alla prefettura (qarku):
         i dati di prefettura non si usano come dati di quartiere.
@@ -216,8 +241,13 @@ cities:
       kind: administrative_city_of_ten_municipalities
       official_boundary: null
       boundary_version: null
-      missing_reason: not_sourced
-      candidate_source_ids: [src-L09-makstat-dwellings]
+      missing_reason: null
+      acquired_by_adapter: src-G10-osm-admin-boundaries
+      osm:
+        analysis_relation: 2439740
+        expected_admin_level: "6"
+        expected_wikidata: Q2575820
+      candidate_source_ids: [src-G10-osm-admin-boundaries, src-L09-makstat-dwellings]
       note: >
         La Città di Skopje comprende dieci municipalità e non equivale alla
         regione statistica. Nelle somme non aggiungere il totale "City of
@@ -244,8 +274,13 @@ cities:
       kind: administrative_city
       official_boundary: null
       boundary_version: null
-      missing_reason: not_sourced
-      candidate_source_ids: [src-L10-zagreb-zet-stops, src-L11-zagreb-vrtici]
+      missing_reason: null
+      acquired_by_adapter: src-G10-osm-admin-boundaries
+      osm:
+        analysis_relation: 226224
+        expected_admin_level: "4"
+        expected_wikidata: Q1435
+      candidate_source_ids: [src-G10-osm-admin-boundaries, src-L10-zagreb-zet-stops, src-L11-zagreb-vrtici]
     center: null
     label_point:
       lon: 15.9819
@@ -268,8 +303,22 @@ cities:
       kind: administrative_district
       official_boundary: null
       boundary_version: null
-      missing_reason: access_blocked
-      candidate_source_ids: [src-L12-dadep-espacio-publico, src-L13-dane-cnpv-2018]
+      missing_reason: null
+      acquired_by_adapter: src-G10-osm-admin-boundaries
+      osm:
+        analysis_relation: 7426387
+        expected_admin_level: "7"
+        expected_wikidata: Q268264
+        admin_relation: 12893646
+        admin_expected_admin_level: "4"
+        admin_expected_wikidata: Q2841
+        analysis_choice: urban_part_of_the_district
+        analysis_choice_note: >
+          The analysis perimeter is the urban part (OSM relation 7426387). The
+          Distrito Capital stays registered as the administrative perimeter. The
+          rural localidad of Sumapaz would otherwise dominate every denominator.
+          Chosen by the project owner; the dossier does not address this case.
+      candidate_source_ids: [src-G10-osm-admin-boundaries, src-L12-dadep-espacio-publico, src-L13-dane-cnpv-2018]
       note: >
         Bogotá D.C. include area rurale: distinguere il suolo urbano dal
         perimetro distrettuale.
@@ -295,8 +344,13 @@ cities:
       kind: administrative_county
       official_boundary: null
       boundary_version: null
-      missing_reason: access_blocked
-      candidate_source_ids: [src-L14-knbs-census-2019]
+      missing_reason: null
+      acquired_by_adapter: src-G10-osm-admin-boundaries
+      osm:
+        analysis_relation: 3492709
+        expected_admin_level: "4"
+        expected_wikidata: Q3335223
+      candidate_source_ids: [src-G10-osm-admin-boundaries, src-L14-knbs-census-2019]
       note: >
         I servizi e gli insediamenti informali non sono necessariamente
         rappresentati in OSM: la copertura va dichiarata per sub-area.
@@ -322,9 +376,14 @@ cities:
       kind: administrative_province_dki
       official_boundary: null
       boundary_version: null
-      missing_reason: access_blocked
+      missing_reason: null
+      acquired_by_adapter: src-G10-osm-admin-boundaries
+      osm:
+        analysis_relation: 6362934
+        expected_admin_level: "4"
+        expected_wikidata: Q3630
       includes_islands: unknown
-      candidate_source_ids: [src-L15-bps-dki-population, src-L16-satudata-kependudukan]
+      candidate_source_ids: [src-G10-osm-admin-boundaries, src-L15-bps-dki-population, src-L16-satudata-kependudukan]
       note: >
         Il perimetro deve dichiarare se comprende le Kepulauan Seribu. La fonte
         L16 descrive solo Jakarta Pusat e non si estende alle altre kota.

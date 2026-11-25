@@ -16,7 +16,7 @@ import sys
 from typing import Any
 
 from . import audit, config, records
-from .adapters import ADAPTERS, CITY_SCOPED_ADAPTERS, GapError
+from .adapters import ADAPTERS, ALL_CITIES_ADAPTERS, CITY_SCOPED_ADAPTERS, GapError
 from .export import release as release_module
 from .indicators import registry, store
 from .paths import release_dir
@@ -62,6 +62,20 @@ def cmd_fetch(args: argparse.Namespace) -> int:
             }
         )
         return 1
+
+    if args.city == "all":
+        runner = ALL_CITIES_ADAPTERS.get(args.source)
+        if runner is None:
+            _print(
+                {
+                    "source_id": args.source,
+                    "status": "error",
+                    "detail": "--city all is not supported for this source",
+                }
+            )
+            return 1
+        _print({"status": "ok", **runner()})
+        return 0
 
     try:
         result = adapter(args.city) if needs_city else adapter()

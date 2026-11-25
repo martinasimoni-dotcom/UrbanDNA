@@ -59,3 +59,11 @@ cd apps/web && npx tsc --noEmit && npm run build && npx vitest run
 - `export` non calcola nulla: unisce i bundle già prodotti da `build`.
 - I valori per cella sono validati prima della pubblicazione: se la validazione
   fallisce, non si pubblica nulla.
+- I test non devono mai toccare la rete né le cartelle `data/` reali: `tests/conftest.py`
+  blocca `urlopen`. Un test vecchio che dava per scontato "Nairobi non ha perimetro" ha
+  scaricato una tile da 135 MB prima dell'approvazione. I test usano cartelle temporanee.
+- Verso OpenStreetMap: al massimo una richiesta al secondo per host, User-Agent che
+  identifica l'app e nessun contatto personale (email) dentro. Il limite sta in
+  `adapters/base.py` (`MIN_INTERVAL_S`).
+- Ogni download va mostrato (URL, dimensione, licenza) e approvato prima; ogni fonte
+  scaricata va in `docs/SOURCES_LOG.md` con data, dimensione e città.

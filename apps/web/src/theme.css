@@ -53,7 +53,9 @@ body { font-family: var(--font); font-weight: 400; letter-spacing: 0.005em; back
 .world { position: relative; height: 100%; }
 .world__map { position: absolute; inset: 0; }
 .world__map--hidden { display: none; }
-.map-canvas { position: absolute; inset: 0; }
+/* styles.css still sets a clamp() height for the old stacked layout; without
+   resetting it here, `inset: 0` is overridden and the map stops at 56vh. */
+.map-canvas { position: absolute; inset: 0; width: auto; height: auto; }
 .world__hint { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); margin: 0; color: var(--text-muted); font-size: 0.85rem; pointer-events: none; }
 .world__bottomleft { position: absolute; left: 1.2rem; bottom: 1.2rem; display: flex; gap: 0.5rem; z-index: 2; }
 .pin { position: relative; width: 22px; height: 22px; border: 0; background: none; padding: 0; cursor: pointer; }
@@ -113,3 +115,21 @@ body { font-family: var(--font); font-weight: 400; letter-spacing: 0.005em; back
   .bar { padding: 0.7rem 1rem; }
   .bar__nav { gap: 0.9rem; }
 }
+
+/* Boundary key: the line sample repeats the map's own evidence encoding. */
+.boundary-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, #000 82%, transparent);
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+/* Attribution stays readable but never runs under the legend card. */
+.maplibregl-ctrl-attrib.maplibregl-compact { max-width: min(58vw, 44rem); }
+.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-inner { font-size: 0.72rem; line-height: 1.35; }

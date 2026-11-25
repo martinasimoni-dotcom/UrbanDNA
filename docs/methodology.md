@@ -259,6 +259,53 @@ rifiuta `value: 0` senza `coverage_fraction`. Nelle celle pubblicate uno zero è
 una misura reale, per esempio G02 a zero dove non c'è un solo pixel di chioma, e
 la copertura della cella è registrata accanto al valore.
 
+### 3.9 Perimetri delle altre dieci città
+
+**Fonte.** OpenStreetMap, relazioni amministrative, per le dieci città senza confine
+ufficiale acquisito dal produttore. Rotterdam resta sul confine CBS e Kadaster.
+
+Scartate dopo aver letto le licenze alla fonte:
+
+- GADM: "Redistribution or commercial use is not allowed without prior permission".
+  Disegnare il confine in una mappa pubblica è ridistribuirlo.
+- geoBoundaries: il dataset è CC BY 4.0 / ODbL, ma la prova di licenza per singolo
+  confine è disomogenea (Colombia "noted by CC icon on web page", Macedonia "noted in
+  metadata tab", Brasile e Indonesia senza dettaglio, Singapore etichettato ODbL con una
+  nota che rimanda a un'altra licenza). Non ha inoltre il municipio attuale di Tirana.
+
+Ogni relazione è scelta per `admin_level` e confermata sui tag della relazione stessa
+(`admin_level` e `wikidata`, letti dall'API OSM), non per nome: una relazione che non
+corrisponde ferma la città invece di disegnare l'unità sbagliata. L'esito è **Proxy**:
+mappato dalla comunità, non pubblicato dall'autorità. Versione e data di ogni relazione
+sono registrate in `docs/SOURCES_LOG.md`.
+
+**Bogotá.** Scelta del titolare del progetto, non del dossier, che non tratta il caso:
+
+| | Area | Relazione |
+|---|---|---|
+| Perimetro di analisi (parte urbana) | 393,40 km² | 7426387, livello 7 |
+| Perimetro amministrativo (Distrito Capital) | 1.630,09 km² | 12893646, livello 4 |
+
+La parte urbana è il 24,1% del distretto ed è contenuta al 100% nel distretto. Il distretto
+resta registrato come perimetro amministrativo, come il dossier chiede di distinguere dal
+perimetro di analisi. Conseguenza da ricordare: le fonti sociali previste (DADEP per
+localidad, DANE per manzana) coprono tutto il distretto, Sumapaz compreso, quindi non si
+uniscono al perimetro urbano con un semplice ritaglio e richiedono l'avviso di scala.
+
+**Il perimetro non è la terra.** Alcuni perimetri OSM includono il mare. Si applica la regola
+di Rotterdam: `A_land` si deriva dalla classificazione del suolo, non dall'area del perimetro.
+
+| Città | Area del perimetro | Nota |
+|---|---|---|
+| Singapore | 1.662,45 km² | tre parti; confine nazionale con acque territoriali |
+| Jakarta | 6.589,56 km² | un solo poligono fino a 5,0° S: **include le isole** (Kepulauan Seribu) e il mare |
+| Barcelona | 101,27 km² | segue la costa |
+
+L'area di terra di queste città si conosce solo dopo aver acquisito WorldCover. Con celle
+da 250 m, un perimetro che include il mare produrrebbe circa 105.000 celle per Jakarta e
+26.600 per Singapore, troppe per un GeoJSON da servire al browser. La regola per le celle
+di mare aperto (non pubblicarle, o segnarle `not_applicable`) è una **decisione aperta**.
+
 ## 4 Accessibilità
 
 I profili in `config/accessibility_profiles.yml` hanno stato
