@@ -9,6 +9,7 @@
  * sociali delle unità intersecate, non valori misurati per cella o per edificio.
  */
 
+import { MISSING_REASON_LABELS } from "../data/format";
 import { useStore } from "../data/store";
 import type { City, Manifest } from "../data/types";
 
@@ -39,6 +40,52 @@ export function AreaInspector({ city, manifest, areaId, onResetArea }: Props) {
               : `Area ${areaId}`}
           </dd>
         </div>
+      </dl>
+
+      {cell || gapReason ? (
+        <dl className="kv">
+          <div>
+            <dt>Cell</dt>
+            <dd>
+              <code>{areaId}</code>
+            </dd>
+          </div>
+          {cell ? (
+            <>
+              <div>
+                <dt>Cell coverage</dt>
+                <dd>{Math.round(cell.c * 100)}% with a valid classification</dd>
+              </div>
+              <div>
+                <dt>Numerator and denominator</dt>
+                <dd>
+                  {cell.n} / {cell.d}
+                </dd>
+              </div>
+              {cell.p === 1 ? (
+                <div>
+                  <dt>Note</dt>
+                  <dd>
+                    Cell partly inside the perimeter: the denominator is the
+                    inside part only.
+                  </dd>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <div>
+              <dt>Status</dt>
+              <dd>
+                <span className="missing">Data not available ({gapReason ? MISSING_REASON_LABELS[gapReason] : "no reason recorded"})</span>
+              </dd>
+            </div>
+          )}
+        </dl>
+      ) : null}
+
+      <details className="inspector__more">
+        <summary>Grid, perimeter and scale notice</summary>
+        <dl className="kv">
         <div>
           <dt>Metric grid</dt>
           <dd>
@@ -79,56 +126,14 @@ export function AreaInspector({ city, manifest, areaId, onResetArea }: Props) {
             </dd>
           </div>
         ) : null}
-      </dl>
-
-      {cell || gapReason ? (
-        <dl className="kv">
-          <div>
-            <dt>Cell</dt>
-            <dd>
-              <code>{areaId}</code>
-            </dd>
-          </div>
-          {cell ? (
-            <>
-              <div>
-                <dt>Cell coverage</dt>
-                <dd>{Math.round(cell.c * 100)}% with a valid classification</dd>
-              </div>
-              <div>
-                <dt>Numerator and denominator</dt>
-                <dd>
-                  {cell.n} / {cell.d}
-                </dd>
-              </div>
-              {cell.p === 1 ? (
-                <div>
-                  <dt>Note</dt>
-                  <dd>
-                    Cell partly inside the perimeter: the denominator is the
-                    inside part only.
-                  </dd>
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <div>
-              <dt>Status</dt>
-              <dd>
-                <span className="missing">Data not available ({gapReason})</span>
-              </dd>
-            </div>
-          )}
         </dl>
-      ) : null}
-
-      {city.perimeter.note ? <p className="muted">{city.perimeter.note}</p> : null}
-
+        {city.perimeter.note ? <p className="muted">{city.perimeter.note}</p> : null}
       <p className="notice notice--inline">
         Scale notice: social data keep the statistical unit they come from.
         They are not passed down to cells or buildings as if measured at that
         scale; a disaggregation would stay a separate proxy layer.
       </p>
+      </details>
 
       {!isCityTotal ? (
         <button type="button" className="button" onClick={onResetArea}>

@@ -6,7 +6,7 @@ essere professionale, non "fatto da un'IA".
 
 ## Prima di toccare qualcosa
 
-Leggi in quest'ordine: `HANDOFF.md`, poi il dossier (il file `.md` nella radice,
+Leggi in quest'ordine: `HANDOFF.md`, poi il dossier (il file `DOSSIER.md` nella radice,
 la specifica), poi `config/` e `schemas/`, poi `pipeline/`. Se il codice
 contraddice il dossier, segnalalo **prima** di cambiare qualcosa.
 

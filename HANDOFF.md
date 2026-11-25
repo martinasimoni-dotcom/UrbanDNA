@@ -19,5 +19,5 @@ Deadline: 14 Dec. Decisions taken: Landing A → clickable World → City with t
    - Never invent values or availability: if a source is missing, publish it as Missing.
 4. World→City zoom: tune `flyTo` zoom per city (Rotterdam currently lands on a bare coastline).
 5. Screenshots at 1440×900, 1280×800, 768×1024, 390×844.
-6. Rename the dossier file in the repo root that is named `.md`.
+6. ~~Rename the dossier file~~ Done: the dossier is `DOSSIER.md` in the repo root (was `.md`).
 7. Fonts: if the TWK Everett licence files exist, add them via @font-face; the stack already tries it first.

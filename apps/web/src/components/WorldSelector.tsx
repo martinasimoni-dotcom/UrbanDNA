@@ -15,6 +15,7 @@ import maplibregl from "maplibre-gl";
 import { cityStatus, useStore } from "../data/store";
 import type { City, Release } from "../data/types";
 import { useMapInstance } from "../map/useMapInstance";
+import { cityViewport } from "../map/viewport";
 
 interface Props {
   release: Release;
@@ -70,13 +71,27 @@ export function WorldSelector({ release, onSelect }: Props) {
       setFocusId(city.id);
       setListOpen(false);
       if (!map) return;
+      // Frame the city's own extent (the cells with a value, else the perimeter), so each
+      // city arrives at the zoom that fits it, not at one fixed zoom for all. The card sits
+      // at the bottom, so the frame leaves room for it.
       const point = city.center ?? city.label_point;
-      map.flyTo({
-        center: [point.lon, point.lat],
-        zoom: city.perimeter.official_boundary ? 8.4 : 6.2,
-        duration: prefersReducedMotion() ? 0 : 1400,
-        essential: true,
-      });
+      const viewport = cityViewport(city);
+      const duration = prefersReducedMotion() ? 0 : 1400;
+      const camera = viewport
+        ? map.cameraForBounds(
+            [
+              [viewport[0], viewport[1]],
+              [viewport[2], viewport[3]],
+            ],
+            { padding: { top: 90, left: 60, right: 60, bottom: 260 }, maxZoom: 11 },
+          )
+        : undefined;
+      if (camera?.center && camera.zoom !== undefined) {
+        const { lng, lat } = maplibregl.LngLat.convert(camera.center as [number, number]);
+        map.flyTo({ center: [lng, lat], zoom: camera.zoom, duration, essential: true });
+      } else {
+        map.flyTo({ center: [point.lon, point.lat], zoom: 6.2, duration, essential: true });
+      }
     },
     [map],
   );

@@ -156,3 +156,21 @@ body { font-family: var(--font); font-weight: 400; letter-spacing: 0.005em; back
 .legend__more { margin-top: 0.3rem; font-size: 0.75rem; }
 .legend__more summary { cursor: pointer; color: var(--text-muted); }
 .legend__more[open] summary { margin-bottom: 0.35rem; }
+
+/* Narrow screens: the bar stays on one line, the map controls stack instead of
+   overlapping, and the legend shrinks while the DNA panel shares the screen. */
+@media (max-width: 760px) {
+  .bar__brand { white-space: nowrap; font-size: 0.95rem; }
+  .bar__sep, .bar__city { display: none; }
+  .bar__nav { gap: 0.8rem; }
+  .bar__link { white-space: nowrap; font-size: 0.85rem; }
+  .city__topright { top: 3.6rem; right: auto; left: 1rem; }
+  .city__topleft { max-width: calc(100% - 2rem); }
+  .city__bottomleft { bottom: 5.6rem; }
+  .city--dna .city__dna { height: 55%; }
+  .city--dna .legend__meta,
+  .city--dna .legend__basis,
+  .city--dna .legend__more,
+  .city--dna .boundary-key { display: none; }
+  .city--dna .city__bottomleft .legend { padding: 0.45rem 0.6rem; }
+}

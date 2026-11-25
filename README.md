@@ -4,7 +4,7 @@ Strumento per leggere la spazialità urbana di undici città attraverso dieci
 dimensioni e settanta indicatori. Dashboard React + TypeScript con MapLibre,
 pipeline Python riproducibile, contratto dati tracciabile.
 
-La specifica completa è in [`.md`](.md); le decisioni di implementazione sono in
+La specifica completa è in [`DOSSIER.md`](DOSSIER.md); le decisioni di implementazione sono in
 [`docs/methodology.md`](docs/methodology.md).
 
 > **Stato attuale (Fase 2).** 11 città, 10 dimensioni, 70 indicatori e 1177 righe del
