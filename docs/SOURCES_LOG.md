@@ -245,14 +245,30 @@ Tried, nothing usable:
 
 ---
 
-## 3. Planned, not downloaded
+## 3. Support layers
 
-### 3.1 GHS-POP R2023A, epoch 2020, 100 m, World Mollweide (EPSG:54009)
+### 3.1 GHS-POP R2023A, epoch 2020, 100 m (downloaded 2026-11-26)
 
-Chosen, not yet downloaded. The file URLs are produced by the GHSL tile selector and are
-not resolved yet; they will be resolved from the page's own scripts and shown here with
-size and licence before any download. The wizard's default epoch is 2025, a projection:
-2020 has to be selected explicitly.
+- **Product:** GHS-POP R2023A, epoch 2020, 100 m, Mollweide (ESRI:54009), V1-0. Support layer, not an indicator.
+- **Licence:** CC BY 4.0 (`copyright.txt` in the publisher's folder: "Any copyright and/or sui generis right on the dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence"). Citation required: Pesaresi et al. (2024), *International Journal of Digital Earth* 17(1), https://doi.org/10.1080/17538947.2024.2390454. The product's own DOI was not obtained (the JRC catalogue rejected the request).
+- **Folder:** https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/ (file names read from the open listing, not built)
+- **Verification:** each file's byte count equals the HTTP `Content-Length` shown to the project owner before the download; the tile grid (1,000 km tiles) was checked against each raster's own bounds, which contain every city's perimeter.
+- **Total:** 329,421,882 bytes (329.4 MB), 9 files, downloaded one at a time.
+
+| File | Bytes | SHA-256 | Date | Cities |
+|---|---|---|---|---|
+| GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R3_C19.zip | 41,019,822 | `785a294a48d12f9dc12057d0a3544bdec55b4d89be893720636caa8531ae34a9` | 2026-11-25 | Rotterdam |
+| GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C20.zip | 71,238,402 | `200057fa8efc334e633a94971192c97b2318996b35a84cfe8fe652cdb170ba7a` | 2026-11-25 | Kraków, Zagreb, Skopje |
+| GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R5_C19.zip | 29,748,642 | `5786c04b5788c595f20495215998699237820846b0b2aeba7ab601aa23d24f46` | 2026-11-25 | Barcelona |
+| GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R5_C20.zip | 22,617,338 | `32eda4eb1496f6ca1df33347a77ac5f673595f33075a488dba050fd22dd32347` | 2026-11-25 | Tirana |
+| GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R9_C11.zip | 14,937,983 | `413e24ab2d774facb95df021f7ec6084a991aecfca55ec2055430e6833cf9f2b` | 2026-11-25 | Bogotá |
+| GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R9_C29.zip | 16,395,127 | `3987aa996270c348a1de60650f87e3fa232f89f996520736cfc2b0a16b9d8613` | 2026-11-25 | Singapore |
+| GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R10_C22.zip | 71,112,934 | `e15dbf1dfabadf1f7b17f65aaee9e894e3ab17847ce826c4de90436476ba578c` | 2026-11-25 | Nairobi |
+| GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R10_C29.zip | 22,109,985 | `3f655bd75691ba4fa743c13a98050a7b4eeb6baa61a6bfa08e3515538f2ed731` | 2026-11-25 | Jakarta |
+| GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R12_C14.zip | 40,241,649 | `303cf4a611dbefbd8872a00023aab28ae1c143f0d14553e75d2abeca7877cffd` | 2026-11-25 | São Paulo |
+
+Population per cell is computed from these tiles (`pipeline/moreless/indicators/population.py`): each 100 m pixel
+goes to the 250 m cell that holds its centre, and only if the centre is inside the analysis perimeter.
 
 ---
 
@@ -303,3 +319,4 @@ They are generated from the data, so the numbers below are the ones computed on 
   removed from the index with `git rm --cached` and stay on disk; `apps/web/public/data/releases/`
   and `docs/coverage.csv` are now in `.gitignore`. The old blobs stay in history (about 4 MB), which
   was not rewritten. Everything is rebuilt by `python -m moreless regenerate`.
+- 2026-11-26 — GHS-POP R2023A epoch 2020, 100 m: nine tiles, 329,421,882 bytes, downloaded after the owner saw the exact URLs and sizes; population per cell computed for the eleven cities (not yet in the release).

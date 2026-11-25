@@ -4,7 +4,7 @@ Analysis only. **Nothing was downloaded** for this document: every figure below 
 open directory listings that were read on 2026-11-25. Where a page could not be read, or a number is my
 own estimate, the text says so. Deadline: **14 December 2026**.
 
-Scope requested: OSM, Overture buildings, GHS-POP and WorldCover. I also name GHS-BUILT (it is in the
+Updated on 26 November with the owner's decisions (§6–8). Scope of the first version: OSM, Overture buildings, GHS-POP and WorldCover. I also name GHS-BUILT (it is in the
 source register and answers M03 and M04) and I mark, with `*`, the indicators that need another global
 source (Landsat, ERA5-Land, Copernicus DEM, a GTFS feed). Those are listed but **not assessed**.
 
@@ -188,7 +188,159 @@ about 12 minutes of transfer. **Transfer is not the bottleneck; computing and va
 keeps releases "for a maximum of 60 days": release 2026-11-18.0 stays until about 17 January 2027, and the
 next one (2026-12-16.0) arrives after the deadline, so we pin 2026-11-18.0 and archive the hash.
 
-## 6 Ordered by effect over cost
+## 6 Decisions of 26 November and what the research found
+
+Nothing below was downloaded unless it says so. Pages were read on 26 November; where a page could not be read, a
+number is my estimate, or a fact comes from a search snippet, the text says so.
+
+### 6.1 Landsat, DEM, ERA5 (C01–C04, C07, W06)
+| Source | Route | Licence (as read) | Status |
+|---|---|---|---|
+| **Landsat 8/9 Collection 2 Level-2 ST** (C01, C02, C04) | Microsoft Planetary Computer, collection `landsat-c2-l2`, anonymous SAS token, windowed reads of cloud-optimised GeoTIFFs. USGS DOI https://doi.org/10.5066/P9OGBGM6 | USGS: "There are no restrictions on the use of Landsat products." Citation: EROS Center (2020), Landsat 8-9 OLI/TIRS Level-2, Collection 2, USGS. Planetary Computer's own collection metadata says "proprietary" with no licence link: the USGS statement is the one we cite | catalogue searched, **nothing downloaded**; the scene plan is in §6.2 and waits for approval |
+| **Copernicus DEM GLO-30** (W06) | public bucket `copernicus-dem-30m` (eu-central-1); the anonymous listing answers; key `Copernicus_DSM_COG_10_<NS>_00_<EW>_00_DEM/…tif` | "available on a free basis for the general public under the terms and conditions of the Licence"; attribution "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"; for modified data "produced using Copernicus WorldDEM-30" plus the same notice. It is a surface model (buildings and vegetation included). The full licence text was not read | **reachable**: 14 tiles listed, **524,519,914 bytes (524.5 MB)** as an upper bound (both neighbouring tiles listed for São Paulo, Zagreb and Bogotá). Not downloaded |
+| **ERA5-Land** (C03, C07) | Copernicus CDS, dataset `reanalysis-era5-land` | CC BY 4.0; DOI 10.24381/cds.e2161bac; "provide clear and visible attribution to the Copernicus programme" | **postponed to tomorrow**: needs your CDS account, acceptance of the licence on the dataset's Download tab, and the token in `%USERPROFILE%\.cdsapirc`. The cost limit of a request is 12,000 units (one field, one hour, a small box = 2) |
+
+### 6.2 Landsat scene plan (for your approval; nothing downloaded)
+Catalogue facts: the STAC search answered anonymously. ST is the asset `lwir11` (`ST_B10`, scale 0.00341802, offset 149, nodata 0,
+native thermal resolution 100 m, delivered at 30 m); the mask is `qa_pixel`. **Two scenes in the Bogotá search have no `lwir11`
+asset at all** (the thermal product was not produced), so a scene without ST is excluded, not treated as zero.
+
+Rules, from the dossier and your instruction: ST = DN × 0.00341802 + 149 − 273.15 (°C); mask `qa_pixel` fill, dilated cloud,
+cirrus, cloud, cloud shadow and snow; **at least 3 valid observations per pixel**, otherwise the pixel is Missing with
+`insufficient_coverage`; median of the valid passes. Collection category T1, Landsat 8 and 9, 2023 to early 2026.
+The "at least 3 observations" rule is the dossier's: the USGS pages do not state it.
+
+| City | Window (why) | Path/row | Scenes | Date range | Full files (upper bound) | Windowed read (uncompressed, upper bound) |
+|---|---|---|---|---|---|---|
+| Rotterdam | Jun–Aug | 198/024, 199/024 | 16 | 2023-06-05 – 2025-06-18 | 1.30 GB | 58 MB |
+| Barcelona | Jun–Aug | 197/031, 198/031 | 16 | 2023-07-08 – 2025-08-15 | 1.26 GB | 17 MB |
+| Kraków | Jun–Aug | 188/025 | 8 | 2023-07-18 – 2025-08-16 | 0.71 GB | 19 MB |
+| Zagreb | Jun–Aug | 189/028, 190/028 | 16 | 2023-06-30 – 2025-08-15 | 1.33 GB | 101 MB |
+| Tirana | Jun–Aug | 186/031 | 8 | 2023-07-12 – 2025-08-10 | 0.62 GB | 86 MB |
+| Skopje | Jun–Aug | 185/031 | 8 | 2023-07-13 – 2025-08-27 | 0.65 GB | 38 MB |
+| São Paulo | Dec–Mar (warm, wet season; 33 scenes under 40% cloud against 27 in Jun–Aug) | 219/076, 219/077 | 16 | 2023-12-02 – 2026-03-21 | 1.27 GB | 245 MB |
+| Singapore | Jun–Sep (18 scenes under 40% cloud against 10 in Feb–Apr; no real season) | 125/059 | 10 | 2023-06-23 – 2025-09-24 | 0.66 GB | 213 MB |
+| Jakarta | Jun–Sep (dry season; more usable scenes than Dec–Mar) | 122/064, 122/065 | 14 | 2023-07-12 – 2025-08-26 | 1.12 GB | 686 MB |
+| Nairobi | Dec–Mar (warm, dry) | 168/061 | 8 | 2024-12-07 – 2026-02-12 | 0.70 GB | 55 MB |
+| Bogotá | Dec–Mar (dry); **cloud limit relaxed to 60%** because only 5 scenes are under 40% | 008/057 | 8 | 2023-12-12 – 2026-02-27 | 0.70 GB | 34 MB |
+| **Total** | | | **128** | | **10.3 GB** | **about 1.55 GB** |
+
+How the weight is read: one thermal file is 65 to 88 MB (HTTP HEAD on signed URLs, one scene per path/row) and one `qa_pixel` file
+0.4 to 2.8 MB. **I propose windowed reads of the cloud-optimised files** (only the city's box is read), not whole scenes: the volume is
+then at most about 1.55 GB uncompressed and in practice well under that. Whole scenes would be 10.3 GB. Both numbers are upper
+bounds from my arithmetic, not measured. The scene list with ids is kept in the working notes and goes into `docs/SOURCES_LOG.md` once read.
+
+**Coverage, Singapore and Jakarta.** Singapore: one scene covers 100% of the perimeter's box. Jakarta: the main scene covers 92% and the
+second 8%; the perimeter includes the sea and the Thousand Islands. Whether ST exists over water is **not yet verified**: it needs one
+small pixel read (one scene, a few MB), which I will do first and report. The rule is fixed in advance: a cell without 3 valid land
+observations gets `insufficient_coverage` with the reason written, never a zero; cells without land in these two cities are already excluded.
+**Bogotá is the weakest case** (persistent cloud): some cells will probably fail the 3-observation rule and stay Missing. If too many fail,
+the fallback is to widen the years to 2020–2022, and I will report the cell count before publishing.
+
+### 6.3 Shade, wind and comfort: C05, C06, R04 — Infrared.city (postponed)
+What I read (nothing signed up, nothing run), at https://infrared.city:
+- **Analyses and outputs:** wind speed, pedestrian wind comfort, solar radiation, sky view factor, direct sun hours, daylight availability, UTCI, thermal-comfort statistics. Units: UTCI °C, solar kWh/m², sun hours h, wind m/s. Ground cells of 1 m. **Tiles are 512 m**; at most 100 non-empty tiles per run.
+- **Inputs:** an area polygon (GeoJSON), buildings, terrain and context in metres, trees and ground materials by lon/lat; weather as a user EPW or the public catalogue ("16,757 stations", one typical year, "2009 to 2023 for most stations"; the weather provider is not named and its licence is a separate matter). Overture footprints are named as a public building source.
+- **Access:** platform in the browser, plugins (Grasshopper, QGIS, ArcGIS Pro), API/SDK (`https://api.infrared.city/v2`, key in `x-api-key`).
+- **Price (EUR):** Free: 900 tokens once, valid 42 days, €1.00 per simulation. Starter €240/yr (€0.40 per simulation), Advanced €1,200/yr (€0.34), Pro €6,000/yr (€0.17). **No academic or student terms found.**
+- **Publishing the results: the Terms of use say nothing.** The page is marked "Draft. Pending legal review." Ownership of outputs, publication, redistribution, commercial use and attribution are all "not stated". **Written permission is needed before publishing any result** (info@infrared.city).
+- **Open alternatives** (licence from each official repository page): Ladybug AGPL-3.0; UMEP-processing GPL-3.0 (that it includes SOLWEIG was not confirmed); pvlib BSD-3-Clause (shading only, no UTCI or wind).
+
+**What you need to do:** create the account (the free tier is enough to test), then write to the company asking for written permission to publish derived maps and numbers, saying that it is a thesis and the app is public. I need nothing else from you.
+**Dependence on buildings with heights.** The model needs a 3D city. Heights come from Overture (`height` and `num_floors` are described, but their coverage is not published) or OSM (no global figure found), so height availability must be tested before the sample is fixed.
+**Sample neighbourhoods (my proposal, not chosen from data):** one 1 km × 1 km area per city, i.e. 4 tiles of 512 m, far below the 100-tile limit: Rotterdam Kop van Zuid, Barcelona Eixample, Kraków Kazimierz, São Paulo Pinheiros, Singapore Tiong Bahru, Tirana Blloku, Skopje Centar, Zagreb Donji grad, Bogotá Chapinero, Nairobi Kilimani, Jakarta Menteng. Each is a dense, mixed area, and **I would replace any whose footprints lack heights**. The cost is about 11 areas × 4 tiles × the analyses used; the token cost per analysis was not found, so I cannot give euros. Values would be published as **sample areas**, never as a city value.
+
+### 6.4 GTFS city by city (T02–T05, T07)
+A feed is not assumed to exist. Status as found on catalogues (Transitland returned HTTP 403, so its entries come from search snippets; no feed was downloaded):
+| City | Status | Licence as stated | Note |
+|---|---|---|---|
+| Rotterdam | **feed found** (national multi-operator feed, includes RET) | OVapi README: "You are free to use this data, but there is no service level agreement (best-effort)"; no licence name | valid to about 12 Dec 2026; the upstream NDOV terms are not an open licence |
+| Barcelona | **needs registration** (TMB API key); the FGC and Renfe Rodalies feeds need none | TMB: no licence stated | TMB data updated weekly |
+| Kraków | **feed found** (ZTP, buses; tram not verified) | not stated | valid to Jan 2028; stop wheelchair field listed |
+| São Paulo | **needs registration** (SPTrans developer login) | CC BY 4.0 per the Transitous aggregator, not per SPTrans | |
+| Singapore | **no official GTFS found**; only community feeds derived from the LTA DataMall API (Singapore Open Data Licence) | | synthetic-looking validity; DataMall needs a key |
+| Tirana | **feed found** (municipal) | CC BY-SA 4.0 per Transitous | no Mobility Database entry |
+| Skopje | **feed found** (JSP, listed as official) | not stated | validity window only 25 Nov – 4 Dec 2026 |
+| Zagreb | **feed found** (ZET) | "Otvorena dozvola / Open Licence – The Republic of Croatia" (ZET page) | valid to Mar 2027 |
+| Bogotá | **feed found** (SIMUR, TransMilenio/SITP) | CC BY 4.0 per the World Bank catalogue, not confirmed on a Bogotá page | |
+| Nairobi | **historical only** (Digital Matatus 2012–2015; update 2019–2020, expired) | not stated | no current feed |
+| Jakarta | **feed found** (TransJakarta) | not stated; an OSM thread says to check permission | |
+
+So the GTFS indicators are computable city by city: 7 cities have a feed without registration (Rotterdam, Kraków, Tirana, Skopje, Zagreb, Bogotá, Jakarta), 2 need
+registration (Barcelona, São Paulo), and Singapore and Nairobi have none usable. T06 and T07 depend on the `wheelchair_*` fields, visible for only a few feeds; they
+must be read in the files after an approved download.
+
+### 6.5 Local censuses: Rotterdam, Barcelona, Zagreb (H01–H07, F01–F07)
+| Indicator | Rotterdam (CBS 85984NED, CC BY 4.0, open API, buurt) | Barcelona (Open Data BCN CC BY 4.0; Idescat; ICAEN) | Zagreb (DZS, licence not stated) |
+|---|---|---|---|
+| H01 | dwellings / land area, derived (M000297, A047044) | not confirmed | city level only |
+| H02 | not available | cadastral average surface (section; Proxy) | not found |
+| H03 | not available (household size only) | 2011 only, barri | city average from rooms and households |
+| H04 | type shares + two age bands | average age (section) | city level only |
+| H05 | unoccupied dwellings % (Proxy) | not found | city level |
+| H06 | EP-Online bulk file; API key needed; licence not stated | ICAEN register (1.34 M rows; licence "see Terms of Use") | no public file found: Missing |
+| H07 | CBS mean gas and electricity per dwelling (buurt) | not found | not found |
+| F01, F02 | WOZ value and income; no rent; WOZ is an assessed value | rent only per municipality (Incasòl); cadastral value | not found |
+| F05 | CBS standardised income (buurt) | INE atlas median per consumption unit (section) | not found |
+| F06 | CBS poverty rate on the national line (Proxy, not 60% of the median) | derivable from section medians (approximation) | not found |
+| F07 | no | price bands per municipality only | not found |
+
+Rotterdam is by far the richest. Barcelona is partial and at section level. Zagreb gives only city totals, so most H and F rows stay Missing there.
+Not read: Rotterdam's own portal (unreachable), Barcelona's 2021 census at section level, the Croatian licences.
+
+### 6.6 Inclusion: S01, S02, S06 and R07
+- **S01 (access gap) with population by group.** WorldPop age and sex structures exist (Global2 R2025A v1, 2015–2030, 100 m and 1 km, CC BY 4.0; the 2000–2020 series is Global1, archived). Both WorldPop and GHS-POP are top-down disaggregations of census counts. **WorldPop's totals are constrained to the UN World Population Prospects 2024 and GHS-POP's are not, and WorldPop uses GHS-BUILT-S and -V as a base, so the two are not independent**; their counts for a city will not agree. My reading of the catalogue rule: using WorldPop age groups in all eleven cities while GHS-POP gives the totals is **not strictly "alternating between neighbourhoods"**, but multiplying one by the other would be an undeclared hybrid. **Recommendation, option A:** WorldPop (Global2, one year) for both totals and groups in all eleven cities, as a second population source labelled as such. **Option B:** use only WorldPop's age/sex *shares* everywhere, labelled Proxy. The release statement itself calls the product an "alpha version" and warns it may not capture high urban densities well. **Decision needed from you.**
+- **S02 (dissimilarity) and S06 (affordable services): only where local data exist.** S02 needs two groups per small unit: the coarse origin groups per buurt in Rotterdam (CBS) are the only candidate found. S06 needs fares and exemptions: none found. Both stay Missing elsewhere with the reason `not_sourced`.
+- **R07 (perceived safety): EU Quality of Life in European Cities.** Latest edition 2023 (83 cities, "more than 70 000 interviews"). **Included: Rotterdam, Barcelona, Kraków, Zagreb, Tirana, Skopje. Not included: São Paulo, Singapore, Bogotá, Nairobi, Jakarta** (no chapter in the technical report): those five stay Missing with the reason "not in survey coverage". Wording: "I feel safe walking alone at night in my city" and "…in my neighbourhood"; scale 1–4 plus Don't know. Samples 845–873 per city. Data: aggregated XLSX by city and microdata on the European Commission page; Eurostat's `urb_percep` mirror stops at 2019 in what I could read. Licence: not stated on the Commission page; the report's boilerplate on data.europa.eu is general reuse text. It is a **city value, Observed by survey, not a map**.
+- **Safetipin (Bogotá, Nairobi, Jakarta).** Audits were run in 2016–17 (years from file names and partial text); the reports are PDFs: Bogotá 19,351 audit pins, 4/5; Nairobi 11,807 pins, 3.1/5; Jakarta 2,095 audits, 2.5/5. **No bulk download, no API and no licence found**; the terms page could not be read. Not usable as a layer. At most a cited city figure from the report; I would not digitise the map images without written permission. Recommended: R07 stays Missing in these three, with the reason "no open dataset".
+
+### 6.7 Two series with their own names (not the originals)
+- **M02-S "Floor-area ratio, height/3 m scenario (Proxy)"**, separate from M02. Floor area ≈ built-up surface × height ÷ 3 m, from GHS-BUILT-S and GHS-BUILT-H (2018, a raster estimate), 100 m. It is a scenario and not a floor-count measure: M02 itself stays Missing.
+- **G07-P "Built-up surface share, GHS-BUILT-S (Proxy)"**, separate from G07. It is not imperviousness; G07 stays Missing. GHS-BUILT-S R2023A covers 1975–2030, derived from Sentinel-2 and Landsat; its resolution is **not stated** on the page I read.
+Both need the GHS-BUILT files (listing not yet read; sizes unknown).
+
+## 7 The plan in three tiers
+Today is Thursday 26 November; the deadline is Monday 14 December (18 days). Each download is shown first, and each step ends with typecheck, build and tests.
+
+### Tier 1 — indispensable (by 11 December)
+| Item | Indicators | Download | Time (my estimate) |
+|---|---|---|---|
+| **Population support layer** (downloaded and computed; export to the release and the Data view still to do) | support layer; denominators | 329.4 MB, **done** | 1 day to export and show it |
+| OSM extracts, then the street network | W01, W02, W03, M05, W07 | about 3.5 GB (11 extracts) | 4–5 days |
+| OSM points and areas, with population | G04, G05, T01, T06, A01–A07, R01–R03, R05, R06, S03–S05 | none beyond the extracts | 5–6 days after the network |
+| GHS-BUILT S and H | M03, M04, **M02-S**, **G07-P** | not read | 2 days |
+| Landsat LST (windowed reads; plan in §6.2) | C01, C02, C04 | up to about 1.55 GB read (10.3 GB if whole scenes) | 3 days |
+| Copernicus DEM | W06 (slope on OSM edges) | 524.5 MB upper bound | 1–2 days |
+
+Tier 1 adds up to about 12–15 working days in sequence; several steps run in parallel because the downloads take minutes, not days.
+
+### Tier 2 — if there is time
+| Item | Indicators | Download | Time |
+|---|---|---|---|
+| Overture buildings (release 2026-11-18.0) | M01, M06, M07 with the coverage index of §4 | not stated by the source: measure Rotterdam first | 3–4 days |
+| GTFS for the 7 cities with a free feed (+ Barcelona and São Paulo after registration) | T02–T05, T07, per city | small (feeds are usually megabytes; not measured) | 3 days |
+| Rotterdam CBS (H, F), Barcelona section data and ICAEN | H01, H04, H05, H07, F05, F06 (Rotterdam); H02, H04, H06, F05 (Barcelona) | CBS API: not measured; ICAEN 1.3 M rows | 3–4 days |
+| WorldPop age/sex, option A | S01 | per-country files, size not found | 2 days |
+| EU Quality of Life 2023 | R07 for six cities | one XLSX, size not shown | half a day |
+
+### Tier 3 — sample test only
+| Item | Indicators | Condition |
+|---|---|---|
+| Infrared.city on one 1 km area per city | C05, C06, R04 | your account and **written permission to publish**; heights must exist; results only as sample areas |
+| ERA5-Land | C03, C07 (rainfall branch) | your CDS account (tomorrow); coarse 0.1°, not microclimate |
+| S02 for Rotterdam; Safetipin as a cited figure | S02; R07 context | local data only; Safetipin offers no download |
+
+### Not attempted
+Zagreb sub-city housing, S06, Singapore GTFS, Nairobi current GTFS, R07 in five cities, and H and F outside Rotterdam, Barcelona and Zagreb stay **Missing with a reason**, as before.
+
+## 8 Decisions I need from you
+1. **Approve the Landsat plan in §6.2** (128 scenes, windowed reads, up to about 1.55 GB; or whole scenes at 10.3 GB). I will first read one small window over Singapore to check whether ST exists over water.
+2. **S01: option A or B** (§6.6).
+3. **Approve Copernicus DEM** (14 tiles, up to 524.5 MB).
+4. Tomorrow: your CDS account for ERA5-Land, and the email to Infrared.city for written permission.
+5. The ODbL position with your supervisor, before OSM and Overture reach the published layers.
+
+## 9 Earlier version (25 November): ordering by effect over cost
 
 Effect is the number of indicators unlocked, weighted by whether a dimension would otherwise stay empty. Cost is
 download plus development and validation, in working days, my estimate.
@@ -203,7 +355,7 @@ download plus development and validation, in working days, my estimate.
 | — | Landsat, ERA5-Land, Copernicus DEM, GTFS | C01–C04, C07, W06, T02–T05, T07 | not assessed | outside the four families; decide whether they enter the thesis |
 | — | Housing, Affordability, Social Inclusion, R04, R07 | none from open global data | — | local statistical sources, one city at a time |
 
-## 7 Plan to 14 December
+## 10 Earlier version (25 November): day-by-day plan
 
 Today is Wednesday 25 November: 19 days. Every download is shown with URL, size and licence, and approved
 first (rule in `CLAUDE.md`); each source is logged in `docs/SOURCES_LOG.md`. Each step ends with typecheck,
@@ -226,7 +378,7 @@ it is a result, but it must be told in the text. (2) The ODbL question may chang
 (5) W07 and all access indicators are compute-heavy; sampling rules must be fixed before running. (6) If I cut,
 I cut P4 (Overture) first and keep M01 from OSM alone, labelled.
 
-## 8 Decisions I need from you
+## 11 Earlier decisions
 1. Do Landsat, ERA5-Land, Copernicus DEM and a GTFS feed enter the thesis, or stay Missing with their reason?
 2. Approve the coverage-index proposal in §4 (and the threshold-in-config rule).
 3. Approve P1 (GHS-POP tiles) once I have read the tile index and shown you the exact URLs and sizes.
