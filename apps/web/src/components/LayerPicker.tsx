@@ -26,7 +26,7 @@ export function LayerPicker({ release, cityId, activeIndicatorId, areaId }: Prop
   );
 
   return (
-    <nav className="layer-picker" aria-label="Indicatore mostrato in mappa">
+    <nav className="layer-picker" aria-label="Indicator shown on the map">
       {release.catalogue.categories.map((category) => (
         <details key={category.key} className="layer-picker__group">
           <summary>
@@ -56,11 +56,11 @@ export function LayerPicker({ release, cityId, activeIndicatorId, areaId }: Prop
                       className={hasLayer ? "pill pill--ok" : "pill pill--awaiting"}
                       title={
                         hasLayer
-                          ? "Layer pubblicato in questa release"
-                          : record?.missing_reason ?? "Nessun layer pubblicato"
+                          ? "Layer published in this release"
+                          : record?.missing_reason ?? "No layer published"
                       }
                     >
-                      {hasLayer ? "layer" : "assente"}
+                      {hasLayer ? "layer" : "missing"}
                     </span>
                   </button>
                 </li>

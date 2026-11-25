@@ -7,7 +7,7 @@
  * di rete, e la cella selezionata sopravvive al cambio di indicatore.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MapGeoJSONFeature } from "maplibre-gl";
 import { findIndicator, findLayer, findRecord, useStore } from "../data/store";
 import type { City, Release } from "../data/types";
@@ -32,12 +32,16 @@ export function CityMap({ release, city, onBack }: Props) {
   const setAreaId = useStore((state) => state.setAreaId);
   const tableMode = useStore((state) => state.tableMode);
   const setTableMode = useStore((state) => state.setTableMode);
+  const dnaOpen = useStore((state) => state.dnaOpen);
+  const setDnaOpen = useStore((state) => state.setDnaOpen);
+  const [layersOpen, setLayersOpen] = useState(false);
   const fetchCellDetails = useStore((state) => state.fetchCellDetails);
 
   const center = city.center ?? city.label_point;
   const { map, ready, webgl } = useMapInstance(container, {
     center: [center.lon, center.lat],
     zoom: 10,
+    navigation: "bottom-right",
   });
 
   const activeLayer = findLayer(release, city.id, indicatorId);
@@ -128,93 +132,96 @@ export function CityMap({ release, city, onBack }: Props) {
   const showTable = tableMode || !webgl;
 
   return (
-    <section className="city" aria-labelledby="city-title">
-      <header className="city__header">
-        <div>
-          <button type="button" className="button button--ghost" onClick={onBack}>
-            ← Undici città
-          </button>
-          <h2 id="city-title">
-            {city.name} <span className="muted">· {city.country}</span>
-          </h2>
-          <p className="muted">
-            Fuso {city.timezone} · codice territoriale{" "}
-            {city.territorial_code ? (
-              <>
-                <code>{city.territorial_code.value}</code> ({city.territorial_code.scheme},
-                verifica {city.territorial_code.verification_status})
-              </>
-            ) : (
-              "non registrato"
-            )}
+    <section
+      className={dnaOpen ? "city city--dna" : "city"}
+      aria-label={`${city.name}, ${city.country}`}
+    >
+      <div className="city__stage">
+        {!webgl ? (
+          <p className="notice notice--warning notice--center" role="status">
+            WebGL is not available, so the map cannot be drawn. The table view holds the
+            same records.
           </p>
-        </div>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            checked={showTable}
-            disabled={!webgl}
-            onChange={(event) => setTableMode(event.target.checked)}
-          />
-          Vista tabellare
-        </label>
-      </header>
+        ) : null}
 
-      <div className="city__body">
-        <div className="city__map-column">
-          {!webgl ? (
-            <p className="notice notice--warning" role="status">
-              WebGL non disponibile: la mappa non può essere disegnata. La vista
-              tabellare contiene gli stessi record.
-            </p>
-          ) : null}
+        <div className={showTable ? "city__map city__map--hidden" : "city__map"}>
+          <div ref={container} className="map-canvas" />
 
-          <div className={showTable ? "city__map city__map--hidden" : "city__map"}>
-            <div ref={container} className="map-canvas" />
-            <div className="map-overlay">
-              {!city.perimeter.official_boundary ? (
-                <p className="notice notice--inline">
-                  Perimetro non disegnato: il confine amministrativo ufficiale non
-                  è acquisito ({city.perimeter.missing_reason}). Una bounding box
-                  non è la città, quindi non ne viene mostrata una.
-                </p>
-              ) : null}
-              {!activeLayer ? (
-                <p className="notice notice--inline">
-                  Nessun layer pubblicato per{" "}
-                  {found ? `${found.indicator.id} ${found.indicator.name}` : "questo indicatore"}
-                  {record?.missing_reason ? ` — ${record.missing_reason}` : ""}.
-                </p>
-              ) : (
-                <p className="notice notice--inline">
-                  Griglia a {release.manifest.grid.size_m} m ·{" "}
-                  {activeLayer.published_cells} celle con valore,{" "}
-                  {activeLayer.gap_cells} senza. Clic su una cella per il suo profilo.
-                </p>
-              )}
-            </div>
+          <div className="city__topleft">
+            <button type="button" className="chip" onClick={onBack}>
+              ← World
+            </button>
+            <button
+              type="button"
+              className="chip chip--strong"
+              aria-expanded={layersOpen}
+              onClick={() => setLayersOpen((open) => !open)}
+            >
+              Change layer
+              {found ? <span className="chip__value">{found.indicator.name}</span> : null}
+            </button>
+            {layersOpen ? (
+              <div className="popover" role="dialog" aria-label="Choose a layer">
+                <LayerPicker
+                  release={release}
+                  cityId={city.id}
+                  activeIndicatorId={indicatorId}
+                  areaId={areaId}
+                />
+              </div>
+            ) : null}
           </div>
 
-          {showTable ? <TableView release={release} cityId={city.id} areaId={areaId} /> : null}
+          <div className="city__topright">
+            <label className="chip chip--check">
+              <input
+                type="checkbox"
+                checked={showTable}
+                disabled={!webgl}
+                onChange={(event) => setTableMode(event.target.checked)}
+              />
+              Table view
+            </label>
+            <button
+              type="button"
+              className={dnaOpen ? "chip chip--strong chip--on" : "chip chip--strong"}
+              aria-expanded={dnaOpen}
+              onClick={() => setDnaOpen(!dnaOpen)}
+            >
+              {dnaOpen ? "Close DNA profile" : "Open DNA profile"}
+            </button>
+          </div>
 
-          {found ? (
-            <Legend
-              category={found.category}
-              indicator={found.indicator}
-              record={record}
-              layer={activeLayer}
-            />
-          ) : null}
-
-          <LayerPicker
-            release={release}
-            cityId={city.id}
-            activeIndicatorId={indicatorId}
-            areaId={areaId}
-          />
+          <div className="city__bottomleft">
+            {!city.perimeter.official_boundary ? (
+              <p className="notice notice--inline">
+                Boundary not drawn: the official administrative boundary is not acquired (
+                {city.perimeter.missing_reason}). A bounding box is not the city, so none is shown.
+              </p>
+            ) : null}
+            {!activeLayer ? (
+              <p className="notice notice--inline">
+                No layer published for{" "}
+                {found ? `${found.indicator.id} ${found.indicator.name}` : "this indicator"}
+                {record?.missing_reason ? ` — ${record.missing_reason}` : ""}.
+              </p>
+            ) : null}
+            {found ? (
+              <Legend
+                category={found.category}
+                indicator={found.indicator}
+                record={record}
+                layer={activeLayer}
+              />
+            ) : null}
+          </div>
         </div>
 
-        <div className="city__dna-column">
+        {showTable ? <TableView release={release} cityId={city.id} areaId={areaId} /> : null}
+      </div>
+
+      {dnaOpen ? (
+        <aside className="city__dna" aria-label="DNA profile">
           <AreaInspector
             city={city}
             manifest={release.manifest}
@@ -222,8 +229,8 @@ export function CityMap({ release, city, onBack }: Props) {
             onResetArea={() => setAreaId("city")}
           />
           <DNAProfile release={release} cityId={city.id} areaId={areaId} />
-        </div>
-      </div>
+        </aside>
+      ) : null}
     </section>
   );
 }

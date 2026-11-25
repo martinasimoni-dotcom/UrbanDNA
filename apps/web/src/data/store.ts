@@ -28,6 +28,8 @@ export interface Selection {
   expandedCategory: string | null;
   releaseId: string | null;
   tableMode: boolean;
+  /** The DNA profile panel is opened by the user, never by default. */
+  dnaOpen: boolean;
   compareCityIds: string[];
 }
 
@@ -47,6 +49,7 @@ interface State extends Selection {
   toggleCategory: (categoryKey: string) => void;
   setAreaId: (areaId: string) => void;
   setTableMode: (enabled: boolean) => void;
+  setDnaOpen: (open: boolean) => void;
   openSource: (sourceId: string | null) => void;
   toggleCompareCity: (cityId: string) => void;
 }
@@ -60,6 +63,7 @@ const DEFAULTS: Selection = {
   expandedCategory: null,
   releaseId: null,
   tableMode: false,
+  dnaOpen: false,
   compareCityIds: [],
 };
 
@@ -78,6 +82,7 @@ export function readUrlSelection(search: string): Partial<Selection> {
   if (params.get("category")) result.expandedCategory = params.get("category");
   if (params.get("release")) result.releaseId = params.get("release");
   if (params.get("table") === "1") result.tableMode = true;
+  if (params.get("dna") === "1") result.dnaOpen = true;
   if (compare) result.compareCityIds = compare.split(",").filter(Boolean);
   return result;
 }
@@ -92,6 +97,7 @@ export function writeUrlSelection(selection: Selection): string {
   if (selection.expandedCategory) params.set("category", selection.expandedCategory);
   if (selection.releaseId) params.set("release", selection.releaseId);
   if (selection.tableMode) params.set("table", "1");
+  if (selection.dnaOpen) params.set("dna", "1");
   if (selection.compareCityIds.length) {
     params.set("compare", selection.compareCityIds.join(","));
   }
@@ -141,7 +147,7 @@ export const useStore = create<State>((set, get) => ({
       const detail =
         error instanceof ReleaseLoadError
           ? error.message
-          : `Errore inatteso: ${(error as Error).message}`;
+          : `Unexpected error: ${(error as Error).message}`;
       set({ loading: false, error: detail, release: null });
     }
   },
@@ -164,7 +170,7 @@ export const useStore = create<State>((set, get) => ({
       if ((error as Error).name === "AbortError") return;
       set((current) => ({
         cellDetailsLoading: current.cellDetailsLoading.filter((item) => item !== key),
-        error: `Dettaglio per cella non caricato: ${(error as Error).message}`,
+        error: `Cell detail not loaded: ${(error as Error).message}`,
       }));
     }
   },
@@ -177,7 +183,7 @@ export const useStore = create<State>((set, get) => ({
   selectCity: (cityId) => {
     // Cambiare città non azzera l'indicatore attivo: la lettura continua sulla
     // stessa dimensione, come richiesto dal percorso di navigazione.
-    set({ cityId, view: cityId ? "city" : "world", areaId: "city" });
+    set({ cityId, view: cityId ? "city" : "world", areaId: "city", dnaOpen: false });
     syncUrl(get());
   },
 
@@ -200,6 +206,11 @@ export const useStore = create<State>((set, get) => ({
 
   setTableMode: (enabled) => {
     set({ tableMode: enabled });
+    syncUrl(get());
+  },
+
+  setDnaOpen: (open) => {
+    set({ dnaOpen: open });
     syncUrl(get());
   },
 
@@ -389,7 +400,7 @@ export function cityStatus(release: Release | null, cityId: string) {
     indicators: rows.length,
     withValue,
     /** Nessun indicatore pubblicato: la città è "in attesa di dati", non completata. */
-    label: withValue === 0 ? "In attesa di dati" : `${withValue}/${rows.length} indicatori`,
+    label: withValue === 0 ? "Awaiting data" : `${withValue}/${rows.length} indicators`,
     awaiting: withValue === 0,
   };
 }

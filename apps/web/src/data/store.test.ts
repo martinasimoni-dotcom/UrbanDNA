@@ -103,6 +103,7 @@ describe("selezione nella URL", () => {
       expandedCategory: "transit",
       releaseId: "2026-11-24",
       tableMode: true,
+      dnaOpen: false,
       compareCityIds: ["zagreb", "rotterdam"],
     };
     expect(readUrlSelection(writeUrlSelection(selection))).toEqual(selection);
@@ -122,6 +123,7 @@ describe("selezione nella URL", () => {
       expandedCategory: null,
       releaseId: null,
       tableMode: false,
+      dnaOpen: false,
       compareCityIds: [],
     });
     expect(search).not.toContain("area=");

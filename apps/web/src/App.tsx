@@ -1,32 +1,23 @@
 /**
- * Composizione dell'applicazione.
+ * Application shell.
  *
- * Il percorso è quello della specifica: landing con DNA → mappa mondiale con
- * undici città → mappa urbana con DNA Profile accanto. Data Gap Explorer e
- * confronto sono viste sorelle, raggiungibili dalla stessa barra.
+ * Path: Landing with DNA → World with eleven cities → City map, with the DNA
+ * profile opened by the user. Data (coverage, comparison, export) is a sibling
+ * view reached from the top bar.
  *
- * Gli stati sono tenuti distinti: caricamento, errore di rete e "nessun dato"
- * non si assomigliano, perché confonderli produrrebbe l'impressione di una
- * completezza inesistente.
+ * Loading, network error and "no data" are kept apart: confusing them would
+ * suggest a completeness that does not exist.
  */
 
-import { useEffect } from "react";
-import { ComparePanel } from "./components/ComparePanel";
+import { useEffect, useState } from "react";
+import { AppBar } from "./components/AppBar";
 import { CityMap } from "./components/CityMap";
-import { DataGapExplorer } from "./components/DataGapExplorer";
-import { ExportPanel } from "./components/ExportPanel";
+import { DataView } from "./components/DataView";
 import { LandingDNA } from "./components/LandingDNA";
+import { MethodDialog } from "./components/MethodDialog";
 import { SourceDrawer } from "./components/SourceDrawer";
 import { WorldSelector } from "./components/WorldSelector";
-import { findCity, findSource, useStore, type View } from "./data/store";
-
-const NAV: Array<{ view: View; label: string }> = [
-  { view: "landing", label: "Landing" },
-  { view: "world", label: "Undici città" },
-  { view: "city", label: "Mappa urbana" },
-  { view: "gaps", label: "Data Gap Explorer" },
-  { view: "compare", label: "Confronto" },
-];
+import { findCity, findSource, useStore } from "./data/store";
 
 export default function App() {
   const release = useStore((state) => state.release);
@@ -39,6 +30,7 @@ export default function App() {
   const setView = useStore((state) => state.setView);
   const selectCity = useStore((state) => state.selectCity);
   const openSource = useStore((state) => state.openSource);
+  const [methodOpen, setMethodOpen] = useState(false);
 
   useEffect(() => {
     void load();
@@ -46,61 +38,35 @@ export default function App() {
 
   const city = findCity(release, cityId);
   const source = findSource(release, sourceDrawerId);
+  const fullBleed = view === "landing" || view === "world" || view === "city";
 
   return (
     <div className="app">
       <a className="skip-link" href="#main">
-        Salta al contenuto
+        Skip to content
       </a>
 
-      <header className="app__bar">
-        <p className="app__brand">
-          The Moreless City <span className="muted">· Urban DNA</span>
-        </p>
-        <nav aria-label="Viste">
-          <ul className="app__nav">
-            {NAV.map((entry) => (
-              <li key={entry.view}>
-                <button
-                  type="button"
-                  className={view === entry.view ? "navlink navlink--active" : "navlink"}
-                  aria-current={view === entry.view ? "page" : undefined}
-                  disabled={entry.view === "city" && !cityId}
-                  onClick={() => setView(entry.view)}
-                >
-                  {entry.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        {release ? (
-          <p className="app__release">
-            release <code>{release.manifest.release_id}</code> · metodo{" "}
-            <code>{release.manifest.method_version}</code>
-          </p>
-        ) : null}
-      </header>
+      <AppBar onMethod={() => setMethodOpen(true)} />
 
-      <main id="main" className="app__main">
+      <main id="main" className={fullBleed ? "app__main app__main--bleed" : "app__main"}>
         {loading ? (
-          <p className="notice" role="status">
-            Caricamento della release in corso…
+          <p className="notice notice--center" role="status">
+            Loading release…
           </p>
         ) : null}
 
         {error ? (
-          <div className="notice notice--error" role="alert">
+          <div className="notice notice--error notice--center" role="alert">
             <p>
-              <strong>Errore di caricamento.</strong> {error}
+              <strong>Loading error.</strong> {error}
             </p>
             <p className="muted">
-              Questo è un errore, non un'assenza di dati. Generare la release con{" "}
-              <code>python -m moreless export --release draft</code> dalla
-              directory <code>pipeline/</code>.
+              This is an error, not an absence of data. Generate the release with{" "}
+              <code>python -m moreless export --release draft</code> from the{" "}
+              <code>pipeline/</code> directory.
             </p>
             <button type="button" className="button" onClick={() => void load()}>
-              Riprova
+              Retry
             </button>
           </div>
         ) : null}
@@ -122,36 +88,19 @@ export default function App() {
               city ? (
                 <CityMap release={release} city={city} onBack={() => setView("world")} />
               ) : (
-                <p className="notice">
-                  Nessuna città selezionata: aprirne una dalla mappa mondiale.
+                <p className="notice notice--center">
+                  No city selected: open one from the world map.
                 </p>
               )
             ) : null}
 
-            {view === "gaps" ? <DataGapExplorer release={release} /> : null}
-            {view === "compare" ? <ComparePanel release={release} /> : null}
-
-            {view !== "landing" ? <ExportPanel release={release} /> : null}
+            {view === "gaps" || view === "compare" ? <DataView release={release} /> : null}
           </>
         ) : null}
       </main>
 
       {source ? <SourceDrawer source={source} onClose={() => openSource(null)} /> : null}
-
-      <footer className="app__footer">
-        {release ? (
-          <>
-            <p>
-              {release.manifest.attribution.map((line) => (
-                <span key={line} className="app__attribution">
-                  {line}
-                </span>
-              ))}
-            </p>
-            <p className="muted">{release.manifest.disclaimer}</p>
-          </>
-        ) : null}
-      </footer>
+      {methodOpen ? <MethodDialog onClose={() => setMethodOpen(false)} /> : null}
     </div>
   );
 }

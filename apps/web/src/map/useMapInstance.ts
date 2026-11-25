@@ -28,7 +28,11 @@ export interface MapInstanceState {
 
 export function useMapInstance(
   container: React.RefObject<HTMLDivElement>,
-  options: { center: [number, number]; zoom: number },
+  options: {
+    center: [number, number];
+    zoom: number;
+    navigation?: "top-left" | "top-right" | "bottom-right";
+  },
 ): MapInstanceState {
   const mapRef = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false);
@@ -48,7 +52,10 @@ export function useMapInstance(
       fadeDuration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300,
     });
 
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
+    map.addControl(
+      new maplibregl.NavigationControl({ visualizePitch: false }),
+      options.navigation ?? "top-left",
+    );
     map.addControl(
       new maplibregl.AttributionControl({ compact: true, customAttribution: [] }),
       "bottom-right",

@@ -1,16 +1,16 @@
 /**
- * Mappa mondiale con gli undici marker.
+ * World: a black map with eleven coloured points.
  *
- * Ogni marker riporta nome, stato di elaborazione e copertura. La posizione è
- * il centroide della geometria quando il perimetro ufficiale è stato acquisito,
- * e altrimenti il `label_point`, che è un punto di etichetta approssimato e
- * marcato proxy. La didascalia dichiara quale dei due si sta guardando.
+ * Click a point and the map flies in; a card then offers "Open the city". The
+ * point colour is decorative identity, not a value; the processing status is
+ * always written out. Names appear only once the map has zoomed in, because at
+ * world scale the six European cities would overlap.
  *
- * La vista tabellare non è un ripiego per browser rotti: è un'alternativa
- * sempre disponibile alla mappa, usabile da tastiera.
+ * A city list and a table remain available: the geographic choice has a text
+ * alternative that works without a pointer or without WebGL.
  */
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import { cityStatus, useStore } from "../data/store";
 import type { City, Release } from "../data/types";
@@ -21,93 +21,220 @@ interface Props {
   onSelect: (cityId: string) => void;
 }
 
+/** Decorative identity colours. They carry no meaning and are not the dimension palette. */
+const CITY_COLORS: Record<string, string> = {
+  barcelona: "#F472D0",
+  bogota: "#F6D85E",
+  jakarta: "#5AB6FF",
+  krakow: "#A7D94C",
+  nairobi: "#FFB17A",
+  rotterdam: "#46D6B3",
+  "sao-paulo": "#B69CFF",
+  singapore: "#79DFE8",
+  skopje: "#F58EAB",
+  tirana: "#FF8A5B",
+  zagreb: "#E6F26B",
+};
+
+const WORLD_CENTER: [number, number] = [14, 22];
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export function WorldSelector({ release, onSelect }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const tableMode = useStore((state) => state.tableMode);
   const setTableMode = useStore((state) => state.setTableMode);
-  const { map, ready, webgl } = useMapInstance(container, { center: [12, 20], zoom: 1.2 });
+  const worldZoom = useMemo(() => {
+    const width = typeof window === "undefined" ? 1440 : window.innerWidth;
+    return Math.max(0.6, Math.log2(width / 512) - 0.05);
+  }, []);
+  const { map, ready, webgl } = useMapInstance(container, {
+    center: WORLD_CENTER,
+    zoom: worldZoom,
+    navigation: "top-left",
+  });
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [listOpen, setListOpen] = useState(false);
+
+  const cities = useMemo(
+    () => [...release.cities].sort((a, b) => a.name.localeCompare(b.name, "en")),
+    [release.cities],
+  );
+  const focus = cities.find((city) => city.id === focusId) ?? null;
+
+  const flyToCity = useCallback(
+    (city: City) => {
+      setFocusId(city.id);
+      setListOpen(false);
+      if (!map) return;
+      const point = city.center ?? city.label_point;
+      map.flyTo({
+        center: [point.lon, point.lat],
+        zoom: city.perimeter.official_boundary ? 8.4 : 6.2,
+        duration: prefersReducedMotion() ? 0 : 1400,
+        essential: true,
+      });
+    },
+    [map],
+  );
+
+  const backToWorld = useCallback(() => {
+    setFocusId(null);
+    map?.flyTo({
+      center: WORLD_CENTER,
+      zoom: worldZoom,
+      duration: prefersReducedMotion() ? 0 : 1100,
+      essential: true,
+    });
+  }, [map, worldZoom]);
 
   useEffect(() => {
     if (!map || !ready) return;
-
     for (const marker of markersRef.current) marker.remove();
     markersRef.current = [];
 
     for (const city of release.cities) {
       const status = cityStatus(release, city.id);
-      // Centroide della geometria quando il perimetro e stato acquisito,
-      // altrimenti punto di etichetta proxy: i due non si confondono.
       const point = city.center ?? city.label_point;
+      const color = CITY_COLORS[city.id] ?? "#F2F4F3";
       const element = document.createElement("button");
       element.type = "button";
-      element.className = "marker";
-      element.setAttribute(
-        "aria-label",
-        `${city.name}, ${city.country}. ${status.label}. Apri la mappa urbana.`,
-      );
+      element.className = "pin";
+      element.dataset.city = city.id;
+      element.style.setProperty("--pin", color);
+      element.setAttribute("aria-label", `${city.name}, ${city.country}. ${status.label}. Open on the map.`);
       element.innerHTML = `
-        <span class="marker__dot" aria-hidden="true"></span>
-        <span class="marker__label">
-          <span class="marker__name"></span>
-          <span class="marker__status"></span>
-        </span>`;
-      // textContent, non innerHTML, per i valori: i nomi arrivano dai dati.
-      element.querySelector(".marker__name")!.textContent = city.name;
-      element.querySelector(".marker__status")!.textContent = status.label;
-      element.addEventListener("click", () => onSelect(city.id));
-
+        <span class="pin__ring" aria-hidden="true"></span>
+        <span class="pin__core" aria-hidden="true"></span>
+        <span class="pin__label"></span>`;
+      // textContent, not innerHTML: names come from data.
+      element.querySelector(".pin__label")!.textContent = city.name;
+      element.addEventListener("click", () => flyToCity(city));
       markersRef.current.push(
-        new maplibregl.Marker({ element, anchor: "left" })
+        new maplibregl.Marker({ element, anchor: "center" })
           .setLngLat([point.lon, point.lat])
           .addTo(map),
       );
     }
-
     return () => {
       for (const marker of markersRef.current) marker.remove();
       markersRef.current = [];
     };
-  }, [map, ready, release, onSelect]);
+  }, [map, ready, release, flyToCity]);
+
+  // Selected state of the pins.
+  useEffect(() => {
+    for (const marker of markersRef.current) {
+      const element = marker.getElement();
+      element.classList.toggle("pin--selected", element.dataset.city === focusId);
+    }
+  }, [focusId, map, ready]);
 
   const showTable = tableMode || !webgl;
+  const focusStatus = focus ? cityStatus(release, focus.id) : null;
 
   return (
-    <section className="world" aria-labelledby="world-title">
-      <header className="world__header">
-        <div>
-          <h2 id="world-title">Undici città</h2>
-          <p className="muted">
-            Dove il confine ufficiale è stato acquisito il marker sta sul
-            centroide del perimetro; altrove su un punto di etichetta
-            approssimato, marcato proxy. Non sono la stessa cosa: la tabella
-            distingue le città con e senza perimetro.
-          </p>
-        </div>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            checked={showTable}
-            disabled={!webgl}
-            onChange={(event) => setTableMode(event.target.checked)}
-          />
-          Vista tabellare
-        </label>
-      </header>
-
+    <section className="world" aria-label="World map of the eleven cities">
       {!webgl ? (
-        <p className="notice notice--warning" role="status">
-          WebGL non disponibile in questo browser: la mappa non può essere
-          disegnata. La tabella sotto contiene le stesse informazioni.
+        <p className="notice notice--warning notice--center" role="status">
+          WebGL is not available in this browser, so the map cannot be drawn. The table
+          below holds the same information.
         </p>
       ) : null}
 
-      <div className={showTable ? "world__map world__map--hidden" : "world__map"}>
+      <div
+        className={
+          (showTable ? "world__map world__map--hidden" : "world__map") +
+          (focus ? " world__map--focus" : "")
+        }
+      >
         <div ref={container} className="map-canvas" />
-        {!release.manifest.basemap.configured ? (
-          <p className="notice notice--inline">
-            Nessuna basemap configurata: {release.manifest.basemap.note}
-          </p>
+
+        {!focus ? <p className="world__hint">Click a city to open it.</p> : null}
+
+        <div className="world__bottomleft">
+          {focus ? (
+            <button type="button" className="chip" onClick={backToWorld}>
+              ← Whole world
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="chip"
+              aria-expanded={listOpen}
+              onClick={() => setListOpen((open) => !open)}
+            >
+              City list
+            </button>
+          )}
+          {webgl ? (
+            <label className="chip chip--check">
+              <input
+                type="checkbox"
+                checked={tableMode}
+                onChange={(event) => setTableMode(event.target.checked)}
+              />
+              Table view
+            </label>
+          ) : null}
+        </div>
+
+        {listOpen && !focus ? (
+          <nav className="citylist" aria-label="City list">
+            {cities.map((city) => {
+              const status = cityStatus(release, city.id);
+              return (
+                <button
+                  key={city.id}
+                  type="button"
+                  className="citylist__item"
+                  onClick={() => flyToCity(city)}
+                >
+                  <span
+                    className="citylist__dot"
+                    style={{ backgroundColor: CITY_COLORS[city.id] }}
+                    aria-hidden="true"
+                  />
+                  <span className="citylist__text">
+                    <span className="citylist__name">{city.name}</span>
+                    <span className="citylist__meta">
+                      {city.country} · {status.awaiting ? "In preparation" : "Partial coverage"}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        ) : null}
+
+        {focus && focusStatus ? (
+          <aside className="citycard" aria-live="polite">
+            <p className="citycard__country">{focus.country}</p>
+            <h2 className="citycard__name">{focus.name}</h2>
+            <p className="citycard__status">
+              <span
+                className="citycard__dot"
+                style={{ backgroundColor: CITY_COLORS[focus.id] }}
+                aria-hidden="true"
+              />
+              {focusStatus.awaiting ? "In preparation" : "Partial coverage"}
+            </p>
+            <p className="citycard__detail">
+              {focusStatus.awaiting
+                ? "Data not yet acquired."
+                : `${focusStatus.withValue} of ${focusStatus.indicators} indicators published.`}
+            </p>
+            {focusStatus.awaiting ? (
+              <p className="citycard__soon">Data coming soon</p>
+            ) : (
+              <button type="button" className="cta" onClick={() => onSelect(focus.id)}>
+                Open the city
+              </button>
+            )}
+          </aside>
         ) : null}
       </div>
 
@@ -118,20 +245,17 @@ export function WorldSelector({ release, onSelect }: Props) {
 
 function CityTable({ release, onSelect }: { release: Release; onSelect: (id: string) => void }) {
   return (
-    <div className="table-scroll">
+    <div className="table-scroll table-scroll--pad">
       <table className="data-table">
-        <caption>
-          Undici città con stato di elaborazione, perimetro e fonti locali
-          individuate.
-        </caption>
+        <caption>The eleven cities with processing status, perimeter and local sources.</caption>
         <thead>
           <tr>
-            <th scope="col">Città</th>
-            <th scope="col">Paese</th>
-            <th scope="col">Stato</th>
-            <th scope="col">Perimetro</th>
-            <th scope="col">CRS di analisi</th>
-            <th scope="col">Fonti locali</th>
+            <th scope="col">City</th>
+            <th scope="col">Country</th>
+            <th scope="col">Status</th>
+            <th scope="col">Perimeter</th>
+            <th scope="col">Analysis CRS</th>
+            <th scope="col">Local sources</th>
             <th scope="col" />
           </tr>
         </thead>
@@ -165,10 +289,10 @@ function CityRow({
       <td>
         {city.perimeter.official_boundary ? (
           <>
-            {city.perimeter.kind} · versione {city.perimeter.boundary_version}
+            {city.perimeter.kind} · version {city.perimeter.boundary_version}
           </>
         ) : (
-          <span className="missing">Non acquisito ({city.perimeter.missing_reason})</span>
+          <span className="missing">Not acquired ({city.perimeter.missing_reason})</span>
         )}
       </td>
       <td>
@@ -177,7 +301,7 @@ function CityRow({
       <td>{city.local_source_ids.length}</td>
       <td>
         <button type="button" className="button" onClick={() => onSelect(city.id)}>
-          Apri
+          Open
         </button>
       </td>
     </tr>

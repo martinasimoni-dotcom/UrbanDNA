@@ -30,8 +30,8 @@ export function Legend({ category, indicator, record, layer }: Props) {
       </h3>
       <p className="legend__meta">
         {category.id} {category.name}
-        {indicator.unit ? ` · unità: ${indicator.unit}` : ""}
-        {indicator.support ? ` · supporto: ${indicator.support}` : ""}
+        {indicator.unit ? ` · unit: ${indicator.unit}` : ""}
+        {indicator.support ? ` · support: ${indicator.support}` : ""}
       </p>
 
       {layer?.legend ? (
@@ -52,29 +52,29 @@ export function Legend({ category, indicator, record, layer }: Props) {
                 className="legend__swatch legend__swatch--missing"
                 aria-hidden="true"
               />
-              {layer.legend.missing_label ?? "Dato non disponibile"}
+              {layer.legend.missing_label ?? "Data not available"}
             </li>
           </ul>
           <p className="muted legend__basis">
-            Scala sequenziale
+            Sequential scale
             {layer.legend.basis === "fixed_percent_breaks"
-              ? " con break fissi di percentuale"
+              ? " with fixed percentage breaks"
               : layer.legend.basis
-                ? " con break sui quantili delle celle pubblicate in questa release"
+                ? " with quantile breaks over the cells published in this release"
                 : ""}
-            . {layer.published_cells} celle con valore, {layer.gap_cells} senza.
-            {layer.attribution?.length ? ` Fonti: ${layer.attribution.join(", ")}.` : ""}
+            . {layer.published_cells} cells with a value, {layer.gap_cells} without.
+            {layer.attribution?.length ? ` Sources: ${layer.attribution.join(", ")}.` : ""}
           </p>
         </>
       ) : (
         <div className="legend__scale">
           <p className="legend__empty">
             <span className="legend__swatch legend__swatch--missing" aria-hidden="true" />
-            {record ? missingExplanation(record) : "Dato non disponibile"}
+            {record ? missingExplanation(record) : "Data not available"}
           </p>
           <p className="muted">
-            Nessun layer pubblicato per questo indicatore: il grigio tratteggiato
-            indica un dato assente, che non è uno zero.
+            No layer published for this indicator. Hatched grey marks missing data,
+            which is not a zero.
           </p>
         </div>
       )}
