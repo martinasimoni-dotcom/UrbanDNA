@@ -1,0 +1,61 @@
+# The Moreless City — regole di lavoro
+
+App per leggere e confrontare la spazialità urbana: 11 città × 10 dimensioni × 70
+indicatori. Tesi di architettura, deadline **14 dicembre**. Il risultato deve
+essere professionale, non "fatto da un'IA".
+
+## Prima di toccare qualcosa
+
+Leggi in quest'ordine: `HANDOFF.md`, poi il dossier (il file `.md` nella radice,
+la specifica), poi `config/` e `schemas/`, poi `pipeline/`. Se il codice
+contraddice il dossier, segnalalo **prima** di cambiare qualcosa.
+
+## Regole che valgono sempre
+
+- L'interfaccia è tutta in inglese.
+- Mai inventare valori, disponibilità o endpoint. Se una sorgente manca o non è
+  raggiungibile, il dato è "missing" con il motivo scritto. Missing non è zero.
+- Distingui sempre Observed / Proxy / Missing. Le classificazioni satellitari
+  sono Proxy.
+- Gli URL delle fonti si trovano leggendo la pagina ufficiale o elencando il
+  bucket, mai indovinando una convenzione.
+- Il DNA decorativo porta l'etichetta "Illustrative scheme". Le fixture solo in
+  modalità demo, chiaramente etichettate.
+- Dopo ogni passo fai girare typecheck, build e test, e riporta i numeri.
+  Lavora un passo alla volta.
+- Non fare push su `main`. Si lavora su `ui-v2` e poi pull request. **Chiedi
+  prima di ogni push.**
+
+## Decisioni di design già prese (non cambiarle)
+
+- Landing A → World con 11 punti colorati cliccabili (zoom + card "Open the
+  city") → City con la mappa al centro. Il pannello DNA si apre solo quando lo
+  sceglie l'utente. Nel World non ci sono nomi di città sulla mappa.
+- Sfondo nero, colori brillanti. Font: TWK Everett, fallback Hanken Grotesk.
+- Righe DNA: una per dimensione, una tacca per indicatore. Pieno = Observed,
+  tratteggiato = Proxy, linea spezzata = Missing. Le righe si espandono.
+
+## Comandi
+
+```bash
+# Test della pipeline (dalla radice)
+python -m pytest tests
+
+# Pipeline: va lanciata dalla directory pipeline/
+cd pipeline && python -m moreless <audit|fetch|build|validate|export> ...
+
+# Frontend
+cd apps/web && npx tsc --noEmit && npm run build && npx vitest run
+```
+
+## Cose apprese che non si vedono dal codice
+
+- Il rename atomico della release può fallire su Windows se il dev server tiene
+  aperta `apps/web/public/`: `export` ritenta e fa rollback, ma conviene fermare
+  il server prima di un export lungo.
+- I dati scaricati vanno in `data/raw/` (cache immutabile con hash), gli
+  intermedi in `data/interim/`, i perimetri e i bundle in `data/processed/`:
+  tutto fuori da git.
+- `export` non calcola nulla: unisce i bundle già prodotti da `build`.
+- I valori per cella sono validati prima della pubblicazione: se la validazione
+  fallisce, non si pubblica nulla.

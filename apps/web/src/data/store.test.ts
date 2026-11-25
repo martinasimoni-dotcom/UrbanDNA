@@ -103,7 +103,7 @@ describe("selezione nella URL", () => {
       expandedCategory: "transit",
       releaseId: "2026-11-24",
       tableMode: true,
-      dnaOpen: false,
+      dnaOpen: true,
       compareCityIds: ["zagreb", "rotterdam"],
     };
     expect(readUrlSelection(writeUrlSelection(selection))).toEqual(selection);
@@ -127,6 +127,7 @@ describe("selezione nella URL", () => {
       compareCityIds: [],
     });
     expect(search).not.toContain("area=");
+    expect(search).not.toContain("dna=");
   });
 });
 
@@ -148,7 +149,7 @@ describe("stato di una dimensione", () => {
 
   it("dichiara la città in attesa di dati quando non c'è alcun valore", () => {
     expect(cityStatus(release, "zagreb").awaiting).toBe(true);
-    expect(cityStatus(release, "zagreb").label).toBe("In attesa di dati");
+    expect(cityStatus(release, "zagreb").label).toBe("Awaiting data");
   });
 });
 
