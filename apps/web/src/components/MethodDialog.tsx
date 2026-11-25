@@ -3,16 +3,23 @@
  */
 
 import { useEffect, useRef } from "react";
-import type { CellRule } from "../data/types";
+import type { CellRule, KnownLimit } from "../data/types";
 
 interface Props {
   onClose: () => void;
   /** Published by the pipeline in the manifest, so this text is the rule that was applied. */
   cellRules?: CellRule[];
+  /** Known limits, written by the pipeline from the data that triggered them. */
+  knownLimits?: KnownLimit[];
   gridSizeM?: number;
 }
 
-export function MethodDialog({ onClose, cellRules = [], gridSizeM = 250 }: Props) {
+export function MethodDialog({
+  onClose,
+  cellRules = [],
+  knownLimits = [],
+  gridSizeM = 250,
+}: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -67,6 +74,18 @@ export function MethodDialog({ onClose, cellRules = [], gridSizeM = 250 }: Props
               {cellRules.map((rule) => (
                 <li key={rule.id}>
                   <strong>{rule.title}.</strong> {rule.text}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        {knownLimits.length > 0 ? (
+          <section aria-labelledby="method-limits">
+            <h3 id="method-limits">Known limits</h3>
+            <ul className="dialog__rules">
+              {knownLimits.map((limit) => (
+                <li key={limit.id}>
+                  <strong>{limit.title}.</strong> {limit.text}
                 </li>
               ))}
             </ul>

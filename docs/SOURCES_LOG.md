@@ -15,7 +15,7 @@ How to read it:
 - "Licence (read)" gives the wording found on the producer's page and the day it
   was read. Where the licence was only taken from the project dossier, it says so.
 
-Last updated: 2026-11-25 · step: WorldCover tiles for all cities, cell rule
+Last updated: 2026-11-25 · step: per-city cell rule, known limits, data out of git
 
 ---
 
@@ -256,6 +256,19 @@ size and licence before any download. The wizard's default epoch is 2025, a proj
 
 ---
 
+## 4. Known limits
+
+The same three limits are written into the release manifest and shown in the Method dialog.
+They are generated from the data, so the numbers below are the ones computed on 2026-11-25.
+
+1. **Singapore: derived area differs from the official figure.** The land area derived here is 5.4% below the official figure: 704.2 km² against 744.3 km² (SingStat, December 2025). The cause has not been verified. Two causes are possible and neither has been checked: the official figure is built from land parcels and may count reservoirs as land, which WorldCover classifies as water; and land has been reclaimed since the 2021 map.
+
+2. **Some areas have no external check.** Six cities have no external check of their area: Kraków, Tirana, Skopje, Bogotá, Nairobi and Jakarta. No official figure could be read for them, so their perimeter and land areas are unchecked.
+
+3. **Jakarta: cells WorldCover does not classify.** WorldCover classifies nothing in a 28.6 km² block between 5.07° S and 5.00° S, at the northern edge of the perimeter, most likely open sea. The 569 gap cells in Jakarta keep the reason insufficient coverage. They are not treated as cells without land, because that rule applies only where pixels were classified.
+
+---
+
 ## Change history
 
 - 2026-11-25 — Created. Logged the two downloads made so far (Rotterdam boundary,
@@ -281,3 +294,12 @@ size and licence before any download. The wizard's default epoch is 2025, a proj
   with sizes and ETags (1.3).
 - 2026-11-25 — Read official areas for the comparison (2.1): found for Rotterdam, Barcelona, São
   Paulo, Singapore and Zagreb; not found for Kraków, Tirana, Skopje, Bogotá, Nairobi and Jakarta.
+- 2026-11-25 — The cell rule is now set per city (`cells_without_land`): `exclude` for Singapore
+  and Jakarta only, `keep` for the other nine. Rebuilt every city and re-exported; no new download.
+- 2026-11-25 — Generated data and tiles are no longer tracked in git. Before this change
+  `git ls-files apps/web/public/data` listed 23 tracked files (4.36 MB at HEAD, added in commits
+  abc88e6, 240786a and 481a691): the manifest, cities, records, indicators and sources JSON,
+  `active.json`, `coverage.csv`, 11 boundary files and Rotterdam's grid and cell files. They were
+  removed from the index with `git rm --cached` and stay on disk; `apps/web/public/data/releases/`
+  and `docs/coverage.csv` are now in `.gitignore`. The old blobs stay in history (about 4 MB), which
+  was not rewritten. Everything is rebuilt by `python -m moreless regenerate`.

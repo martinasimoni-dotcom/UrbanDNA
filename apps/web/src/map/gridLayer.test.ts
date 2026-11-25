@@ -7,7 +7,15 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { colorExpression, hasValueFilter, missingFilter, MISSING_COLOR } from "./gridLayer";
+import {
+  colorExpression,
+  hasValueFilter,
+  layerIds,
+  missingFilter,
+  MISSING_COLOR,
+  NOT_APPLICABLE_COLOR,
+  notApplicableFilter,
+} from "./gridLayer";
 import { cellRecord } from "../data/store";
 import type { CellDetails, LegendSpec } from "../data/types";
 
@@ -62,7 +70,42 @@ describe("espressione di colore", () => {
 describe("filtri dei layer", () => {
   it("separano le celle con valore da quelle senza", () => {
     expect(hasValueFilter("G01")).toEqual(["has", "G01"]);
-    expect(missingFilter("G01")).toEqual(["!", ["has", "G01"]]);
+  });
+
+  it("le celle non applicabili si cercano nella lista `na` della cella", () => {
+    expect(notApplicableFilter("G01")).toEqual(["in", "G01", ["coalesce", ["get", "na"], ""]]);
+  });
+
+  it("il dato mancante esclude sia le celle con valore sia quelle non applicabili", () => {
+    // Not applicable is not missing data: the hatched layer must not draw it.
+    expect(missingFilter("G01")).toEqual([
+      "all",
+      ["!", ["has", "G01"]],
+      ["!", ["in", "G01", ["coalesce", ["get", "na"], ""]]],
+    ]);
+  });
+
+  it("una cella senza la lista `na` non fa fallire il filtro", () => {
+    // coalesce turns a missing property into an empty string, so `in` never sees null.
+    const filter = notApplicableFilter("G03") as unknown[];
+    expect(JSON.stringify(filter)).toContain('"coalesce"');
+  });
+});
+
+describe("colori e id dei layer", () => {
+  it("non applicabile ha un colore proprio, diverso dal mancante", () => {
+    expect(NOT_APPLICABLE_COLOR).not.toBe(MISSING_COLOR);
+  });
+
+  it("ogni tipo di cella ha il suo layer, con id distinti", () => {
+    const ids = layerIds({
+      id: "x", indicator_id: "G01", city_id: "rotterdam", kind: "geojson", url: "x",
+      native_support: "grid_250m",
+    });
+    const values = Object.values(ids);
+    expect(new Set(values).size).toBe(values.length);
+    expect(ids.notApplicable).toContain("-na");
+    expect(ids.missingDash).toContain("-missing-dash");
   });
 });
 

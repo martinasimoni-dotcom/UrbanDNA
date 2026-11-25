@@ -138,3 +138,6 @@ body { font-family: var(--font); font-weight: 400; letter-spacing: 0.005em; back
 .dialog h3 { margin: 1.4rem 0 0.4rem; font-size: 1rem; font-weight: 500; }
 .dialog__rules { margin: 0.6rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.7rem; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
 .dialog__rules strong { color: var(--text); font-weight: 500; }
+
+/* Not applicable is a flat swatch with a plain outline: it is not missing data, so it is not hatched. */
+.legend__swatch--na { border: 1px solid #2c3d4d; }

@@ -10,23 +10,25 @@ from __future__ import annotations
 CELL_RULES: list[dict[str, str]] = [
     {
         "id": "cells-without-land",
-        "title": "Cells without land are not applicable",
+        "title": "Cells without land",
         "text": (
-            "A 250 m cell whose classified pixels inside the perimeter are all water has no "
-            "land to measure. It is marked not_applicable: it is not drawn, not published, "
-            "and not part of the city totals. This keeps open sea, which some administrative "
-            "perimeters include, from inflating water cover and from adding tens of thousands "
-            "of empty cells. The rule applies to every city, so river and lake cells with no "
-            "land are left out too, and the number of excluded cells is reported per city."
+            "A 250 m cell whose classified pixels inside the perimeter are all water has no land "
+            "to measure. What happens to it is set per city. Where the perimeter includes open sea "
+            "(Singapore, Jakarta) such cells are not applicable: they are not drawn, not published "
+            "and not counted in the city totals, so the sea does not inflate water cover or add "
+            "tens of thousands of empty cells. In every other city they stay published: water "
+            "cover is 100% there, and tree cover, vegetation cover and patch density are marked "
+            "not applicable, not missing. Rivers, lakes and reservoirs therefore stay on the map "
+            "and in the water cover."
         ),
     },
     {
         "id": "cells-with-some-land",
         "title": "Cells with any land stay published",
         "text": (
-            "A cell with even a little land is published. Tree cover, vegetation cover and "
-            "patch density are computed on the land of that cell, so a cell that is mostly "
-            "water is measured on its land, not on its whole area. Water cover keeps its "
+            "A cell with even a little land is published. Tree cover, vegetation cover and patch "
+            "density are computed on the land of that cell, so a cell that is mostly water is "
+            "measured on its land, not on its whole area. Water cover keeps its catalogue "
             "definition: water over the valid area of the cell."
         ),
     },
@@ -35,8 +37,8 @@ CELL_RULES: list[dict[str, str]] = [
         "title": "Gaps are not exclusions",
         "text": (
             "A cell that is not classified well enough (under 80% of its pixels inside the "
-            "perimeter) or that is only a sliver of the perimeter is a gap, shown hatched with "
-            "the reason. A gap is missing data. An excluded cell is not applicable. They are "
+            "perimeter) or that is only a sliver of the perimeter is a gap, shown hatched with the "
+            "reason. A gap is missing data. A cell with no land is not applicable. They are "
             "counted separately."
         ),
     },

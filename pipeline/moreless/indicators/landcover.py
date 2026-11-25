@@ -27,6 +27,7 @@ from typing import Any
 
 import numpy as np
 import rasterio
+from pyproj import Transformer
 from rasterio.enums import Resampling
 from rasterio.features import rasterize
 from rasterio.transform import from_bounds, from_origin
@@ -37,7 +38,6 @@ from .. import config
 from ..adapters import worldcover
 from ..adapters.base import GapError
 from ..geometry import aoi as aoi_module
-from ..export.rules import CELL_RULES
 from ..geometry import grid as grid_module
 
 SOURCE_ID = worldcover.SOURCE_ID
@@ -232,8 +232,8 @@ def _stats_from_counts(counts: dict[int, int], aoi_pixels: int) -> CellStats:
 def city_stats(block: RasterBlock, support: np.ndarray | None = None) -> CellStats:
     """Pixel counts over the analysed support. Pixels are summed, never cell percentages.
 
-    `support` is a boolean raster; by default it is the whole perimeter. The analysed
-    support is the perimeter minus the cells that have no land (see `cell_table`).
+    `support` is a boolean raster; by default it is the whole perimeter. In a city that
+    excludes cells without land, the analysed support is the perimeter minus those cells.
     """
     mask = block.inside_aoi if support is None else support
     counts = np.bincount(block.classes[mask], minlength=256)
@@ -265,18 +265,38 @@ def count_patches_fast(mask: np.ndarray, min_pixels: int = MIN_PATCH_PIXELS) -> 
     return int((sizes >= min_pixels).sum())
 
 
-def cell_table(block: RasterBlock) -> tuple[list[dict[str, Any]], np.ndarray, int]:
+CELLS_WITHOUT_LAND = ("keep", "exclude")
+
+
+def cells_without_land_mode(city_id: str) -> str:
+    """The city's setting for cells whose classified pixels are all water."""
+    mode = config.city(city_id).get("cells_without_land", "keep")
+    if mode not in CELLS_WITHOUT_LAND:
+        raise ValueError(
+            f"{city_id}: cells_without_land must be one of {CELLS_WITHOUT_LAND}, got {mode!r}"
+        )
+    return mode
+
+
+def cell_table(
+    block: RasterBlock, cells_without_land: str
+) -> tuple[list[dict[str, Any]], np.ndarray, int]:
     """Statistics for each analysed cell, plus what was left out for having no land.
 
-    Returns the analysed cells (published or in gap), a pixel mask of the cells with no
-    land, and how many there are. A cell has no land when its pixels inside the
-    perimeter are classified well enough (coverage at or above the threshold) and every
-    one of them is water. Such a cell is not applicable: it is not published, not drawn
-    and not part of the city totals. A cell with any land at all is kept.
+    Returns the analysed cells, a pixel mask of the cells left out and how many there are.
+
+    With `cells_without_land="exclude"` a cell whose pixels inside the perimeter are
+    classified well enough (coverage at or above the threshold) and are all water is
+    left out: it is not applicable, not drawn, and not part of the city totals. With
+    `"keep"` nothing is left out and such a cell stays in the list, to be published for
+    water cover and marked not applicable for the land-based indicators.
 
     The raster is read one row of cells at a time, so memory stays low even for a
     perimeter that is mostly sea.
     """
+    if cells_without_land not in CELLS_WITHOUT_LAND:
+        raise ValueError(f"cells_without_land must be one of {CELLS_WITHOUT_LAND}")
+    exclude = cells_without_land == "exclude"
     factor = block.spec.pixels_per_cell
     rows = block.classes.shape[0] // factor
     cols = block.classes.shape[1] // factor
@@ -296,19 +316,20 @@ def cell_table(block: RasterBlock) -> tuple[list[dict[str, Any]], np.ndarray, in
         aoi_px = aoi_cells.sum(axis=1)
         if not aoi_px.any():
             continue
-        valid_px = ((class_cells != worldcover.NODATA) & aoi_cells).sum(axis=1)
-        water_px = ((class_cells == worldcover.WATER_CLASS) & aoi_cells).sum(axis=1)
-        land_px = valid_px - water_px
-        coverage = valid_px / np.maximum(aoi_px, 1)
 
-        no_land = (aoi_px > 0) & (coverage >= MIN_COVERAGE_FRACTION) & (land_px == 0)
-        if no_land.any():
-            excluded_count += int(no_land.sum())
-            excluded_mask[top : top + factor, :width] = np.repeat(no_land, factor)[None, :]
+        left_out = np.zeros(cols, dtype=bool)
+        if exclude:
+            valid_px = ((class_cells != worldcover.NODATA) & aoi_cells).sum(axis=1)
+            water_px = ((class_cells == worldcover.WATER_CLASS) & aoi_cells).sum(axis=1)
+            coverage = valid_px / np.maximum(aoi_px, 1)
+            left_out = (aoi_px > 0) & (coverage >= MIN_COVERAGE_FRACTION) & (valid_px - water_px == 0)
+            if left_out.any():
+                excluded_count += int(left_out.sum())
+                excluded_mask[top : top + factor, :width] = np.repeat(left_out, factor)[None, :]
 
         # The first block row is the north edge; the grid counts rows from the south.
         grid_row = rows - 1 - row
-        for col in np.nonzero((aoi_px > 0) & ~no_land)[0].tolist():
+        for col in np.nonzero((aoi_px > 0) & ~left_out)[0].tolist():
             values = class_cells[col]
             mask = aoi_cells[col]
             codes, counts = np.unique(values[mask], return_counts=True)
@@ -444,28 +465,61 @@ def _value_record(
     }
 
 
-def classify_cell(stats: CellStats) -> tuple[str, str | None]:
-    """published, excluded or gap, and the reason for the last two.
+def classify_cell(stats: CellStats, cells_without_land: str) -> tuple[str, str | None]:
+    """published, water_only, excluded or gap, and the reason for the last two.
+
+    `published` has land and a value for every indicator. `water_only` is a cell with no
+    land that stays published (water cover 100%, the land-based indicators not applicable);
+    it exists only where the city keeps such cells. `excluded` is a cell with no land that
+    the city leaves out. `gap` is missing data.
 
     The order matters. Missing classification comes first, because "no land" only means
-    something when the pixels were actually classified. A cell that is all water is
-    excluded as not applicable, whatever its size. A cell with some land is published,
-    unless it is only a sliver of the perimeter.
+    something when the pixels were actually classified. When the city excludes cells
+    without land, a cell with no land is excluded whatever its size, so the edge of a sea
+    perimeter does not fill up with gaps. When the city keeps them, a sliver of the
+    perimeter is a gap before it is anything else, as it is for any other sliver.
     """
     coverage = stats.coverage_fraction
     if coverage is None or coverage < MIN_COVERAGE_FRACTION:
         return "gap", "insufficient_coverage"
-    if stats.land_pixels == 0:
-        return "excluded", "not_applicable"
+    if cells_without_land == "exclude":
+        if stats.land_pixels == 0:
+            return "excluded", "not_applicable"
+        if stats.aoi_pixels < MIN_AOI_PIXELS:
+            return "gap", "insufficient_coverage"
+        return "published", None
     if stats.aoi_pixels < MIN_AOI_PIXELS:
         return "gap", "insufficient_coverage"
+    if stats.land_pixels == 0:
+        return "water_only", "not_applicable"
     return "published", None
 
 
 def _publishable(stats: CellStats) -> tuple[bool, str | None]:
-    """Whether a cell is published and, if not, why."""
-    status, reason = classify_cell(stats)
+    """Whether a cell has land and a value for every indicator, and if not, why."""
+    status, reason = classify_cell(stats, "keep")
     return status == "published", reason
+
+
+def _unclassified_extent(
+    block: RasterBlock, support: np.ndarray, analysis_crs: str
+) -> tuple[float, list[float] | None]:
+    """Area of pixels inside the analysed support that WorldCover left unclassified, and the
+    latitude range they span. (0.0, None) when there are none."""
+    unclassified = (block.classes == worldcover.NODATA) & support
+    pixels = int(unclassified.sum())
+    if not pixels:
+        return 0.0, None
+    spec = block.spec
+    rows = np.nonzero(unclassified.any(axis=1))[0]
+    cols = np.nonzero(unclassified.any(axis=0))[0]
+    x_mid = spec.min_x + (float(cols.min()) + float(cols.max()) + 1) / 2 * spec.pixel_m
+    y_north = spec.max_y - float(rows.min()) * spec.pixel_m
+    y_south = spec.max_y - (float(rows.max()) + 1) * spec.pixel_m
+    to_wgs84 = Transformer.from_crs(analysis_crs, "EPSG:4326", always_xy=True)
+    lat_north = to_wgs84.transform(x_mid, y_north)[1]
+    lat_south = to_wgs84.transform(x_mid, y_south)[1]
+    return pixels * _pixel_area_m2() / 1_000_000.0, [round(lat_south, 3), round(lat_north, 3)]
 
 
 def compute(city_id: str, *, release_id: str = "draft", size_m: int = 250) -> dict[str, Any]:
@@ -478,12 +532,13 @@ def compute(city_id: str, *, release_id: str = "draft", size_m: int = 250) -> di
             f"no perimeter for {city_id}: acquire the boundary first",
         )
 
+    mode = cells_without_land_mode(city_id)
     block = load_raster(city_id, size_m=size_m)
-    cells, excluded_mask, excluded_count = cell_table(block)
+    cells, excluded_mask, excluded_count = cell_table(block, mode)
 
-    # City totals are computed on the analysed support: the perimeter minus the cells
-    # with no land. For an inland city this removes only river and lake cells; for a
-    # perimeter that includes open sea it removes the sea.
+    # City totals are computed on the analysed support. A city that excludes cells without
+    # land leaves them out (that removes the open sea a perimeter may include); a city that
+    # keeps them counts the whole perimeter, so its rivers and lakes stay in the water cover.
     support = block.inside_aoi & ~excluded_mask
     totals = city_stats(block, support)
     totals_whole_perimeter = city_stats(block)
@@ -493,7 +548,11 @@ def compute(city_id: str, *, release_id: str = "draft", size_m: int = 250) -> di
     del vegetation
     city_values = indicator_values(totals, city_patches)
     whole_values = indicator_values(totals_whole_perimeter, city_patches)
+    unclassified_km2, unclassified_lat = _unclassified_extent(block, support, aoi.analysis_crs)
 
+    city_flags = ["aggregated_from_pixels_not_from_cell_percentages"]
+    if mode == "exclude":
+        city_flags.append("cells_without_land_excluded_from_totals")
     city_records = [
         _value_record(
             city_id=city_id,
@@ -503,10 +562,7 @@ def compute(city_id: str, *, release_id: str = "draft", size_m: int = 250) -> di
             stats=totals,
             native_support="city",
             release_id=release_id,
-            qa_flags=[
-                "aggregated_from_pixels_not_from_cell_percentages",
-                "cells_without_land_excluded_from_totals",
-            ],
+            qa_flags=list(city_flags),
         )
         for indicator_id in INDICATOR_IDS
     ]
@@ -514,32 +570,40 @@ def compute(city_id: str, *, release_id: str = "draft", size_m: int = 250) -> di
     series: dict[str, dict[str, Any]] = {key: {} for key in INDICATOR_IDS}
     gaps: dict[str, dict[str, str]] = {key: {} for key in INDICATOR_IDS}
     published_cells = 0
+    water_only_cells = 0
     gap_reasons: dict[str, int] = {}
 
     for cell in cells:
         stats: CellStats = cell["stats"]
-        status, reason = classify_cell(stats)
+        status, reason = classify_cell(stats, mode)
         if status == "excluded":  # cell_table already removed these; defensive
             continue
         values = indicator_values(stats, cell["patches"])
         if status == "published":
             published_cells += 1
+        elif status == "water_only":
+            water_only_cells += 1
         else:
             gap_reasons[reason or "insufficient_coverage"] = (
                 gap_reasons.get(reason or "insufficient_coverage", 0) + 1
             )
         for indicator_id in INDICATOR_IDS:
             payload = values[indicator_id]
-            if status != "published" or payload["value"] is None:
+            if status == "gap":
                 gaps[indicator_id][cell["cell_id"]] = reason or "insufficient_coverage"
-                continue
-            series[indicator_id][cell["cell_id"]] = {
-                "v": round(float(payload["value"]), 3),
-                "c": round(float(stats.coverage_fraction or 0.0), 4),
-                "n": round_significant(float(payload["numerator"])),
-                "d": round_significant(float(payload["denominator"])),
-                "p": 1 if cell["partial"] else 0,
-            }
+            elif payload["value"] is None:
+                # No land to measure: not applicable. Anything else without a value is a gap.
+                gaps[indicator_id][cell["cell_id"]] = (
+                    "not_applicable" if status == "water_only" else "insufficient_coverage"
+                )
+            else:
+                series[indicator_id][cell["cell_id"]] = {
+                    "v": round(float(payload["value"]), 3),
+                    "c": round(float(stats.coverage_fraction or 0.0), 4),
+                    "n": round_significant(float(payload["numerator"])),
+                    "d": round_significant(float(payload["denominator"])),
+                    "p": 1 if cell["partial"] else 0,
+                }
 
     pixel_area_km2 = _pixel_area_m2() / 1_000_000.0
     official_land_ha = aoi.official_areas_ha.get("oppervlakte_land_in_ha")
@@ -551,6 +615,8 @@ def compute(city_id: str, *, release_id: str = "draft", size_m: int = 250) -> di
         "analysed_support_km2": totals.aoi_pixels * pixel_area_km2,
         "excluded_support_km2": (totals_whole_perimeter.aoi_pixels - totals.aoi_pixels) * pixel_area_km2,
         "valid_km2": totals.valid_pixels * pixel_area_km2,
+        "unclassified_km2": unclassified_km2,
+        "unclassified_lat_range": unclassified_lat,
         "derived_land_km2": derived_land_km2,
         "derived_water_km2": totals.water_pixels * pixel_area_km2,
         "derived_water_whole_perimeter_km2": totals_whole_perimeter.water_pixels * pixel_area_km2,
@@ -563,8 +629,10 @@ def compute(city_id: str, *, release_id: str = "draft", size_m: int = 250) -> di
         "coverage_fraction": totals.coverage_fraction,
         "coverage_threshold": MIN_COVERAGE_FRACTION,
         "min_aoi_pixels": MIN_AOI_PIXELS,
-        "cells_with_aoi": published_cells + gap_cells + excluded_count,
+        "cells_without_land_mode": mode,
+        "cells_with_aoi": published_cells + water_only_cells + gap_cells + excluded_count,
         "cells_published": published_cells,
+        "cells_water_only": water_only_cells,
         "cells_excluded_no_land": excluded_count,
         "cells_gap": gap_cells,
         "gap_reasons": gap_reasons,
@@ -580,12 +648,12 @@ def compute(city_id: str, *, release_id: str = "draft", size_m: int = 250) -> di
             for code in sorted(worldcover.CLASSES)
             if int(np.count_nonzero(block.classes[support] == code)) > 0
         },
-        "exclusion_rule": CELL_RULES[0]["text"],
         "notes": [
             "Reprojection into the analysis CRS with nearest neighbour before any count.",
             "A_land comes from the classification, not from the area of the perimeter.",
             "G06 counts patches with 8-neighbour connectivity, cut at the cell edge.",
-            "City totals cover the analysed support: the perimeter minus the cells with no land.",
+            "City totals cover the analysed support: the whole perimeter, or the perimeter minus "
+            "the cells with no land when the city excludes them.",
         ],
     }
 
@@ -596,7 +664,7 @@ def compute(city_id: str, *, release_id: str = "draft", size_m: int = 250) -> di
         "rows": block.spec.rows,
         "origin": [block.spec.min_x, block.spec.min_y],
         "analysis_crs": aoi.analysis_crs,
-        # Only analysed cells: published or in gap. Cells with no land are not listed.
+        # Only analysed cells: published, water-only or in gap. Excluded cells are not listed.
         "cells": [{"id": cell["cell_id"], "bounds": list(cell["bounds"])} for cell in cells],
     }
 
@@ -608,11 +676,7 @@ def compute(city_id: str, *, release_id: str = "draft", size_m: int = 250) -> di
         "gaps": gaps,
         "grid": grid,
         "qa": qa,
-        "excluded": {
-            "count": excluded_count,
-            "reason": "not_applicable",
-            "rule": CELL_RULES[0]["text"],
-        },
+        "excluded": {"count": excluded_count, "reason": "not_applicable", "mode": mode},
         "lineage": [
             {
                 "source_id": SOURCE_ID,

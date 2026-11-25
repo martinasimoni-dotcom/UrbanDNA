@@ -7,40 +7,63 @@ pipeline Python riproducibile, contratto dati tracciabile.
 La specifica completa è in [`.md`](.md); le decisioni di implementazione sono in
 [`docs/methodology.md`](docs/methodology.md).
 
-> **Stato attuale (Fase 2).** 11 città, 10 dimensioni, 70 indicatori e 1177
-> righe del contratto dati. **Quattro indicatori sono calcolati su dati reali**
-> per Rotterdam — copertura vegetata, arborea, d'acqua e frammentazione da ESA
-> WorldCover 2021 sul perimetro amministrativo CBS 2024 — su una griglia di
-> 18.562 celle a 250 m. I restanti 1173 record sono mancanti con un motivo
-> registrato. Nove dimensioni su dieci non hanno alcun valore, e lo dichiarano.
+> **Stato attuale (Fase 2).** 11 città, 10 dimensioni, 70 indicatori e 1177 righe del
+> contratto dati. **Quattro indicatori sono calcolati su dati reali per tutte e undici
+> le città**: copertura vegetata (G01), arborea (G02), d'acqua (G03) e frammentazione
+> (G06), da ESA WorldCover 2021, su una griglia a 250 m. I perimetri sono ufficiali per
+> Rotterdam (CBS e Kadaster, Observed) e da OpenStreetMap per le altre dieci (Proxy). I
+> restanti 1.133 record sono mancanti con un motivo registrato; nove dimensioni su dieci
+> non hanno alcun valore, e lo dichiarano.
 
-| Indicatore | Rotterdam | Natura |
-|---|---|---|
-| G01 copertura vegetata | 44,45% | proxy |
-| G02 copertura arborea | 19,89% | proxy |
-| G03 copertura d'acqua | 25,24% | proxy |
-| G06 frammentazione | 35,59 patch/km² | proxy |
+I numeri per città, i controlli d'area con le fonti ufficiali e i limiti noti stanno nel
+manifest della release e nel Method dialog. Ogni fonte scaricata, con URL esatto, licenza,
+data, dimensione e hash, è in [`docs/SOURCES_LOG.md`](docs/SOURCES_LOG.md).
 
-Controllo esterno: la superficie terrestre derivata dalla classificazione è
-219,83 km² contro i 218,42 km² ufficiali CBS, uno scarto dello 0,65%.
+## Rigenerare i dati
+
+I dati generati e le tile **non sono in git e non sono in Git LFS**: si rigenerano. Dopo
+aver clonato il repository, un solo comando, da `pipeline/`:
+
+```bash
+pip install -e ".[dev]"
+pip install rasterio scipy      # rasterio serve a `build`; scipy è facoltativo e accelera il calcolo
+
+cd pipeline
+python -m moreless regenerate --release draft
+```
+
+Il comando esegue, in quest'ordine e fermandosi al primo errore:
+
+1. il perimetro ufficiale di Rotterdam (CBS e Kadaster, 108,7 MB);
+2. i perimetri OpenStreetMap delle altre dieci città (circa 1,3 MB, una richiesta al secondo);
+3. le tile WorldCover per tutte le città (14 tile, 992,8 MB), una alla volta, ciascuna
+   confrontata con dimensione ed ETag del listing del bucket;
+4. il calcolo di G01, G02, G03 e G06 per ogni città;
+5. l'esportazione atomica in `apps/web/public/data/releases/` e la validazione.
+
+In totale sono circa 1,1 GB di download e pochi minuti di calcolo. I file scaricati restano
+in `data/raw/` come cache immutabile con hash: una seconda esecuzione non riscarica nulla, e
+`--no-fetch` salta del tutto la parte 1–3 e rifà solo calcolo ed esportazione.
+
+Due avvertenze:
+
+- I perimetri OpenStreetMap vengono letti nella versione che la relazione ha in quel
+  momento. Versione e data di ogni relazione sono registrate nei file in `data/raw/` e in
+  `docs/SOURCES_LOG.md`. Per ricostruire la stessa release non va cancellato `data/raw/`.
+- Su Windows va fermato il dev server prima dell'esportazione: tiene aperta
+  `apps/web/public/` e blocca la sostituzione della release.
 
 ## Avvio rapido
 
 ```bash
-# 1. Pipeline. shapely e pyproj sono nel nucleo (export legge i perimetri);
-#    rasterio serve solo a `build`, che legge i raster.
-pip install -e ".[dev]"
-pip install rasterio                        # necessario solo per `build`
-
+# 1. Dati: vedi "Rigenerare i dati". Poi, a mano, i passi singoli se servono:
 cd pipeline
 python -m moreless audit --all-cities       # scrive docs/source-audit.csv
-
-# Catena di acquisizione: prima il perimetro, poi il raster, poi il calcolo.
-python -m moreless fetch --source src-L17-cbs-wijkbuurtkaart-2024   # 104 MB
-python -m moreless fetch --city rotterdam --source src-G02-worldcover  # 55 MB
+python -m moreless fetch --source src-L17-cbs-wijkbuurtkaart-2024
+python -m moreless fetch --city all --source src-G10-osm-admin-boundaries
+python -m moreless fetch --city all --source src-G02-worldcover
 python -m moreless build --city rotterdam --indicators G01,G02,G03,G06
-
-python -m moreless export --release draft   # scrive apps/web/public/data/releases/
+python -m moreless export --release draft
 python -m moreless validate --release draft
 
 # 2. Frontend
@@ -49,13 +72,9 @@ npm install
 npm run dev                                  # http://localhost:5173
 ```
 
-I dati scaricati finiscono in `data/raw/` con hash e metadati affiancati, esclusa
-da git. Senza `build` la release si genera comunque, con tutti i record
-mancanti: `export` non calcola nulla.
-
 Il frontend legge gli artefatti di release come file statici: senza
-`python -m moreless export` mostra un errore di caricamento, tenuto distinto da
-un'assenza di dati.
+`python -m moreless regenerate` (o `export`) mostra un errore di caricamento, tenuto
+distinto da un'assenza di dati. `build` non scarica mai: legge le tile dalla cache.
 
 ### Basemap
 
@@ -80,6 +99,7 @@ nell'interfaccia. Nessuna chiave API va nel frontend.
 | `python -m moreless build --city rotterdam --indicators G01,G02,G03,G06` | Calcola solo gli indicatori dichiarati e con input eleggibili |
 | `python -m moreless validate --release draft` | Schema, invarianti e unicità delle chiavi |
 | `python -m moreless export --release draft` | Esportazione atomica della release |
+| `python -m moreless regenerate --release draft` | Rigenera tutto ciò che non è in git: download, calcolo di ogni città, esportazione, validazione |
 
 `fetch` e `build` non inventano nulla: una fonte senza `resource_url` risolta,
 senza licenza accertata o senza credenziali configurate produce una lacuna
@@ -130,8 +150,8 @@ accertata. Il Data Gap Explorer mostra questa catena senza fonderla.
 ## Test
 
 ```bash
-python -m pytest                 # 216 test della pipeline
-cd apps/web && npx vitest run    # 45 test del frontend
+python -m pytest                 # 259 test della pipeline
+cd apps/web && npx vitest run    # 53 test del frontend
 cd apps/web && npm run build     # typecheck + bundle
 ```
 

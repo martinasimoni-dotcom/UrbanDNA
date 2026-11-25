@@ -212,6 +212,8 @@ export interface LegendSpec {
   center?: number;
   missing_color?: string;
   missing_label?: string;
+  not_applicable_color?: string;
+  not_applicable_label?: string;
 }
 
 export interface MapLayerDescriptor {
@@ -231,6 +233,8 @@ export interface MapLayerDescriptor {
   gap_cells?: number;
   /** Cells with no land: not applicable, not drawn, not counted in the city totals. */
   excluded_cells?: number;
+  /** Cells with no land that stay drawn: a land-based indicator has nothing to measure there. */
+  not_applicable_cells?: number;
   native_support?: string;
   native_resolution_m?: number;
   period?: string;
@@ -259,6 +263,26 @@ export interface CellDetails {
   fields: Record<string, string>;
   cells: Record<string, { v: number; c: number; n: number; d: number; p: number }>;
   gaps: Record<string, MissingReason>;
+}
+
+export interface KnownLimit {
+  id: string;
+  title: string;
+  text: string;
+}
+
+export interface AreaCheck {
+  status: "found" | "not_found";
+  perimeter_km2: number | null;
+  derived_land_km2: number | null;
+  kind?: "total" | "land";
+  official_km2?: number;
+  year?: number | null;
+  label?: string | null;
+  compared_with?: "perimeter" | "derived_land";
+  derived_km2?: number | null;
+  delta_percent?: number | null;
+  tried?: string | null;
 }
 
 export interface CellRule {
@@ -299,6 +323,12 @@ export interface Manifest {
   layers_note: string;
   /** Rules about which cells exist, published by the pipeline and shown in the Method dialog. */
   cell_rules?: CellRule[];
+  /** Limits a reader should know about, written by the pipeline from the data that triggered them. */
+  known_limits?: KnownLimit[];
+  /** Derived areas against official ones, where an official figure could be read. */
+  area_checks?: Record<string, AreaCheck>;
+  /** Per city: whether cells with no land are kept or excluded. */
+  cells_without_land?: Record<string, "keep" | "exclude">;
   default_indicator_id: string;
   attribution: string[];
   basemap: { configured: boolean; note: string };

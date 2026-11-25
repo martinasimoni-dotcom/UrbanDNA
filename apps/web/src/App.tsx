@@ -104,6 +104,7 @@ export default function App() {
         <MethodDialog
           onClose={() => setMethodOpen(false)}
           cellRules={release?.manifest.cell_rules ?? []}
+          knownLimits={release?.manifest.known_limits ?? []}
           gridSizeM={release?.manifest.grid.size_m ?? 250}
         />
       ) : null}

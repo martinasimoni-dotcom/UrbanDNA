@@ -25,12 +25,13 @@ describe("cell counts", () => {
     expect(cellCounts(layer({ published_cells: 12968, gap_cells: 0, excluded_cells: 14226 }))).toEqual({
       published: 12968,
       gap: 0,
+      notApplicable: 0,
       excluded: 14226,
     });
   });
 
   it("treats a missing count as zero, not as unknown text", () => {
-    expect(cellCounts(layer({}))).toEqual({ published: 0, gap: 0, excluded: 0 });
+    expect(cellCounts(layer({}))).toEqual({ published: 0, gap: 0, notApplicable: 0, excluded: 0 });
   });
 });
 
@@ -58,5 +59,29 @@ describe("legend sentence", () => {
     expect(cellCountsSentence(layer({ published_cells: 1, gap_cells: 1, excluded_cells: 1 }))).toBe(
       "1 cell with a value, 1 cell with no data, 1 cell without land, not applicable and not shown.",
     );
+  });
+});
+
+describe("cells that are not applicable", () => {
+  it("are drawn and worded differently from the ones that are left out", () => {
+    const text = cellCountsSentence(layer({ published_cells: 4518, gap_cells: 73, not_applicable_cells: 490 }));
+    expect(text).toBe(
+      "4,518 cells with a value, 73 cells with no data, 490 cells without land, not applicable.",
+    );
+    expect(text).not.toContain("not shown");
+  });
+
+  it("are never counted as missing data", () => {
+    const text = cellCountsSentence(layer({ published_cells: 10, gap_cells: 2, not_applicable_cells: 7 }));
+    expect(text).toContain("2 cells with no data");
+    expect(text).toContain("7 cells without land, not applicable");
+  });
+
+  it("can be reported together with excluded ones without merging them", () => {
+    const text = cellCountsSentence(
+      layer({ published_cells: 1, gap_cells: 1, not_applicable_cells: 2, excluded_cells: 3 }),
+    );
+    expect(text).toContain("2 cells without land, not applicable,");
+    expect(text).toContain("3 cells without land, not applicable and not shown");
   });
 });

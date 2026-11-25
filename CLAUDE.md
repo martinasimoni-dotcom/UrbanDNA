@@ -73,3 +73,9 @@ cd apps/web && npx tsc --noEmit && npm run build && npx vitest run
 - Un dev server acceso su `apps/web/` blocca l'`export` su Windows: fermarlo prima.
 - Aree ufficiali che si leggono bene da qui: Idescat (API emex), IBGE SIDRA, SingStat Table
   Builder. Non rispondono bene: IBGE Cidades (403), BPS (403), KNBS (TLS), sdp.gov.co.
+- I dati generati (`apps/web/public/data/releases/`, `docs/coverage.csv`) e le tile **non sono
+  in git né in LFS**: si rigenerano con `python -m moreless regenerate` (da `pipeline/`). Prima di
+  committare controllare con `git status` che non siano rientrati.
+- Le celle di sola acqua si gestiscono per città (`cells_without_land` in `cities.yml`): `exclude`
+  solo dove il perimetro include il mare (Singapore, Jakarta), `keep` altrove. Una regola
+  uniforme cancellava invasi e fiumi (São Paulo, Rotterdam).

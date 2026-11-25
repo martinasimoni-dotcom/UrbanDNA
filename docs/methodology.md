@@ -320,72 +320,76 @@ l'inconcludenza non è una prova di corruzione; un file di dimensione errata vie
 dichiara la lacuna. Il download involontario di una tile da parte di un test, prima
 dell'approvazione, è descritto in `docs/SOURCES_LOG.md`.
 
-**Regola applicata (approvata).** Una cella da 250 m i cui pixel classificati dentro il
-perimetro sono tutti acqua è `not_applicable`: non viene disegnata, non viene pubblicata e non
-entra nei totali di città. Una cella con anche solo un po' di terra resta pubblicata, con G01,
-G02 e G06 calcolati sulla terra della cella; G03 mantiene la sua definizione (acqua sull'area
-valida della cella). Una cella non classificata abbastanza (meno dell'80% dei pixel) o che è
-solo una scheggia di perimetro è una lacuna, non un'esclusione: "senza terra" ha senso solo
-dove la classificazione c'è. La regola è scritta nel manifest (`cell_rules`) e il Method
+**Celle senza terra: regola per città.** Una cella da 250 m i cui pixel classificati dentro il
+perimetro sono tutti acqua non ha terra da misurare. Che cosa succede lo decide
+`cells_without_land` in `config/cities.yml`, città per città:
+
+- `exclude` (solo **Singapore e Jakarta**, perimetri che includono il mare: circa il 58% e il
+  90%): la cella è `not_applicable`, non viene disegnata, non viene pubblicata e non entra nei
+  totali di città.
+- `keep` (le altre nove): la cella resta pubblicata. La copertura d'acqua (G03) vale 100% e
+  G01, G02 e G06 sono `not_applicable` lì: non una lacuna. La mappa la disegna piatta e scura,
+  non tratteggiata, e il conteggio è separato da quello delle lacune.
+
+In entrambe le modalità una cella con anche solo un po' di terra resta pubblicata, con G01, G02
+e G06 calcolati sulla terra della cella; G03 mantiene la definizione del catalogo (acqua
+sull'area valida della cella). Una cella non classificata abbastanza (meno dell'80% dei pixel)
+o che è solo una scheggia di perimetro è una lacuna: "senza terra" ha senso solo dove la
+classificazione c'è. La regola è nel manifest (`cell_rules`, `cells_without_land`) e il Method
 dialog la mostra da lì.
 
-| Città | Celle nel perimetro | Pubblicate | Escluse (senza terra) | In lacuna |
-|---|---|---|---|---|
-| Rotterdam | 5.081 | 4.518 | 506 | 57 |
-| Barcelona | 1.852 | 1.806 | 5 | 41 |
-| Kraków | 5.500 | 5.454 | 8 | 38 |
-| São Paulo | 25.194 | 24.520 | 520 | 154 |
-| Singapore | 27.194 | 12.968 | 14.226 | 0 |
-| Tirana | 18.017 | 17.888 | 29 | 100 |
-| Skopje | 9.574 | 9.482 | 1 | 91 |
-| Zagreb | 10.651 | 10.554 | 9 | 88 |
-| Bogotá (urbana) | 6.836 | 6.719 | 0 | 117 |
-| Nairobi | 11.592 | 11.464 | 25 | 103 |
-| Jakarta | 106.419 | 11.370 | 94.480 | 569 |
+*Perché per città.* La prima versione valeva per tutte. A São Paulo cancellava gli invasi
+Billings e Guarapiranga, la maggiore acqua interna della città, che comparivano come buchi
+vuoti nella mappa della copertura d'acqua, e portava G03 di Rotterdam dal 25,24% al 17,68%
+perché fiume e bacini del porto uscivano dai totali. Il titolare del progetto ha deciso di
+limitarla ai due perimetri con mare. Le celle di sola acqua delle altre città avevano inoltre,
+nella release precedente, il motivo `insufficient_coverage`, che era sbagliato: ora è
+`not_applicable`.
 
-Tutte le lacune hanno motivo `insufficient_coverage`. Le 569 di Jakarta sono un blocco di
-28,6 km² all'estremo nord del perimetro (5,07–5,00° S) dove WorldCover non classifica nulla;
-sono quasi certamente mare aperto.
+| Città | Modo | Celle nel perimetro | Con terra | Solo acqua (tenute) | Escluse | In lacuna |
+|---|---|---|---|---|---|---|
+| Rotterdam | keep | 5.081 | 4.518 | 490 | 0 | 73 |
+| Barcelona | keep | 1.852 | 1.806 | 0 | 0 | 46 |
+| Kraków | keep | 5.500 | 5.454 | 4 | 0 | 42 |
+| São Paulo | keep | 25.194 | 24.520 | 500 | 0 | 174 |
+| Singapore | exclude | 27.194 | 12.968 | 0 | 14.226 | 0 |
+| Tirana | keep | 18.017 | 17.888 | 28 | 0 | 101 |
+| Skopje | keep | 9.574 | 9.482 | 0 | 0 | 92 |
+| Zagreb | keep | 10.651 | 10.554 | 6 | 0 | 91 |
+| Bogotá (urbana) | keep | 6.836 | 6.719 | 0 | 0 | 117 |
+| Nairobi | keep | 11.592 | 11.464 | 25 | 0 | 103 |
+| Jakarta | exclude | 106.419 | 11.370 | 0 | 94.480 | 569 |
+
+Tutte le lacune hanno motivo `insufficient_coverage`.
 
 **Area del perimetro e area di terra derivata dalla classificazione**, con l'area ufficiale
-dove è stata letta alla fonte (vedi `docs/SOURCES_LOG.md`, 2.1):
+dove è stata letta alla fonte (`docs/SOURCES_LOG.md`, 2.1; il dettaglio per città è in
+`config/official_areas.yml`). Un'area ufficiale *totale* si confronta con il perimetro, una di
+*terra* con la terra derivata, e i due confronti non si mescolano:
 
 | Città | Perimetro km² | Terra derivata km² | Ufficiale | Scarto |
 |---|---|---|---|---|
-| Rotterdam | 294,04 | 219,83 | terra 218,42 (CBS) | terra +0,65% |
-| Barcelona | 101,27 | 100,92 | totale 101,35 (Idescat) | perimetro −0,08% |
-| São Paulo | 1.524,09 | 1.467,39 | totale 1.523,3 (IBGE, 2010) | perimetro +0,05% |
-| Singapore | 1.662,45 | 704,16 | terra 744,3 (SingStat, dic. 2025) | terra −5,4% |
-| Zagreb | 641,13 | 636,04 | totale 641,22 (2025) | perimetro −0,01% |
-| Kraków | 326,44 | 320,47 | non trovata | |
-| Tirana | 1.094,58 | 1.084,99 | non trovata | |
-| Skopje | 571,78 | 570,15 | non trovata | |
-| Bogotá (urbana) | 393,40 | 392,46 | non trovata | |
-| Nairobi | 695,94 | 691,72 | non trovata | |
-| Jakarta | 6.589,56 | 646,32 | non trovata | |
+| Rotterdam | 294,03 | 219,83 | terra 218,42 (CBS, 2024) | terra +0,65% |
+| Barcelona | 101,27 | 100,92 | totale 101,35 (Idescat) | perimetro -0,08% |
+| Kraków | 326,43 | 320,47 | non trovata |  |
+| São Paulo | 1.524,08 | 1.467,39 | totale 1.523,30 (IBGE, 2010) | perimetro +0,05% |
+| Singapore | 1.662,45 | 704,16 | terra 744,30 (SingStat, December 2025) | terra -5,39% |
+| Tirana | 1.094,58 | 1.084,99 | non trovata |  |
+| Skopje | 571,77 | 570,15 | non trovata |  |
+| Zagreb | 641,13 | 636,04 | totale 641,22 (City of Zagreb, 2025) | perimetro -0,01% |
+| Bogotá (urbana) | 393,40 | 392,46 | non trovata |  |
+| Nairobi | 695,94 | 691,72 | non trovata |  |
+| Jakarta | 6.589,56 | 646,32 | non trovata |  |
 
-Il perimetro confrontato con un'area ufficiale *totale* e la terra derivata con un'area
-ufficiale di *terra* sono due confronti diversi e non si mescolano. Per Singapore lo scarto del
-5,4% è probabilmente dovuto a ciò che l'area ufficiale conta come terra (la nota di SingStat
-parla di "land owned parcels", che includerebbero i serbatoi) e alla bonifica successiva al
-2021, ma queste spiegazioni non sono verificate. Terra sul perimetro: Singapore 42,4%,
-Jakarta 9,8%.
+Su Singapore e Jakarta la regola di esclusione cambia G03, che ha l'acqua nel numeratore:
+Singapore dal 57,64% al 13,11%, Jakarta dal 90,15% al 7,31%. Terra sul perimetro: Singapore
+42,4%, Jakarta 9,8%.
 
-**Effetto sui valori di città.** Escludere le celle senza terra non cambia G01, G02 e G06, ma
-abbassa G03, che ha l'acqua nel numeratore:
+**Limiti noti** (scritti dalla pipeline nel manifest e mostrati nel Method dialog):
 
-| Città | G03 senza esclusione | G03 con la regola |
-|---|---|---|
-| Rotterdam | 25,24% | 17,68% |
-| São Paulo | 3,72% | 1,86% |
-| Singapore | 57,64% | 13,11% |
-| Jakarta | 90,15% | 7,31% |
-
-Per Singapore e Jakarta la regola fa ciò per cui è stata pensata: toglie il mare. Per le città
-interne toglie invece fiumi e invasi: a São Paulo gli invasi Billings e Guarapiranga, che sono
-la maggiore acqua interna della città, compaiono come buchi vuoti nella mappa della copertura
-d'acqua. È una **questione aperta** sulla portata della regola (a tutte le città o solo a
-quelle il cui perimetro include il mare), da decidere prima di pubblicare i dati.
+- **Singapore: derived area differs from the official figure.** The land area derived here is 5.4% below the official figure: 704.2 km² against 744.3 km² (SingStat, December 2025). The cause has not been verified. Two causes are possible and neither has been checked: the official figure is built from land parcels and may count reservoirs as land, which WorldCover classifies as water; and land has been reclaimed since the 2021 map.
+- **Some areas have no external check.** Six cities have no external check of their area: Kraków, Tirana, Skopje, Bogotá, Nairobi and Jakarta. No official figure could be read for them, so their perimeter and land areas are unchecked.
+- **Jakarta: cells WorldCover does not classify.** WorldCover classifies nothing in a 28.6 km² block between 5.07° S and 5.00° S, at the northern edge of the perimeter, most likely open sea. The 569 gap cells in Jakarta keep the reason insufficient coverage. They are not treated as cells without land, because that rule applies only where pixels were classified.
 
 ## 4 Accessibilità
 

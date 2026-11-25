@@ -180,7 +180,10 @@ class TestLegenda:
     def test_la_legenda_dichiara_sempre_il_colore_del_mancante(self) -> None:
         legend = layers.legend_for("G03", "%", [10.0])
         assert legend["missing_color"]
-        assert legend["missing_label"] == "Dato non disponibile"
+        assert legend["missing_label"] == "Data not available"
+        # Not applicable has its own entry and its own colour: it is not missing data.
+        assert legend["not_applicable_label"] == "Not applicable (no land)"
+        assert legend["not_applicable_color"] != legend["missing_color"]
 
 
 class TestRecordCalcolato:

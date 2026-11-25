@@ -31,6 +31,7 @@ from ..paths import DOCS_DIR, RELEASES_DIR, release_dir
 from ..quality import validate as validate_module
 from . import boundaries as boundaries_module
 from . import layers as layers_module
+from . import limits as limits_module
 from .rules import CELL_RULES
 
 ARTEFACTS = (
@@ -330,17 +331,19 @@ def write_bundle_artefacts(
 
         grid_path = staging / "layers" / city_id / f"grid-{grid['size_m']}m.geojson"
         grid_stats = layers_module.write_grid_geojson(
-            target=grid_path, grid=grid, series=series
+            target=grid_path, grid=grid, series=series, gaps=gaps
         )
 
-        analysed = qa["cells_published"] + qa["cells_gap"]
+        # Drawn cells are the ones with land, the ones kept for having only water, and the gaps.
+        analysed = qa["cells_published"] + qa["cells_water_only"] + qa["cells_gap"]
         if grid_stats["features"] != analysed or (
             qa["cells_with_aoi"] != analysed + qa["cells_excluded_no_land"]
         ):
             raise RuntimeError(
                 f"{city_id}: cell counts do not add up: {grid_stats['features']} drawn, "
-                f"{qa['cells_published']} published, {qa['cells_gap']} gap, "
-                f"{qa['cells_excluded_no_land']} excluded, {qa['cells_with_aoi']} total"
+                f"{qa['cells_published']} with land, {qa['cells_water_only']} water only, "
+                f"{qa['cells_gap']} gap, {qa['cells_excluded_no_land']} excluded, "
+                f"{qa['cells_with_aoi']} total"
             )
 
         attribution = boundaries_module.attribution_texts(
@@ -394,6 +397,9 @@ def write_bundle_artefacts(
                 release_id=release_id,
             )
 
+            not_applicable = sum(
+                1 for reason in gaps[indicator_id].values() if reason == "not_applicable"
+            )
             descriptors.append(
                 {
                     "id": f"{city_id}-{indicator_id}-grid{grid['size_m']}",
@@ -406,7 +412,8 @@ def write_bundle_artefacts(
                     "feature_id_property": "id",
                     "features": grid_stats["features"],
                     "published_cells": len(series[indicator_id]),
-                    "gap_cells": len(gaps[indicator_id]),
+                    "gap_cells": len(gaps[indicator_id]) - not_applicable,
+                    "not_applicable_cells": not_applicable,
                     "excluded_cells": qa["cells_excluded_no_land"],
                     "focus_bbox_wgs84": layers_module.focus_bbox_wgs84(
                         grid, set(series[indicator_id])
@@ -439,6 +446,7 @@ def build_manifest(
         missing_by_reason[reason] = missing_by_reason.get(reason, 0) + 1
 
     acquired = aoi_module.acquired_city_ids()
+    area_checks = limits_module.area_checks(bundles)
 
     # Credits come from the producers' own wording in config/sources.yml. The set
     # is every source that contributes to something actually published: boundaries
@@ -480,6 +488,11 @@ def build_manifest(
         },
         "missing_by_reason": dict(sorted(missing_by_reason.items())),
         "cell_rules": CELL_RULES,
+        "cells_without_land": {
+            city["id"]: city.get("cells_without_land", "keep") for city in config.cities()
+        },
+        "area_checks": area_checks,
+        "known_limits": limits_module.known_limits(area_checks, bundles),
         "layers": descriptors,
         "layers_note": (
             "Nessun layer pubblicato per questo indicatore in questa città: la "
@@ -511,6 +524,10 @@ def build_manifest(
                     "min_aoi_pixels",
                     "cells_with_aoi",
                     "cells_published",
+                    "cells_water_only",
+                    "cells_without_land_mode",
+                    "unclassified_km2",
+                    "unclassified_lat_range",
                     "cells_excluded_no_land",
                     "cells_gap",
                     "gap_reasons",

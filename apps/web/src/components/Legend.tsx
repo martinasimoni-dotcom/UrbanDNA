@@ -55,6 +55,16 @@ export function Legend({ category, indicator, record, layer }: Props) {
               />
               {layer.legend.missing_label ?? "Data not available"}
             </li>
+            {(layer.not_applicable_cells ?? 0) > 0 ? (
+              <li>
+                <span
+                  className="legend__swatch legend__swatch--na"
+                  style={{ backgroundColor: layer.legend.not_applicable_color }}
+                  aria-hidden="true"
+                />
+                {layer.legend.not_applicable_label ?? "Not applicable (no land)"}
+              </li>
+            ) : null}
           </ul>
           <p className="muted legend__basis">
             Sequential scale

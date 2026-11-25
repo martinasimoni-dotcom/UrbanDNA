@@ -89,7 +89,10 @@ def legend_for(indicator_id: str, unit: str | None, values: list[float]) -> dict
         "basis": basis,
         "stops": stops,
         "missing_color": "#5b6472",
-        "missing_label": "Dato non disponibile",
+        "missing_label": "Data not available",
+        # A cell with no land is not missing data: it is drawn flat, not hatched.
+        "not_applicable_color": "#16212c",
+        "not_applicable_label": "Not applicable (no land)",
     }
 
 
@@ -98,8 +101,14 @@ def write_grid_geojson(
     target: Path,
     grid: dict[str, Any],
     series: dict[str, dict[str, Any]],
+    gaps: dict[str, dict[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """Scrive la griglia in WGS84 con i soli valori pubblicati per cella."""
+    """Scrive la griglia in WGS84 con i soli valori pubblicati per cella.
+
+    `gaps` lets a cell say which indicators are not applicable to it (`na`, a comma
+    separated list of indicator ids). It is how the map tells a cell with no land, which
+    is not applicable, from a cell with missing data, which is hatched.
+    """
     transformer = Transformer.from_crs(grid["analysis_crs"], "EPSG:4326", always_xy=True)
     features: list[dict[str, Any]] = []
 
@@ -115,6 +124,14 @@ def write_grid_geojson(
             entry = cells.get(cell["id"])
             if entry is not None:
                 properties[indicator_id] = entry["v"]
+        if gaps:
+            not_applicable = [
+                indicator_id
+                for indicator_id, reasons in gaps.items()
+                if reasons.get(cell["id"]) == "not_applicable"
+            ]
+            if not_applicable:
+                properties["na"] = ",".join(not_applicable)
 
         features.append(
             {
@@ -132,8 +149,9 @@ def write_grid_geojson(
             "analysis_crs": grid["analysis_crs"],
             "display_crs": "EPSG:4326",
             "note": (
-                "Geometrie riproiettate per la sola visualizzazione. Una cella "
-                "senza la proprietà di un indicatore non ha un valore pubblicato."
+                "Geometries reprojected for display only. A cell without the property of an "
+                "indicator has no published value. The `na` property lists the indicators for "
+                "which the cell is not applicable, which is different from missing data."
             ),
         },
         "features": features,
@@ -176,11 +194,11 @@ def write_cell_details(
         "method_version": method_version,
         "release_id": release_id,
         "fields": {
-            "v": "valore",
+            "v": "value",
             "c": "coverage_fraction",
-            "n": "numeratore nelle unità dell'indicatore",
-            "d": "denominatore nelle unità dell'indicatore",
-            "p": "1 se la cella è parzialmente interna all'AOI",
+            "n": "numerator, in the units of the indicator",
+            "d": "denominator, in the units of the indicator",
+            "p": "1 if the cell lies only partly inside the perimeter",
         },
         "cells": cells,
         "gaps": gaps,

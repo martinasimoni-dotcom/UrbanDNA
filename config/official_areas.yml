@@ -1,0 +1,82 @@
+# Official areas, read from an official page, used only to check the areas the pipeline derives.
+#
+# `kind` says what the official number is, and therefore which derived number it is compared with:
+#   total  an area that includes inland water  -> compared with the area of the perimeter
+#   land   an area of land only                -> compared with the land derived from the classification
+# A check that could not be made says so (`status: not_found`) and lists what was tried. Nothing in
+# this file is estimated or taken from memory: every value was read on the page named in `where`.
+
+schema_version: "1.0.0"
+read_on: "2026-11-25"
+
+# A difference above this many percent is reported as a known limit.
+flag_above_percent: 2.0
+
+checks:
+  rotterdam:
+    status: found
+    kind: land
+    label: "CBS, 2024"
+    official_km2: 218.42
+    year: 2024
+    where: "CBS Wijk- en Buurtkaart 2024 v2 (src-L17-cbs-wijkbuurtkaart-2024), field oppervlakte_land_in_ha = 21842"
+
+  barcelona:
+    status: found
+    kind: total
+    label: "Idescat"
+    official_km2: 101.35
+    year: null
+    where: "Idescat, El municipi en xifres, https://api.idescat.cat/emex/v1/dades.json?id=080193&lang=en, 'Surface area'. No reference year in the field"
+
+  sao-paulo:
+    status: found
+    kind: total
+    label: "IBGE, 2010"
+    official_km2: 1523.3
+    year: 2010
+    where: "IBGE SIDRA, https://apisidra.ibge.gov.br/values/t/1301/n6/3550308/v/615/p/all, 'Área total das unidades territoriais'"
+
+  singapore:
+    status: found
+    kind: land
+    label: "SingStat, December 2025"
+    official_km2: 744.3
+    year: 2025
+    where: "SingStat Table Builder, https://tablebuilder.singstat.gov.sg/api/table/tabledata/M890151, 'Total Land Area', as at December 2025"
+    unverified_causes: >
+      Two causes are possible and neither has been checked: the official figure is built from land
+      parcels and may count reservoirs as land, which WorldCover classifies as water; and land has been
+      reclaimed since the 2021 map.
+
+  zagreb:
+    status: found
+    kind: total
+    label: "City of Zagreb, 2025"
+    official_km2: 641.22
+    year: 2025
+    where: "City of Zagreb, one-page 'Ključni podaci o Gradu Zagrebu' sheet (October 2026), listed on https://www.zagreb.hr/statistika/30"
+
+  krakow:
+    status: not_found
+    tried: "Statistics Poland Local Data Bank resolved the units but the area variable was not identified; krakow.pl pages carry no area."
+
+  tirana:
+    status: not_found
+    tried: "tirana.al and instat.gov.al pages were read and carry no area figure."
+
+  skopje:
+    status: not_found
+    tried: "skopje.gov.mk states '1818 км2' without naming the unit or a year; the perimeter used here is 571.78 km², so that figure belongs to a different unit and is not used."
+
+  bogota:
+    status: not_found
+    tried: "sdp.gov.co refused the connection, datosabiertos.bogota.gov.co returned HTTP 500, dane.gov.co carries no area figure."
+
+  nairobi:
+    status: not_found
+    tried: "knbs.or.ke and nairobi.go.ke fail the TLS certificate check; opendata.go.ke refuses the connection."
+
+  jakarta:
+    status: not_found
+    tried: "BPS pages return HTTP 403 and jakarta.go.id shows no province total."

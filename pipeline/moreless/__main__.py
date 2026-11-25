@@ -6,6 +6,7 @@
     python -m moreless build --city rotterdam --indicators G01,G02,G03,G06
     python -m moreless validate --release draft
     python -m moreless export --release draft
+    python -m moreless regenerate --release draft
 """
 
 from __future__ import annotations
@@ -192,7 +193,10 @@ def cmd_build(args: argparse.Namespace) -> int:
             ),
         }
     )
-    return 0
+    # An indicator that has a function but could not run (missing input, not importable)
+    # is a failure for the caller; one that is simply not implemented is not.
+    blocked = [item for item in skipped if item["reason"] != "compute_not_declared"]
+    return 1 if blocked else 0
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
@@ -226,6 +230,62 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+# Sources the release is rebuilt from, in dependency order: perimeters first, because the
+# raster tiles are chosen from them. `None` means the source is not city-scoped.
+REGENERATE_FETCHES: list[tuple[str, str | None]] = [
+    ("src-L17-cbs-wijkbuurtkaart-2024", None),
+    ("src-G10-osm-admin-boundaries", "all"),
+    ("src-G02-worldcover", "all"),
+]
+
+
+def cmd_regenerate(args: argparse.Namespace) -> int:
+    """Rebuilds everything that is not in git, stopping at the first failure.
+
+    The raw cache is immutable and checked by hash, so a second run downloads nothing it
+    already has.
+    """
+
+    def step(label: str, run) -> int:
+        print(f"\n== {label} ==", file=sys.stderr, flush=True)
+        code = run()
+        if code != 0:
+            print(f"\nStopped at: {label} (exit code {code})", file=sys.stderr, flush=True)
+        return code
+
+    if not args.no_fetch:
+        for source, city in REGENERATE_FETCHES:
+            label = f"fetch {source}" + (f" --city {city}" if city else "")
+            code = step(
+                label,
+                lambda source=source, city=city: cmd_fetch(
+                    argparse.Namespace(source=source, city=city)
+                ),
+            )
+            if code:
+                return code
+
+    indicators = ",".join(registry.declared())
+    for city_id in config.city_ids():
+        code = step(
+            f"build {city_id}",
+            lambda city_id=city_id: cmd_build(
+                argparse.Namespace(city=city_id, indicators=indicators, release=args.release)
+            ),
+        )
+        if code:
+            return code
+
+    for label, run in (
+        ("export", lambda: cmd_export(argparse.Namespace(release=args.release))),
+        ("validate", lambda: cmd_validate(argparse.Namespace(release=args.release))),
+    ):
+        code = step(f"{label} --release {args.release}", run)
+        if code:
+            return code
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="moreless", description="The Moreless City pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -252,6 +312,16 @@ def build_parser() -> argparse.ArgumentParser:
     export_parser = sub.add_parser("export", help="Esportazione atomica della release")
     export_parser.add_argument("--release", default="draft")
     export_parser.set_defaults(func=cmd_export)
+
+    regenerate_parser = sub.add_parser(
+        "regenerate",
+        help="Rebuild all generated data: fetch, build every city, export, validate",
+    )
+    regenerate_parser.add_argument("--release", default="draft")
+    regenerate_parser.add_argument(
+        "--no-fetch", action="store_true", help="Skip the downloads; rebuild from the raw cache"
+    )
+    regenerate_parser.set_defaults(func=cmd_regenerate)
 
     return parser
 

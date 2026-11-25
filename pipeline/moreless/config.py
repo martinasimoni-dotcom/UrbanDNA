@@ -45,6 +45,11 @@ def feasibility_config() -> dict[str, Any]:
 
 
 @lru_cache(maxsize=1)
+def official_areas_config() -> dict[str, Any]:
+    return _load("official_areas.yml")
+
+
+@lru_cache(maxsize=1)
 def accessibility_config() -> dict[str, Any]:
     return _load("accessibility_profiles.yml")
 

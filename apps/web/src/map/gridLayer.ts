@@ -1,15 +1,17 @@
 /**
- * Layer della griglia a 250 m per l'indicatore attivo.
+ * Grid layer for the active indicator.
  *
- * Tre regole visive derivate dalla specifica:
+ * Visual rules taken from the specification:
  *
- *  - il valore usa una scala sequenziale costruita dagli stop del manifest, non
- *    la palette categorica delle dimensioni, che identifica e non ordina;
- *  - una cella priva del valore non ha la proprietà corrispondente: viene
- *    disegnata in grigio con il bordo tratteggiato e non partecipa alla scala,
- *    perché un dato assente non è uno zero;
- *  - la selezione usa `feature-state`, non una ricolorazione della sorgente,
- *    così cambiare indicatore non perde la cella selezionata.
+ *  - values use a sequential scale built from the manifest stops, not the categorical
+ *    palette of the dimensions, which identifies and does not order;
+ *  - a cell with no value has no property for the indicator. It is drawn in grey with a
+ *    dashed outline and takes no part in the scale, because missing data is not a zero;
+ *  - a cell that is not applicable (it has no land, so a land-based indicator has nothing
+ *    to measure) is a different thing from missing data. It is drawn flat and dark, with a
+ *    plain outline, never hatched;
+ *  - selection uses `feature-state`, not a recolouring of the source, so changing the
+ *    indicator does not lose the selected cell.
  */
 
 import type {
@@ -20,27 +22,35 @@ import type {
 import type { LegendSpec, MapLayerDescriptor } from "../data/types";
 
 export const MISSING_COLOR = "#5b6472";
+export const NOT_APPLICABLE_COLOR = "#16212c";
+export const NOT_APPLICABLE_OUTLINE = "#2c3d4d";
 
 export function sourceId(descriptor: MapLayerDescriptor): string {
   return `grid-${descriptor.city_id}-${descriptor.native_support ?? "cells"}`;
 }
 
-export function layerIds(descriptor: MapLayerDescriptor): {
+export interface GridLayerIds {
   fill: string;
   missing: string;
-  outline: string;
+  missingDash: string;
+  notApplicable: string;
+  notApplicableLine: string;
   selected: string;
-} {
+}
+
+export function layerIds(descriptor: MapLayerDescriptor): GridLayerIds {
   const base = sourceId(descriptor);
   return {
     fill: `${base}-fill`,
     missing: `${base}-missing`,
-    outline: `${base}-outline`,
+    missingDash: `${base}-missing-dash`,
+    notApplicable: `${base}-na`,
+    notApplicableLine: `${base}-na-line`,
     selected: `${base}-selected`,
   };
 }
 
-/** Interpolazione sugli stop del manifest. Richiede almeno due stop crescenti. */
+/** Interpolation over the manifest stops. Needs at least two increasing stops. */
 export function colorExpression(
   valueProperty: string,
   legend: LegendSpec,
@@ -61,23 +71,37 @@ export function hasValueFilter(valueProperty: string): FilterSpecification {
   return ["has", valueProperty] as FilterSpecification;
 }
 
+/**
+ * Cells for which the indicator is not applicable. The grid carries a `na` property, a
+ * comma separated list of indicator ids, only on those cells. The value property is the
+ * indicator id, so the same string finds the cell in that list.
+ */
+export function notApplicableFilter(indicatorId: string): FilterSpecification {
+  return ["in", indicatorId, ["coalesce", ["get", "na"], ""]] as FilterSpecification;
+}
+
+/** Cells with no value that are missing data: neither valued nor not applicable. */
 export function missingFilter(valueProperty: string): FilterSpecification {
-  return ["!", ["has", valueProperty]] as FilterSpecification;
+  return [
+    "all",
+    ["!", ["has", valueProperty]],
+    ["!", notApplicableFilter(valueProperty)],
+  ] as FilterSpecification;
 }
 
 export interface ApplyOptions {
   descriptor: MapLayerDescriptor;
-  /** URL già risolto dal manifest, non costruito dal frontend. */
+  /** URL already resolved by the manifest, never built by the front end. */
   url: string;
   selectedAreaId: string;
 }
 
 /**
- * Aggiunge o aggiorna sorgente e layer sull'istanza esistente.
+ * Adds or updates source and layers on the existing instance.
  *
- * Non ricrea la mappa e non ricarica la geometria quando cambia soltanto
- * l'indicatore: la sorgente è una sola per città, e cambiano i filtri e le
- * espressioni di colore.
+ * It does not recreate the map and does not reload the geometry when only the indicator
+ * changes: there is one source per city, and what changes are the filters and colour
+ * expressions.
  */
 export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
   const { descriptor, url, selectedAreaId } = options;
@@ -87,37 +111,57 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
 
   const source = sourceId(descriptor);
   const ids = layerIds(descriptor);
+  const missingColor = legend.missing_color ?? MISSING_COLOR;
+  const naColor = legend.not_applicable_color ?? NOT_APPLICABLE_COLOR;
 
   if (!map.getSource(source)) {
     map.addSource(source, {
       type: "geojson",
       data: url,
-      // ID stabili fra tile e dettaglio: servono a feature-state e al join.
+      // Stable ids between tiles and detail: needed by feature-state and by the join.
       promoteId: descriptor.feature_id_property ?? "id",
       attribution: (descriptor.attribution ?? []).join(" · "),
     });
   }
 
+  // Not applicable: flat and dark with a plain outline. Not hatched, because it is not missing.
+  if (!map.getLayer(ids.notApplicable)) {
+    map.addLayer({
+      id: ids.notApplicable,
+      type: "fill",
+      source,
+      filter: notApplicableFilter(valueProperty),
+      paint: { "fill-color": naColor, "fill-opacity": 0.95 },
+    });
+    map.addLayer({
+      id: ids.notApplicableLine,
+      type: "line",
+      source,
+      filter: notApplicableFilter(valueProperty),
+      paint: { "line-color": NOT_APPLICABLE_OUTLINE, "line-width": 0.5 },
+    });
+  } else {
+    map.setFilter(ids.notApplicable, notApplicableFilter(valueProperty));
+    map.setFilter(ids.notApplicableLine, notApplicableFilter(valueProperty));
+    map.setPaintProperty(ids.notApplicable, "fill-color", naColor);
+  }
+
+  // Missing data: grey and hatched-looking dashed outline, never a colour of the scale.
   if (!map.getLayer(ids.missing)) {
-    // Celle senza valore: grigio tenue e bordo tratteggiato, mai un colore
-    // della scala e mai uno zero.
     map.addLayer({
       id: ids.missing,
       type: "fill",
       source,
       filter: missingFilter(valueProperty),
-      paint: {
-        "fill-color": legend.missing_color ?? MISSING_COLOR,
-        "fill-opacity": 0.22,
-      },
+      paint: { "fill-color": missingColor, "fill-opacity": 0.22 },
     });
     map.addLayer({
-      id: `${ids.missing}-dash`,
+      id: ids.missingDash,
       type: "line",
       source,
       filter: missingFilter(valueProperty),
       paint: {
-        "line-color": legend.missing_color ?? MISSING_COLOR,
+        "line-color": missingColor,
         "line-width": 0.6,
         "line-dasharray": [2, 2],
         "line-opacity": 0.8,
@@ -125,12 +169,8 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
     });
   } else {
     map.setFilter(ids.missing, missingFilter(valueProperty));
-    map.setFilter(`${ids.missing}-dash`, missingFilter(valueProperty));
-    map.setPaintProperty(
-      ids.missing,
-      "fill-color",
-      legend.missing_color ?? MISSING_COLOR,
-    );
+    map.setFilter(ids.missingDash, missingFilter(valueProperty));
+    map.setPaintProperty(ids.missing, "fill-color", missingColor);
   }
 
   if (!map.getLayer(ids.fill)) {
@@ -146,11 +186,7 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
     });
   } else {
     map.setFilter(ids.fill, hasValueFilter(valueProperty));
-    map.setPaintProperty(
-      ids.fill,
-      "fill-color",
-      colorExpression(valueProperty, legend),
-    );
+    map.setPaintProperty(ids.fill, "fill-color", colorExpression(valueProperty, legend));
   }
 
   if (!map.getLayer(ids.selected)) {
@@ -160,18 +196,13 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
       source,
       paint: {
         "line-color": "#ffffff",
-        "line-width": [
-          "case",
-          ["boolean", ["feature-state", "selected"], false],
-          2.2,
-          0,
-        ],
+        "line-width": ["case", ["boolean", ["feature-state", "selected"], false], 2.2, 0],
       },
     });
   }
 
-  // La cella selezionata arriva dallo stato condiviso, anche da una URL aperta
-  // in una nuova scheda: va riapplicata dopo ogni cambio di sorgente.
+  // The selected cell comes from the shared state, even from a URL opened in a new tab:
+  // it has to be applied again after every change of source.
   map.removeFeatureState({ source });
   if (selectedAreaId && selectedAreaId !== "city") {
     map.setFeatureState({ source, id: selectedAreaId }, { selected: true });
@@ -180,7 +211,14 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
 
 export function removeGridLayer(map: MapLibreMap, descriptor: MapLayerDescriptor): void {
   const ids = layerIds(descriptor);
-  for (const id of [ids.selected, ids.fill, `${ids.missing}-dash`, ids.missing]) {
+  for (const id of [
+    ids.selected,
+    ids.fill,
+    ids.missingDash,
+    ids.missing,
+    ids.notApplicableLine,
+    ids.notApplicable,
+  ]) {
     if (map.getLayer(id)) map.removeLayer(id);
   }
   const source = sourceId(descriptor);

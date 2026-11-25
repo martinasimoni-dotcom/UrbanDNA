@@ -124,7 +124,7 @@ export function CityMap({ release, city, onBack }: Props) {
     // I gestori vanno legati ai layer: un `click` sulla mappa non porta
     // `features`, e le celle senza valore devono restare cliccabili.
     const ids = layerIds(activeLayer);
-    const targets = [ids.fill, ids.missing].filter((id) => map.getLayer(id));
+    const targets = [ids.fill, ids.missing, ids.notApplicable].filter((id) => map.getLayer(id));
     for (const id of targets) {
       map.on("click", id, handler);
       map.on("mouseenter", id, enter);
