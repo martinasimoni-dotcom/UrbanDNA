@@ -22,8 +22,8 @@ import type {
 import type { LegendSpec, MapLayerDescriptor } from "../data/types";
 
 export const MISSING_COLOR = "#5b6472";
-export const NOT_APPLICABLE_COLOR = "#262d34";
-export const NOT_APPLICABLE_OUTLINE = "#3b444d";
+export const NOT_APPLICABLE_COLOR = "#4a4f56";
+export const NOT_APPLICABLE_OUTLINE = "#7a8089";
 
 /**
  * Outlines are drawn only when a cell is big enough on screen to have one. At low zoom

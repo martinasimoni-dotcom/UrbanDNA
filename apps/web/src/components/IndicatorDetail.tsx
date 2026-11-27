@@ -15,6 +15,7 @@ import {
   missingExplanation,
   subseriesLabel,
 } from "../data/format";
+import { stateSentence, tickState } from "../data/ticks";
 import { useStore } from "../data/store";
 import type {
   Category,
@@ -112,6 +113,12 @@ export function IndicatorDetail({
           <div>
             <dt>Reason for the gap</dt>
             <dd>{MISSING_REASON_LABELS[record.missing_reason]}</dd>
+          </div>
+        ) : null}
+        {!record || record.value === null ? (
+          <div>
+            <dt>Plan status</dt>
+            <dd>{stateSentence(tickState(record, indicator), indicator)}</dd>
           </div>
         ) : null}
         <div>

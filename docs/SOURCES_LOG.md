@@ -293,7 +293,16 @@ goes to the 250 m cell that holds its centre, and only if the centre is inside t
 | nairobi | `36.6346,-1.4746,37.1349,-1.1308` | 23,688,429 | `32d5f8e9f60130bf3cb637d21e843060297b2b4887a6ce64d68449cad88dcfc1` |
 | jakarta | `106.2868,-6.4063,107.0000,-4.9690` | 88,081,953 | `4e5429d2f22717519ae9fc3117293e351bbf7d92a9711a5e7183c2918500024a` |
 
-- **Not downloaded:** a world file at zoom 0–6. Measured by dry run, not fetched: zoom 0–5 about 15 MB, 0–6 about 45 MB, 0–7 about 190 MB.
+- **World file:** `world.pmtiles`, the whole world at zoom 0 to 6, **45,140,271 bytes**, SHA-256 `911188cf5d72f13f3b6199cc9ba035c423904c4412216d98beadbe94736302e2` (cut on 2026-11-27 after the owner approved the 45 MB measured by dry run; zoom 0–5 would be about 15 MB and 0–7 about 190 MB). The world view lays the focused city's own file over it.
+
+
+### 3.3 Landsat Collection 2 Level-2 surface temperature: a probe of two scenes (2026-11-27)
+
+- **Source:** Microsoft Planetary Computer, collection `landsat-c2-l2` (STAC search and anonymous SAS token), reading only the window of each city's perimeter from the cloud-optimised files.
+- **Licence:** USGS: "There are no restrictions on the use of Landsat products." Citation: EROS Center (2020), Landsat 8-9 OLI/TIRS Level-2, Collection 2, USGS, https://doi.org/10.5066/P9OGBGM6. Planetary Computer's own collection metadata says "proprietary" with no licence link; the USGS statement is the one used.
+- **Read, nothing stored:** `LC09_L2SP_125059_20250706_02_T1` (Singapore, 2025-07-06, scene cloud 5.59%), window 3,730 × 1,428 px (about 21 MB uncompressed for ST_B10 and QA_PIXEL); `LC09_L2SP_122064_20240831_02_T1` (Jakarta, 2024-08-31, scene cloud 0.25%), window 2,426 × 5,070 px (about 49 MB uncompressed). Window reads transfer less than that, since the files are compressed.
+- **What it shows:** surface temperature is produced over water as well as land; the missing pixels are fill (outside the scene) and cloud. See `docs/INDICATOR_PLAN.md` §6.2 for the numbers.
+- **The rest of the plan (128 scenes) is not read yet.**
 
 ---
 
@@ -346,3 +355,4 @@ They are generated from the data, so the numbers below are the ones computed on 
   was not rewritten. Everything is rebuilt by `python -m moreless regenerate`.
 - 2026-11-26 — GHS-POP R2023A epoch 2020, 100 m: nine tiles, 329,421,882 bytes, downloaded after the owner saw the exact URLs and sizes; population per cell computed for the eleven cities (not yet in the release).
 - 2026-11-27 — City basemaps: eleven PMTiles files (481,077,397 bytes) cut from Protomaps build 20261127; tool go-pmtiles v1.31.2 installed in `tools/`.
+- 2026-11-27 — World basemap (zoom 0–6, 45 MB) cut from Protomaps build 20261127; two Landsat scenes probed with small window reads (Singapore, Jakarta), nothing stored.

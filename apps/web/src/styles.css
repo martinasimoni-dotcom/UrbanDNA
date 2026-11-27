@@ -1040,3 +1040,9 @@ a {
 .data-table--sources td.cell-state { text-align: center; width: 5.2rem; }
 .data-table--sources td:last-child { white-space: normal; min-width: 7rem; }
 .data-table--sources thead th { font-size: 0.68rem; white-space: normal; }
+
+/* Row header: name on the first line, the three counts under it, so a long count never runs into the name. */
+.band__header { grid-template-columns: 10px minmax(0, 1fr); row-gap: 0.1rem; }
+.band__header .band__name { grid-column: 2; }
+.band__header .band__count { grid-column: 2; grid-row: 2; font-size: 0.74rem; white-space: normal; }
+.band__header .band__color { grid-row: 1 / span 2; height: 100%; min-height: 34px; }

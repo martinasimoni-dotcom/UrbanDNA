@@ -70,32 +70,104 @@ export function cityBasemapUrl(cityId: string): string {
 }
 
 /**
- * Dark vector basemap for a city: roads, water, buildings and land use from the Protomaps
- * "black" flavour (the flavour made for data visualisation).
+ * The basemap flavour: the Protomaps "black" flavour with lifted tones. In the stock flavour the
+ * roads and buildings sit a few grey levels above the background and disappear. Here land stays
+ * near-black with a cold tint, water is a clear deep navy, roads and buildings are mid greys, and
+ * every tone stays well below the data colours, which remain the most vivid thing on the map.
+ */
+const EARTH = "#0b0e12";
+const WATER = "#08131d";
+const ROAD_MINOR = "#4a5058";
+const ROAD_MAJOR = "#69707a";
+const ROAD_HIGHWAY = "#838b96";
+const CASING = "#0b0e12";
+
+export const BASEMAP_TONES = { earth: EARTH, water: WATER, road: ROAD_MAJOR } as const;
+
+const flavour = {
+  ...namedFlavor("black"),
+  background: EARTH,
+  earth: EARTH,
+  water: WATER,
+  park_a: "#0d1411",
+  park_b: "#0d1411",
+  wood_a: "#0d1411",
+  wood_b: "#0d1411",
+  scrub_a: "#0d1411",
+  scrub_b: "#0d1411",
+  industrial: "#0e1216",
+  hospital: "#12171c",
+  school: "#12171c",
+  pedestrian: "#12161b",
+  sand: "#10141a",
+  beach: "#10141a",
+  buildings: "#2b3138",
+  railway: "#3a4048",
+  other: ROAD_MINOR,
+  minor_service: "#3a4048",
+  minor_a: ROAD_MINOR,
+  minor_b: "#3a4048",
+  link: ROAD_MINOR,
+  major: ROAD_MAJOR,
+  highway: ROAD_HIGHWAY,
+  minor_service_casing: CASING,
+  minor_casing: CASING,
+  link_casing: CASING,
+  major_casing_early: CASING,
+  major_casing_late: CASING,
+  highway_casing_early: CASING,
+  highway_casing_late: CASING,
+  bridges_other: ROAD_MINOR,
+  bridges_minor: ROAD_MINOR,
+  bridges_link: ROAD_MINOR,
+  bridges_major: ROAD_MAJOR,
+  bridges_highway: ROAD_HIGHWAY,
+  tunnel_other: "#2b3138",
+  tunnel_minor: "#2b3138",
+  tunnel_link: "#2b3138",
+  tunnel_major: "#2b3138",
+  tunnel_highway: "#2b3138",
+  boundaries: "#3d444c",
+};
+
+/** The basemap layers for a given source name, without text and icons. */
+export function basemapLayers(sourceName: string): LayerSpecification[] {
+  return protomapsLayers(sourceName, flavour).filter(
+    (layer: LayerSpecification) => layer.type !== "symbol",
+  );
+}
+
+/** URL of the PMTiles file of one city, for the world view to lay over its own coarse basemap. */
+export { cityBasemapUrl as cityBasemapSourceUrl };
+
+function protomapsStyle(name: string, url: string): StyleSpecification {
+  const base = basemapLayers("protomaps");
+  return {
+    version: 8,
+    name,
+    sources: { protomaps: { type: "vector", url, attribution: CITY_BASEMAP_ATTRIBUTION } },
+    layers: base,
+  };
+}
+
+/**
+ * Dark vector basemap for a city: roads, water, buildings and land use.
  *
  * Text and icons are left out on purpose. Labels need glyph and sprite files from a remote
  * server, which would break the offline demo, and the data layers carry the information.
  */
 export function cityStyle(cityId: string): StyleSpecification {
-  const base = protomapsLayers("protomaps", namedFlavor("black")).filter(
-    (layer: LayerSpecification) => layer.type !== "symbol",
-  );
-  return {
-    version: 8,
-    name: `Moreless - ${cityId} basemap`,
-    sources: {
-      protomaps: {
-        type: "vector",
-        url: cityBasemapUrl(cityId),
-        attribution: CITY_BASEMAP_ATTRIBUTION,
-      },
-    },
-    layers: base,
-  };
+  return protomapsStyle(`Moreless - ${cityId} basemap`, cityBasemapUrl(cityId));
+}
+
+/** The world at zoom 0 to 6 (about 45 MB), for the world view. No city names: the pins carry them. */
+export function worldStyle(): StyleSpecification {
+  const root = new URL(import.meta.env.BASE_URL, window.location.origin);
+  return protomapsStyle("Moreless - world basemap", `pmtiles://${new URL("basemap/world.pmtiles", root).href}`);
 }
 
 export function resolveStyle(): string | StyleSpecification {
-  return BASEMAP_STYLE_URL ?? BUILTIN_STYLE;
+  return BASEMAP_STYLE_URL ?? worldStyle();
 }
 
 export function webglAvailable(): boolean {

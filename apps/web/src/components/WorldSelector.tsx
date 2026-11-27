@@ -15,6 +15,7 @@ import maplibregl from "maplibre-gl";
 import { cityStatus, useStore } from "../data/store";
 import type { City, Release } from "../data/types";
 import { useMapInstance } from "../map/useMapInstance";
+import { basemapLayers, cityBasemapUrl, CITY_BASEMAP_ATTRIBUTION } from "../map/basemap";
 import { cityViewport } from "../map/viewport";
 
 interface Props {
@@ -95,6 +96,28 @@ export function WorldSelector({ release, onSelect }: Props) {
     },
     [map],
   );
+
+  // The world file stops at zoom 6, so a city that is focused gets its own basemap laid over it:
+  // the same roads and buildings the city map shows, instead of coarse over-zoomed tiles.
+  useEffect(() => {
+    if (!map || !ready || !focusId) return;
+    const source = "focus-basemap";
+    const prefix = "focus-bm-";
+    if (!map.getSource(source)) {
+      map.addSource(source, { type: "vector", url: cityBasemapUrl(focusId), attribution: CITY_BASEMAP_ATTRIBUTION });
+      for (const layer of basemapLayers(source)) {
+        if (layer.type === "background") continue; // the world file already paints the background
+        map.addLayer({ ...layer, id: prefix + layer.id } as maplibregl.LayerSpecification);
+      }
+    }
+    return () => {
+      if (!map.getStyle()) return;
+      for (const layer of map.getStyle().layers ?? []) {
+        if (layer.id.startsWith(prefix)) map.removeLayer(layer.id);
+      }
+      if (map.getSource(source)) map.removeSource(source);
+    };
+  }, [map, ready, focusId]);
 
   const backToWorld = useCallback(() => {
     setFocusId(null);

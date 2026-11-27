@@ -230,10 +230,23 @@ How the weight is read: one thermal file is 65 to 88 MB (HTTP HEAD on signed URL
 then at most about 1.55 GB uncompressed and in practice well under that. Whole scenes would be 10.3 GB. Both numbers are upper
 bounds from my arithmetic, not measured. The scene list with ids is kept in the working notes and goes into `docs/SOURCES_LOG.md` once read.
 
-**Coverage, Singapore and Jakarta.** Singapore: one scene covers 100% of the perimeter's box. Jakarta: the main scene covers 92% and the
-second 8%; the perimeter includes the sea and the Thousand Islands. Whether ST exists over water is **not yet verified**: it needs one
-small pixel read (one scene, a few MB), which I will do first and report. The rule is fixed in advance: a cell without 3 valid land
-observations gets `insufficient_coverage` with the reason written, never a zero; cells without land in these two cities are already excluded.
+**Coverage, Singapore and Jakarta (probe of one scene each, 27 November; small window reads, nothing stored).**
+| | Singapore, `LC09_L2SP_125059_20250706_02_T1` | Jakarta, `LC09_L2SP_122064_20240831_02_T1` |
+|---|---|---|
+| Pixels inside the perimeter | 1,846,376 | 7,321,705 |
+| ST not produced (value 0) | 4.6% | 6.7% (all of it QA "fill", i.e. outside this scene) |
+| Cloud, shadow, cirrus | 7.1% | 0.5% |
+| Flagged water by QA_PIXEL | 53.7% | 83.2% |
+| ST valid on water pixels | 100% | 100% |
+| ST valid on land pixels | 90.1% | 60.2% |
+| ST range on valid pixels | 29.8 – 54.6 °C, median 32.5 | 16.6 – 58.3 °C, median 27.3 |
+
+What this says:
+- **Surface temperature is produced over the sea too.** The Collection 2 product does not leave water empty; the gaps are fill and cloud. So the question is not "is ST there" but "which pixels may enter a land indicator". **Rule I propose:** LST is a land indicator, so water pixels (WorldCover class 80 or the QA water flag) are left out of every cell mean; a cell with too few land pixels is Missing with the reason written. Sea-surface temperature is not the surface temperature of the city.
+- **Singapore is covered by one scene**, with 90% of land pixels valid in this scene; 10 scenes should give far more than 3 valid passes for almost every land pixel.
+- **Jakarta needs both path/rows.** In the main scene 40% of the land pixels (the 6.7% of the perimeter that is fill, against 16.8% of the perimeter that is land) are outside the footprint: they are covered by the second path/row (122/065), which is why 6 of the 14 scenes are for it. With only the main path/row Jakarta's south would be Missing.
+- **Not yet shown:** the 3-observation rule across scenes. It can only be counted once the 128 scenes are read; I will report the number of cells that fail it before anything is published.
+
 **Bogotá is the weakest case** (persistent cloud): some cells will probably fail the 3-observation rule and stay Missing. If too many fail,
 the fallback is to widen the years to 2020–2022, and I will report the cell count before publishing.
 

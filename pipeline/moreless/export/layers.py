@@ -30,7 +30,7 @@ from pyproj import Transformer
 # dimensions, which identifies and does not order.
 RAMPS: dict[str, list[str]] = {
     "vegetation": ["#0f2e1c", "#17572f", "#23913f", "#46c855", "#92e854", "#d9ff5e"],
-    "water": ["#0c2a45", "#0f4a7c", "#1678c2", "#2eaef0", "#6fdcff", "#c2f6ff"],
+    "water": ["#11385c", "#0f5a96", "#1678c2", "#2eaef0", "#6fdcff", "#c2f6ff"],
     "fragmentation": ["#2a1850", "#47267f", "#6e38b8", "#a255f0", "#dc8dff", "#f7cdff"],
 }
 
@@ -94,7 +94,7 @@ def legend_for(indicator_id: str, unit: str | None, values: list[float]) -> dict
         "missing_color": "#5b6472",
         "missing_label": "Data not available",
         # A cell with no land is not missing data: it is drawn flat, not hatched.
-        "not_applicable_color": "#262d34",
+        "not_applicable_color": "#4a4f56",
         "not_applicable_label": "Not applicable (no land)",
     }
 

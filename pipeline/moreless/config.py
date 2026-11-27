@@ -50,6 +50,29 @@ def official_areas_config() -> dict[str, Any]:
 
 
 @lru_cache(maxsize=1)
+def plan_status_config() -> dict[str, Any]:
+    return _load("plan_status.yml")
+
+
+def plan_status(indicator_id: str) -> dict[str, Any]:
+    """Plan status of an indicator: `planned` or `not_available`, with scope or reason.
+
+    An indicator the file does not list gets the file's default (not available), never "planned":
+    a plan has to be written down to exist.
+    """
+    config = plan_status_config()
+    entry = config.get("indicators", {}).get(indicator_id)
+    if entry is None:
+        entry = dict(config["default"])
+    return {
+        "status": entry["status"],
+        "scope": entry.get("scope"),
+        "source": entry.get("source"),
+        "reason": entry.get("reason"),
+    }
+
+
+@lru_cache(maxsize=1)
 def accessibility_config() -> dict[str, Any]:
     return _load("accessibility_profiles.yml")
 

@@ -1,0 +1,113 @@
+# The Moreless City — plan status of every indicator that has no value yet
+#
+# Two states, neither of which is a value and neither of which counts as coverage:
+#
+#   planned        A source is identified and read, and the indicator is in the work plan
+#                  (docs/INDICATOR_PLAN.md, tiers 1 and 2). Nothing is computed yet and no
+#                  date is promised.
+#   not_available  It cannot be computed from open data for any city, or it waits for
+#                  something the project does not control yet (an account, a permission).
+#                  The reason is mandatory and is shown to the reader.
+#
+# `scope` says where a planned indicator can be filled: it is shown with the status, so a
+# plan for one city is never read as a plan for eleven.
+#
+# Tier 3 items (ERA5-Land, Infrared.city) are `not_available` until the project owner has
+# registered the accounts and, for Infrared.city, obtained written permission to publish.
+# They move to `planned` then, and only then.
+
+schema_version: "1.0.0"
+updated: "2026-11-27"
+
+default:
+  status: not_available
+  reason: "No open data source covers this indicator in the planned work."
+
+indicators:
+  # ---- planned, tier 1: open global sources already read
+  M03: { status: planned, scope: "all cities", source: "GHS-BUILT-H R2023A (2018, 100 m)" }
+  M04: { status: planned, scope: "all cities", source: "GHS-BUILT-S and -H R2023A" }
+  M05: { status: planned, scope: "all cities", source: "OpenStreetMap street network" }
+  G04: { status: planned, scope: "all cities", source: "OpenStreetMap parks, GHS-POP" }
+  G05: { status: planned, scope: "all cities", source: "OpenStreetMap parks, GHS-POP" }
+  C01: { status: planned, scope: "all cities", source: "Landsat 8/9 Collection 2 Level-2 surface temperature" }
+  C02: { status: planned, scope: "all cities", source: "Landsat 8/9 Collection 2 Level-2 surface temperature" }
+  C04: { status: planned, scope: "all cities", source: "Landsat surface temperature, GHS-POP" }
+  W01: { status: planned, scope: "all cities", source: "OpenStreetMap street network" }
+  W02: { status: planned, scope: "all cities", source: "OpenStreetMap street network" }
+  W03: { status: planned, scope: "all cities", source: "OpenStreetMap street network" }
+  W04: { status: planned, scope: "all cities, partial where sidewalks are not mapped", source: "OpenStreetMap" }
+  W05: { status: planned, scope: "all cities, partial where crossings are not mapped", source: "OpenStreetMap" }
+  W06: { status: planned, scope: "all cities", source: "Copernicus DEM GLO-30 (a surface model)" }
+  W07: { status: planned, scope: "all cities", source: "OpenStreetMap street network" }
+  T01: { status: planned, scope: "all cities, partial where stops are not mapped", source: "OpenStreetMap stops, GHS-POP" }
+  T06: { status: planned, scope: "all cities, partial where the wheelchair tag is missing", source: "OpenStreetMap" }
+  A01: { status: planned, scope: "all cities, partial", source: "OpenStreetMap, GHS-POP" }
+  A02: { status: planned, scope: "all cities, partial", source: "OpenStreetMap, GHS-POP" }
+  A03: { status: planned, scope: "all cities, partial", source: "OpenStreetMap, GHS-POP" }
+  A04: { status: planned, scope: "all cities, partial", source: "OpenStreetMap, GHS-POP" }
+  A05: { status: planned, scope: "all cities, partial", source: "OpenStreetMap, GHS-POP" }
+  A06: { status: planned, scope: "all cities, partial", source: "OpenStreetMap, GHS-POP" }
+  A07: { status: planned, scope: "all cities, partial", source: "OpenStreetMap, GHS-POP" }
+  S03: { status: planned, scope: "all cities, as an interval only", source: "OpenStreetMap accessibility tags" }
+  S04: { status: planned, scope: "all cities, partial", source: "OpenStreetMap" }
+  S05: { status: planned, scope: "all cities, partial", source: "OpenStreetMap" }
+  R01: { status: planned, scope: "all cities, partial", source: "OpenStreetMap, GHS-POP" }
+  R02: { status: planned, scope: "all cities, partial", source: "OpenStreetMap" }
+  R03: { status: planned, scope: "all cities, partial", source: "OpenStreetMap" }
+  R05: { status: planned, scope: "all cities, partial", source: "OpenStreetMap" }
+  R06: { status: planned, scope: "all cities, partial", source: "OpenStreetMap" }
+
+  # ---- planned, tier 2: if there is time
+  M01: { status: planned, scope: "all cities, completeness differs", source: "Overture buildings, OpenStreetMap" }
+  M06: { status: planned, scope: "all cities, completeness differs", source: "Overture buildings, OpenStreetMap" }
+  M07: { status: planned, scope: "all cities, completeness differs", source: "Overture buildings, OpenStreetMap" }
+  T02: { status: planned, scope: "cities with a free GTFS feed", source: "GTFS feeds" }
+  T03: { status: planned, scope: "cities with a free GTFS feed", source: "GTFS feeds" }
+  T04: { status: planned, scope: "cities with a free GTFS feed", source: "GTFS feeds" }
+  T05: { status: planned, scope: "cities with a free GTFS feed", source: "GTFS feeds and OpenStreetMap" }
+  T07: { status: planned, scope: "cities with a free GTFS feed that fills the wheelchair field", source: "GTFS feeds" }
+  H01: { status: planned, scope: "Rotterdam, Zagreb (city level)", source: "CBS, DZS" }
+  H02: { status: planned, scope: "Barcelona", source: "Barcelona cadastre (a Proxy)" }
+  H04: { status: planned, scope: "Rotterdam, Barcelona", source: "CBS, Barcelona cadastre" }
+  H05: { status: planned, scope: "Rotterdam, Zagreb (city level)", source: "CBS, DZS" }
+  H06: { status: planned, scope: "Barcelona", source: "ICAEN energy certificate register (a Proxy)" }
+  H07: { status: planned, scope: "Rotterdam", source: "CBS" }
+  F05: { status: planned, scope: "Rotterdam, Barcelona", source: "CBS, INE income atlas" }
+  F06: { status: planned, scope: "Rotterdam, Barcelona (approximations)", source: "CBS, INE income atlas" }
+  S01: { status: planned, scope: "all cities, if one population source is chosen", source: "WorldPop age and sex" }
+  R07: { status: planned, scope: "Rotterdam, Barcelona, Kraków, Zagreb, Tirana, Skopje", source: "EU Quality of Life in European Cities 2023" }
+
+  # ---- not available
+  M02:
+    status: not_available
+    reason: "Floor counts are not mapped reliably anywhere at global scale. A separate height/3 m scenario is planned under its own name."
+  G07:
+    status: not_available
+    reason: "No imperviousness layer. A separate built-up share (GHS-BUILT-S) is planned under its own name."
+  C03:
+    status: not_available
+    reason: "Needs a Copernicus CDS account that the project owner has not yet registered. It moves to planned once the account exists."
+  C05:
+    status: not_available
+    reason: "Needs a validated 3D simulation. The candidate service has no stated terms on publishing results: written permission and an account are pending."
+  C06:
+    status: not_available
+    reason: "Needs a validated wind and comfort simulation. Account and written permission to publish are pending."
+  C07:
+    status: not_available
+    reason: "Needs a Copernicus CDS account that is not yet registered; flood exposure also needs a hazard map that open data does not give."
+  R04:
+    status: not_available
+    reason: "Needs 3D and weather data for a shade simulation. Account and written permission to publish are pending."
+  H03:
+    status: not_available
+    reason: "Rooms per person exist only as a city average in one city. No source gives it by small area."
+  F01: { status: not_available, reason: "Matched rent and household income are not open anywhere in the plan." }
+  F02: { status: not_available, reason: "Market prices matched to income are not open; assessed values are not prices." }
+  F03: { status: not_available, reason: "Needs the joint distribution of housing costs and incomes: no open source." }
+  F04: { status: not_available, reason: "Needs energy spending against income: no open source." }
+  F07: { status: not_available, reason: "Only averages or price bands exist; percentiles cannot be built from them." }
+  S02: { status: not_available, reason: "Needs two population groups per small unit: only coarse origin groups in one city." }
+  S06: { status: not_available, reason: "Needs fares and exemptions: no source found." }
+  S07: { status: not_available, reason: "Needs a questionnaire survey with sample and confidence interval: none exists for these cities." }

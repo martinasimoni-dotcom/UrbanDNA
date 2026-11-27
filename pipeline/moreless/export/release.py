@@ -155,6 +155,7 @@ def build_indicators_payload() -> dict[str, Any]:
                     "sources": list(indicator.sources),
                     "limits": indicator.limits,
                     "subseries": [dict(entry) for entry in indicator.subseries],
+                    "plan_status": config.plan_status(indicator.id),
                     "compute_implemented": indicator.id in implemented,
                     "compute_declared": indicator.id in declared,
                 }

@@ -11,10 +11,13 @@
  * only thing labelled "Illustrative scheme".
  */
 
-import { MISSING_REASON_LABELS } from "../data/format";
-import { categoryStatus, cellRecord, findRecord, useStore } from "../data/store";
-import type { Category, EvidenceType, IndicatorRecord, Release } from "../data/types";
+import { cellRecord, findRecord, useStore } from "../data/store";
 import { IndicatorDetail } from "./IndicatorDetail";
+import { STATE_TEXT, stateSentence, tickState, type TickState } from "../data/ticks";
+import type { Category, Release } from "../data/types";
+
+export { STATE_TEXT, stateSentence, tickState };
+export type { TickState };
 
 interface Props {
   release: Release;
@@ -93,7 +96,13 @@ function DnaRow({
     return findRecord(release, cityId, indicatorId, null, "city");
   };
 
-  const status = categoryStatus(release, cityId, category, areaId, recordFor);
+  const counts = { published: 0, planned: 0, not_available: 0 };
+  for (const indicator of category.indicators) {
+    const state = tickState(recordFor(indicator.id), indicator);
+    if (state === "planned") counts.planned += 1;
+    else if (state === "not_available" || state === "missing") counts.not_available += 1;
+    else counts.published += 1;
+  }
   const panelId = `band-panel-${category.key}`;
 
   return (
@@ -111,22 +120,19 @@ function DnaRow({
           {category.name}
         </span>
         <span className="band__count">
-          {status.withValue}/{status.total} published
+          {counts.published} published · {counts.planned} planned · {counts.not_available} not available
         </span>
       </button>
 
       <ul className="ticks" aria-label={`Indicators of ${category.name}`}>
         {category.indicators.map((indicator) => {
           const record = recordFor(indicator.id);
-          const state = tickState(record);
+          const state = tickState(record, indicator);
           return (
-            <li key={indicator.id} className="tick" title={`${indicator.id} ${indicator.name}: ${STATE_TEXT[state]}`}>
+            <li key={indicator.id} className="tick" title={`${indicator.id} ${indicator.name}: ${stateSentence(state, indicator)}`}>
               <TickGlyph state={state} color={category.color} uid={`${category.key}-${indicator.id}`} />
               <span className="sr-only">
-                {indicator.id} {indicator.name}: {STATE_TEXT[state]}
-                {state === "missing" && record?.missing_reason
-                  ? `, ${MISSING_REASON_LABELS[record.missing_reason]}`
-                  : ""}
+                {indicator.id} {indicator.name}: {stateSentence(state, indicator)}
               </span>
             </li>
           );
@@ -154,19 +160,9 @@ function DnaRow({
   );
 }
 
-/** A tick is Observed or Proxy only when there is a value; anything else is Missing. */
-export function tickState(record: IndicatorRecord | null): EvidenceType {
-  return record && record.value !== null ? record.evidence_type : "missing";
-}
-
-export const STATE_TEXT: Record<EvidenceType, string> = {
-  observed: "Observed",
-  proxy: "Proxy",
-  missing: "Missing",
-};
 
 /** One tick. Shape, not colour, tells the states apart. */
-function TickGlyph({ state, color, uid }: { state: EvidenceType; color: string; uid: string }) {
+function TickGlyph({ state, color, uid }: { state: TickState; color: string; uid: string }) {
   const hatch = `hatch-${uid}`;
   return (
     <svg className="tick__glyph" width="14" height="26" viewBox="0 0 14 26" aria-hidden="true" focusable="false">
@@ -183,8 +179,16 @@ function TickGlyph({ state, color, uid }: { state: EvidenceType; color: string; 
           <rect x="1" y="1" width="12" height="24" rx="2" fill={`url(#${hatch})`} stroke={color} strokeWidth="1" />
         </>
       ) : null}
-      {state === "missing" ? (
+      {state === "not_available" || state === "missing" ? (
         <line x1="7" y1="1" x2="7" y2="25" stroke="var(--missing, #7b8696)" strokeWidth="2" strokeDasharray="5 4" />
+      ) : null}
+      {state === "planned" ? (
+        <>
+          {/* A broken line with an open ring on top: different in shape from Not available, and it is
+              never filled, because a plan is not a value. */}
+          <circle cx="7" cy="5" r="3.2" fill="none" stroke="var(--planned, #c9d2de)" strokeWidth="1.6" />
+          <line x1="7" y1="11" x2="7" y2="25" stroke="var(--planned, #c9d2de)" strokeWidth="2" strokeDasharray="4 3.5" />
+        </>
       ) : null}
     </svg>
   );
@@ -194,7 +198,7 @@ function TickGlyph({ state, color, uid }: { state: EvidenceType; color: string; 
 function TickKey() {
   return (
     <ul className="tick-key" aria-label="Key to the ticks">
-      {(["observed", "proxy", "missing"] as EvidenceType[]).map((state) => (
+      {(["observed", "proxy", "planned", "not_available"] as TickState[]).map((state) => (
         <li key={state}>
           <TickGlyph state={state} color="#c9d2de" uid={`key-${state}`} />
           {STATE_TEXT[state]}

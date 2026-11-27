@@ -90,7 +90,16 @@ export interface Subseries {
   default_missing_reason?: MissingReason;
 }
 
+export interface PlanStatus {
+  /** `planned`: in the work plan, nothing computed, no date promised. `not_available`: not computable, with a reason. */
+  status: "planned" | "not_available";
+  scope?: string | null;
+  source?: string | null;
+  reason?: string | null;
+}
+
 export interface Indicator {
+  plan_status?: PlanStatus;
   id: string;
   name: string;
   formula: string;

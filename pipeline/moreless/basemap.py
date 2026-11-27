@@ -29,6 +29,8 @@ BUILD_KEY = "20261127.pmtiles"
 BUILD_URL = f"https://build.protomaps.com/{BUILD_KEY}"
 BUILD_VERSION = "4.15.2"
 MAXZOOM = 15
+WORLD_MAXZOOM = 6
+WORLD_FILE = "world.pmtiles"
 MARGIN_DEG = 0.03
 OUTPUT_DIR = WEB_PUBLIC / "basemap"
 REPORT = DATA_RAW / "basemap-extracts.json"
@@ -91,6 +93,32 @@ def extract_city(city_id: str) -> dict[str, Any]:
     }
 
 
+def extract_world() -> dict[str, Any]:
+    """The whole world at zoom 0 to 6, about 45 MB: it fills the world view before a city is opened."""
+    target = OUTPUT_DIR / WORLD_FILE
+    from_cache = target.exists() and target.stat().st_size > 0
+    started = time.time()
+    if not from_cache:
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        result = subprocess.run(
+            [str(binary()), "extract", BUILD_URL, str(target), f"--maxzoom={WORLD_MAXZOOM}", "--quiet"],
+            capture_output=True,
+            text=True,
+            timeout=1800,
+        )
+        if result.returncode != 0 or not target.exists():
+            target.unlink(missing_ok=True)
+            raise GapError(SOURCE_ID, "download_failed", f"world: pmtiles extract failed: {result.stderr[-300:]}")
+    return {
+        "city": "world",
+        "bbox": "-180,-90,180,90",
+        "bytes": target.stat().st_size,
+        "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+        "from_cache": from_cache,
+        "seconds": round(time.time() - started),
+    }
+
+
 def extract_all(progress: Any = None) -> list[dict[str, Any]]:
     done: list[dict[str, Any]] = []
     for city_id in config.city_ids():
@@ -98,9 +126,13 @@ def extract_all(progress: Any = None) -> list[dict[str, Any]]:
         done.append(entry)
         if progress:
             progress(f"{city_id:10s} {entry['bytes']:>12,d} B  {'cache' if entry['from_cache'] else 'cut'}  {entry['sha256'][:12]}")
+    world = extract_world()
+    done.append(world)
+    if progress:
+        progress(f"{'world':10s} {world['bytes']:>12,d} B  {'cache' if world['from_cache'] else 'cut'}  {world['sha256'][:12]}")
     REPORT.write_text(
         json.dumps(
-            {"source": BUILD_URL, "build": BUILD_KEY, "version": BUILD_VERSION, "maxzoom": MAXZOOM, "files": done},
+            {"source": BUILD_URL, "build": BUILD_KEY, "version": BUILD_VERSION, "maxzoom": MAXZOOM, "world_maxzoom": WORLD_MAXZOOM, "files": done},
             indent=1,
         ),
         encoding="utf-8",
