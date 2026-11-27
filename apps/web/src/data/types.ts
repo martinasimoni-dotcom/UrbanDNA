@@ -121,7 +121,16 @@ export interface IndicatorCatalogue {
   palette_note: string;
 }
 
+export interface AcquisitionState {
+  identified: boolean;
+  downloaded: boolean;
+  validated: boolean;
+  publishable: boolean;
+}
+
 export interface Source {
+  /** The four states of the dossier, each attested by a file in the pipeline, never by a URL. */
+  acquisition?: AcquisitionState;
   source_id: string;
   ref?: string;
   scope: "global" | "local" | "standard";

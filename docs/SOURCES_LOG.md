@@ -270,6 +270,31 @@ Tried, nothing usable:
 Population per cell is computed from these tiles (`pipeline/moreless/indicators/population.py`): each 100 m pixel
 goes to the 250 m cell that holds its centre, and only if the centre is inside the analysis perimeter.
 
+
+### 3.2 Basemap: Protomaps build 20261127 (downloaded 2026-11-27)
+
+- **What:** the OpenStreetMap basemap packaged by Protomaps (vector tiles, PMTiles). One file per city, cut with `pmtiles extract` from the pinned daily build, zoom 0–15, a box of the perimeter plus 0.03°. Style: the Protomaps `black` flavour, without labels (no remote glyph files, so the city map works offline).
+- **Build:** https://build.protomaps.com/20261127.pmtiles — 139,845,132,696 bytes, version 4.15.2, uploaded 2026-11-27T09:04:43Z (from https://build-metadata.protomaps.dev/builds.json, read from the builds page's own script). Only the byte ranges of the eleven boxes were transferred; the build itself was not downloaded.
+- **Licence and credit:** the docs say the basemap is "distributed as an Open Database License Produced Work (OpenStreetMap attribution required)"; the project is "released under the BSD and ODbL licenses" (https://docs.protomaps.com/basemaps/downloads, https://docs.protomaps.com/). Credit shown on the city map: "Protomaps © OpenStreetMap".
+- **Tool:** go-pmtiles v1.31.2, Windows x86_64 zip, 17,842,310 bytes, SHA-256 `a658baa4d7e55020aef6ca17bd9ff9faa1582671266b36f58c52db0ac8e785a1`, from https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Windows_x86_64.zip (kept in `tools/`, not in git).
+- **Files** (`apps/web/public/basemap/`, not in git; rebuilt by `python -m moreless basemap`). Total 481,077,397 bytes (481.1 MB):
+
+| City | Box (W,S,E,N) | Bytes | SHA-256 |
+|---|---|---|---|
+| rotterdam | `3.9361,51.8078,4.6312,52.0358` | 67,522,021 | `c46f614d9dd6e38e7b2f77370455dd3428d98215095deff845388dc32f162818` |
+| barcelona | `2.0241,41.2861,2.2576,41.4982` | 30,320,729 | `c1438a02734d080a18fff2094307391916105a5d447d7cd03b2151aa4687d7bb` |
+| krakow | `19.7615,49.9389,20.2491,50.1532` | 43,322,160 | `fd786c79dc77cb5733650528e07afe653bf0bef52474d7928a3b232cfc331568` |
+| sao-paulo | `-46.8646,-24.0371,-46.3336,-23.3295` | 106,579,105 | `18328417fa95efd334638e65773b1a08f37ffba632acf817dab32b57f268b775` |
+| singapore | `103.5356,1.0966,104.6013,1.5443` | 36,452,050 | `e01a8f19d34db76d0b12f81f5c37a0b08326a56c451beae82094911a148bd451` |
+| tirana | `19.5594,41.0839,20.2680,41.5479` | 17,884,307 | `e96452a22f834bf5f8c8a7a1ea9e61fcae623564986151082d4b339a89bc10ed` |
+| skopje | `21.1196,41.8643,21.6221,42.1872` | 10,222,983 | `af53cd6bea0dfdb111726852514241393f3d40c487303bccefd9618482ac9376` |
+| zagreb | `15.7444,45.5832,16.2689,45.9995` | 37,065,839 | `d24a50ee4b4f7d7fafcb71c393a19d1609e3e0176e082f42d66890a74f0c8775` |
+| bogota | `-74.2537,4.4357,-73.9799,4.8632` | 19,937,821 | `15bbccf1022f89ab7b55455556c3bfdc932e966ea6e63947d2aa1e14a026138e` |
+| nairobi | `36.6346,-1.4746,37.1349,-1.1308` | 23,688,429 | `32d5f8e9f60130bf3cb637d21e843060297b2b4887a6ce64d68449cad88dcfc1` |
+| jakarta | `106.2868,-6.4063,107.0000,-4.9690` | 88,081,953 | `4e5429d2f22717519ae9fc3117293e351bbf7d92a9711a5e7183c2918500024a` |
+
+- **Not downloaded:** a world file at zoom 0–6. Measured by dry run, not fetched: zoom 0–5 about 15 MB, 0–6 about 45 MB, 0–7 about 190 MB.
+
 ---
 
 ## 4. Known limits
@@ -320,3 +345,4 @@ They are generated from the data, so the numbers below are the ones computed on 
   and `docs/coverage.csv` are now in `.gitignore`. The old blobs stay in history (about 4 MB), which
   was not rewritten. Everything is rebuilt by `python -m moreless regenerate`.
 - 2026-11-26 — GHS-POP R2023A epoch 2020, 100 m: nine tiles, 329,421,882 bytes, downloaded after the owner saw the exact URLs and sizes; population per cell computed for the eleven cities (not yet in the release).
+- 2026-11-27 — City basemaps: eleven PMTiles files (481,077,397 bytes) cut from Protomaps build 20261127; tool go-pmtiles v1.31.2 installed in `tools/`.

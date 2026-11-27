@@ -239,6 +239,18 @@ REGENERATE_FETCHES: list[tuple[str, str | None]] = [
 ]
 
 
+def cmd_basemap(args: argparse.Namespace) -> int:
+    """Cuts one PMTiles basemap per city from the pinned Protomaps build."""
+    from . import basemap
+
+    try:
+        basemap.extract_all(progress=lambda line: print(line, file=sys.stderr, flush=True))
+    except GapError as error:
+        print(f"Basemap stopped: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def cmd_regenerate(args: argparse.Namespace) -> int:
     """Rebuilds everything that is not in git, stopping at the first failure.
 
@@ -264,6 +276,11 @@ def cmd_regenerate(args: argparse.Namespace) -> int:
             )
             if code:
                 return code
+
+    if not args.no_fetch:
+        code = step("basemap (PMTiles per city)", lambda: cmd_basemap(args))
+        if code:
+            return code
 
     indicators = ",".join(registry.declared())
     for city_id in config.city_ids():
@@ -312,6 +329,9 @@ def build_parser() -> argparse.ArgumentParser:
     export_parser = sub.add_parser("export", help="Esportazione atomica della release")
     export_parser.add_argument("--release", default="draft")
     export_parser.set_defaults(func=cmd_export)
+
+    basemap_parser = sub.add_parser("basemap", help="Cut one PMTiles basemap per city (Protomaps build, pinned)")
+    basemap_parser.set_defaults(func=cmd_basemap)
 
     regenerate_parser = sub.add_parser(
         "regenerate",

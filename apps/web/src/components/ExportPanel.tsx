@@ -73,10 +73,6 @@ function download(filename: string, content: string, type: string): void {
 
 export function ExportPanel({ release }: { release: Release }) {
   const cityId = useStore((state) => state.cityId);
-  const indicatorId = useStore((state) => state.indicatorId);
-  const hasLayer = release.manifest.layers.some(
-    (layer) => layer.city_id === cityId && layer.indicator_id === indicatorId,
-  );
 
   const scoped = release.records.filter((record) => !cityId || record.city_id === cityId);
 
@@ -110,17 +106,7 @@ export function ExportPanel({ release }: { release: Release }) {
         >
           Release manifest
         </button>
-        <button type="button" className="button" disabled={!hasLayer} aria-disabled={!hasLayer}>
-          Image with legend
-        </button>
       </div>
-      {!hasLayer ? (
-        <p className="muted">
-          Image export is not available: no layer is published for this
-          combination. An image without legend, period and source is not a
-          valid export.
-        </p>
-      ) : null}
     </section>
   );
 }

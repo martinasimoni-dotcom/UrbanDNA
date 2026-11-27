@@ -17,6 +17,7 @@ export const BOUNDARY_COLOR = "#f2f4f3";
 
 export interface BoundaryIds {
   source: string;
+  glow: string;
   casing: string;
   line: string;
 }
@@ -24,6 +25,7 @@ export interface BoundaryIds {
 export function boundaryIds(cityId: string): BoundaryIds {
   return {
     source: `boundary-${cityId}`,
+    glow: `boundary-${cityId}-glow`,
     casing: `boundary-${cityId}-casing`,
     line: `boundary-${cityId}-line`,
   };
@@ -84,6 +86,16 @@ export function addBoundary(map: MapLibreMap, city: City): void {
       attribution: state.attribution.join(" · "),
     });
   }
+  if (!map.getLayer(ids.glow)) {
+    // A soft halo makes the perimeter the first thing the eye finds on a busy basemap.
+    map.addLayer({
+      id: ids.glow,
+      type: "line",
+      source: ids.source,
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": BOUNDARY_COLOR, "line-width": 10, "line-blur": 8, "line-opacity": 0.28 },
+    });
+  }
   if (!map.getLayer(ids.casing)) {
     // A dark casing keeps the line legible over both bright cells and black.
     map.addLayer({
@@ -103,7 +115,7 @@ export function addBoundary(map: MapLibreMap, city: City): void {
       layout: { "line-join": "round", "line-cap": dash ? "butt" : "round" },
       paint: {
         "line-color": BOUNDARY_COLOR,
-        "line-width": 1.6,
+        "line-width": 2,
         ...(dash ? { "line-dasharray": dash } : {}),
       },
     });
@@ -113,7 +125,7 @@ export function addBoundary(map: MapLibreMap, city: City): void {
 /** Puts the boundary above whatever was drawn after it, such as the cell grid. */
 export function raiseBoundary(map: MapLibreMap, cityId: string): void {
   const ids = boundaryIds(cityId);
-  for (const id of [ids.casing, ids.line]) {
+  for (const id of [ids.glow, ids.casing, ids.line]) {
     if (map.getLayer(id)) map.moveLayer(id);
   }
 }
@@ -121,7 +133,7 @@ export function raiseBoundary(map: MapLibreMap, cityId: string): void {
 export function removeBoundary(map: MapLibreMap, cityId: string): void {
   if (!map.getStyle()) return;
   const ids = boundaryIds(cityId);
-  for (const id of [ids.line, ids.casing]) {
+  for (const id of [ids.line, ids.casing, ids.glow]) {
     if (map.getLayer(id)) map.removeLayer(id);
   }
   if (map.getSource(ids.source)) map.removeSource(ids.source);

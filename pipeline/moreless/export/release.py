@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .. import config, records
+from .. import config, paths as paths_module, records
 from ..adapters import ADAPTERS
 from ..geometry import aoi as aoi_module
 from ..indicators import registry, store
@@ -179,13 +179,45 @@ def build_indicators_payload() -> dict[str, Any]:
     }
 
 
-def build_sources_payload() -> dict[str, Any]:
+def published_source_ids(bundles: list[dict[str, Any]]) -> set[str]:
+    """Sources behind something that is actually published: boundaries that were acquired
+    plus the lineage of every computed bundle."""
+    ids = {
+        aoi.source_id
+        for aoi in (aoi_module.load(city_id) for city_id in aoi_module.acquired_city_ids())
+        if aoi is not None
+    }
+    for bundle in bundles:
+        ids.update(entry["source_id"] for entry in bundle.get("lineage", []) if entry.get("source_id"))
+    return ids
+
+
+def acquisition_state(source_id: str, published: set[str]) -> dict[str, bool]:
+    """The four states of the dossier, each one cumulative and each one attested by a file.
+
+    downloaded: the raw cache holds a file for the source.
+    validated and publishable: the source feeds something that passed validation and is in
+    this release. A URL, a checked page or a plan is never enough.
+    """
+    folder = paths_module.raw_dir(source_id)
+    downloaded = folder.exists() and any(path.is_file() for path in folder.rglob("*"))
+    return {
+        "identified": True,
+        "downloaded": downloaded or source_id in published,
+        "validated": source_id in published,
+        "publishable": source_id in published,
+    }
+
+
+def build_sources_payload(bundles: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Registro fonti apribile dall'interfaccia, con lo stato di verifica."""
     adapters = set(ADAPTERS)
     entries: list[dict[str, Any]] = []
+    published = published_source_ids(bundles or [])
     for source in config.sources():
         entries.append(
             {
+                "acquisition": acquisition_state(source["source_id"], published),
                 **{
                     key: value
                     for key, value in source.items()
@@ -637,7 +669,7 @@ def build_release(release_id: str = "draft", *, activate: bool = True) -> dict[s
     }
     _write_json(staging / "cities.json", build_cities_payload(published_boundaries, focus))
     _write_json(staging / "indicators.json", build_indicators_payload())
-    _write_json(staging / "sources.json", build_sources_payload())
+    _write_json(staging / "sources.json", build_sources_payload(bundles))
     _write_json(staging / "records.json", record_list)
     _write_coverage_csv(staging / "coverage.csv", coverage_rows)
 

@@ -18,6 +18,7 @@ import {
   raiseBoundary,
   removeBoundary,
 } from "../map/boundaryLayer";
+import { cityStyle } from "../map/basemap";
 import { applyGridLayer, layerIds, removeGridLayer } from "../map/gridLayer";
 import { cityViewport } from "../map/viewport";
 import { useMapInstance } from "../map/useMapInstance";
@@ -50,6 +51,7 @@ export function CityMap({ release, city, onBack }: Props) {
     center: [center.lon, center.lat],
     zoom: 10,
     navigation: "bottom-right",
+    style: cityStyle(city.id),
   });
 
   const activeLayer = findLayer(release, city.id, indicatorId);

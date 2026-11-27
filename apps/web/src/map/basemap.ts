@@ -8,7 +8,8 @@
  * then become the deployer's responsibility.
  */
 
-import type { StyleSpecification } from "maplibre-gl";
+import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
+import { layers as protomapsLayers, namedFlavor } from "@protomaps/basemaps";
 import { feature } from "topojson-client";
 import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import landTopology from "world-atlas/land-110m.json";
@@ -57,6 +58,41 @@ export const BUILTIN_STYLE: StyleSpecification = {
     },
   ],
 };
+
+/** OSM attribution is required by the ODbL and always shown on the city map. */
+export const CITY_BASEMAP_ATTRIBUTION =
+  '<a href="https://protomaps.com" target="_blank" rel="noreferrer noopener">Protomaps</a> © <a href="https://openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap</a>';
+
+/** One PMTiles file per city, served from the app's own static folder: it works offline. */
+export function cityBasemapUrl(cityId: string): string {
+  const root = new URL(import.meta.env.BASE_URL, window.location.origin);
+  return `pmtiles://${new URL(`basemap/${cityId}.pmtiles`, root).href}`;
+}
+
+/**
+ * Dark vector basemap for a city: roads, water, buildings and land use from the Protomaps
+ * "black" flavour (the flavour made for data visualisation).
+ *
+ * Text and icons are left out on purpose. Labels need glyph and sprite files from a remote
+ * server, which would break the offline demo, and the data layers carry the information.
+ */
+export function cityStyle(cityId: string): StyleSpecification {
+  const base = protomapsLayers("protomaps", namedFlavor("black")).filter(
+    (layer: LayerSpecification) => layer.type !== "symbol",
+  );
+  return {
+    version: 8,
+    name: `Moreless - ${cityId} basemap`,
+    sources: {
+      protomaps: {
+        type: "vector",
+        url: cityBasemapUrl(cityId),
+        attribution: CITY_BASEMAP_ATTRIBUTION,
+      },
+    },
+    layers: base,
+  };
+}
 
 export function resolveStyle(): string | StyleSpecification {
   return BASEMAP_STYLE_URL ?? BUILTIN_STYLE;

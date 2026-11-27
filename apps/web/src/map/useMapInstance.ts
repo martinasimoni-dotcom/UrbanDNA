@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import maplibregl, { type Map as MapLibreMap } from "maplibre-gl";
 import { Protocol } from "pmtiles";
+import type { StyleSpecification } from "maplibre-gl";
 import { resolveStyle, webglAvailable } from "./basemap";
 
 let pmtilesRegistered = false;
@@ -32,6 +33,8 @@ export function useMapInstance(
     center: [number, number];
     zoom: number;
     navigation?: "top-left" | "top-right" | "bottom-right";
+    /** Style fixed at creation; the city map remounts per city, so it never changes. */
+    style?: StyleSpecification | string;
   },
 ): MapInstanceState {
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -44,7 +47,7 @@ export function useMapInstance(
 
     const map = new maplibregl.Map({
       container: container.current,
-      style: resolveStyle(),
+      style: options.style ?? resolveStyle(),
       center: options.center,
       zoom: options.zoom,
       attributionControl: false,
@@ -55,7 +58,7 @@ export function useMapInstance(
     // In a bottom corner the control added last sits on top, so attribution is added
     // first to stay on the map edge with the zoom buttons above it.
     map.addControl(
-      new maplibregl.AttributionControl({ compact: true, customAttribution: [] }),
+      new maplibregl.AttributionControl({ compact: false, customAttribution: [] }),
       "bottom-right",
     );
     map.addControl(

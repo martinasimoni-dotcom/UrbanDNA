@@ -15,32 +15,22 @@ import { MISSING_REASON_LABELS } from "../data/format";
 import { useStore } from "../data/store";
 import type { Release, Source } from "../data/types";
 
-type Stage = "identified" | "resolved" | "downloaded" | "validated" | "publishable";
+type Stage = "identified" | "downloaded" | "validated" | "publishable";
+
+/** The four states of the dossier, in order; each one assumes the previous one. */
+const STAGES: Stage[] = ["identified", "downloaded", "validated", "publishable"];
 
 const STAGE_LABELS: Record<Stage, string> = {
-  identified: "Source identified",
-  resolved: "Resource resolved",
+  identified: "Identified",
   downloaded: "Downloaded",
   validated: "Validated",
   publishable: "Publishable",
 };
 
-/**
- * Furthest stage a source has reached, according to what the release attests.
- * `downloaded` and `validated` need an attestation in the manifest: without one
- * they stay unattested, never inferred from the existence of a URL.
- */
-function stageOf(source: Source, release: Release): { stage: Stage; attested: boolean } {
-  const publishedSources = new Set(
-    release.manifest.layers.flatMap((layer) => layer.attribution ?? []),
-  );
-  if (publishedSources.has(source.source_id)) {
-    return { stage: "publishable", attested: true };
-  }
-  if (!source.resource_url || source.verification_status === "I") {
-    return { stage: "identified", attested: true };
-  }
-  return { stage: "resolved", attested: true };
+/** What the release attests for a source. A missing attestation is "no", never inferred. */
+function reached(source: Source, stage: Stage): boolean {
+  if (stage === "identified") return true;
+  return source.acquisition?.[stage] ?? false;
 }
 
 export function DataGapExplorer({ release }: { release: Release }) {
@@ -50,7 +40,7 @@ export function DataGapExplorer({ release }: { release: Release }) {
   const rows = useMemo(() => {
     return release.sources.sources
       .filter((source) => (scope === "all" ? true : source.scope === scope))
-      .map((source) => ({ source, ...stageOf(source, release) }));
+      .map((source) => ({ source }));
   }, [release, scope]);
 
   const reasons = Object.entries(release.manifest.missing_by_reason).sort(
@@ -95,10 +85,10 @@ export function DataGapExplorer({ release }: { release: Release }) {
       </div>
 
       <div className="table-scroll">
-        <table className="data-table">
+        <table className="data-table data-table--sources">
           <caption>
-            Acquisition chain by source. The columns do not add up: each
-            stage assumes the previous one.
+            Acquisition by source, in the four states of the dossier. Each
+            state assumes the previous one and is attested by a file, never by a URL.
           </caption>
           <thead>
             <tr>
@@ -106,7 +96,7 @@ export function DataGapExplorer({ release }: { release: Release }) {
               <th scope="col">Scope</th>
               <th scope="col">Check</th>
               <th scope="col">Licence</th>
-              {(Object.keys(STAGE_LABELS) as Stage[]).map((stage) => (
+              {STAGES.map((stage) => (
                 <th scope="col" key={stage}>
                   {STAGE_LABELS[stage]}
                 </th>
@@ -115,15 +105,7 @@ export function DataGapExplorer({ release }: { release: Release }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ source, stage }) => {
-              const order: Stage[] = [
-                "identified",
-                "resolved",
-                "downloaded",
-                "validated",
-                "publishable",
-              ];
-              const reachedIndex = order.indexOf(stage);
+            {rows.map(({ source }) => {
               return (
                 <tr key={source.source_id}>
                   <th scope="row">
@@ -139,15 +121,15 @@ export function DataGapExplorer({ release }: { release: Release }) {
                   <td>
                     <span className="pill">{source.license_status}</span>
                   </td>
-                  {order.map((candidate, index) => (
-                    <td key={candidate} className="cell-state">
-                      {index <= reachedIndex ? (
-                        <span className="state state--yes" aria-label="reached">
-                          yes
+                  {STAGES.map((stage) => (
+                    <td key={stage} className="cell-state">
+                      {reached(source, stage) ? (
+                        <span className="state state--yes" aria-label={`${STAGE_LABELS[stage]}: yes`}>
+                          ✓ yes
                         </span>
                       ) : (
-                        <span className="state state--unknown" aria-label="not attested">
-                          not attested
+                        <span className="state state--unknown" aria-label={`${STAGE_LABELS[stage]}: no`}>
+                          – no
                         </span>
                       )}
                     </td>

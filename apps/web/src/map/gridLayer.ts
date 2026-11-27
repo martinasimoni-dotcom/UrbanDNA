@@ -199,7 +199,7 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
       filter: hasValueFilter(valueProperty),
       paint: {
         "fill-color": colorExpression(valueProperty, legend),
-        "fill-opacity": 0.92,
+        "fill-opacity": 0.8,
         // No anti-aliased edges: neighbouring cells would show seams and moiré.
         "fill-antialias": false,
       },

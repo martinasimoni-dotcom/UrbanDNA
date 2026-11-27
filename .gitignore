@@ -27,3 +27,6 @@ docs/coverage.csv
 *.tif
 *.tif.meta.json
 *.tif.verify.json
+tools/
+*.pmtiles
+apps/web/public/basemap/

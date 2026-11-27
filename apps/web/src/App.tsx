@@ -86,7 +86,7 @@ export default function App() {
 
             {view === "city" ? (
               city ? (
-                <CityMap release={release} city={city} onBack={() => setView("world")} />
+                <CityMap key={city.id} release={release} city={city} onBack={() => setView("world")} />
               ) : (
                 <p className="notice notice--center">
                   No city selected: open one from the world map.
