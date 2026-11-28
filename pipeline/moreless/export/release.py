@@ -32,6 +32,7 @@ from ..quality import validate as validate_module
 from . import boundaries as boundaries_module
 from . import layers as layers_module
 from . import limits as limits_module
+from . import progress as progress_module
 from .rules import CELL_RULES
 
 ARTEFACTS = (
@@ -662,6 +663,7 @@ def build_release(release_id: str = "draft", *, activate: bool = True) -> dict[s
     manifest["counts"]["records_replaced_by_compute"] = replaced
     manifest["counts"]["boundaries"] = len(published_boundaries)
 
+    manifest["progress"] = progress_module.build(record_list, build_sources_payload(bundles)["sources"])
     _write_json(staging / "manifest.json", manifest)
     focus = {
         entry["city_id"]: entry["focus_bbox_wgs84"]

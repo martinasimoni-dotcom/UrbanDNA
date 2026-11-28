@@ -7,13 +7,15 @@ import type { Release } from "../data/types";
 import { ComparePanel } from "./ComparePanel";
 import { DataGapExplorer } from "./DataGapExplorer";
 import { ExportPanel } from "./ExportPanel";
+import { ProgressView } from "./ProgressView";
 
-type Tab = "coverage" | "compare" | "export";
+type Tab = "coverage" | "progress" | "compare" | "export";
 
 export function DataView({ release }: { release: Release }) {
   const [tab, setTab] = useState<Tab>("coverage");
   const tabs: Array<[Tab, string]> = [
     ["coverage", "Coverage"],
+    ["progress", "Progress"],
     ["compare", "Compare"],
     ["export", "Export"],
   ];
@@ -37,6 +39,7 @@ export function DataView({ release }: { release: Release }) {
       </div>
       <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {tab === "coverage" ? <DataGapExplorer release={release} /> : null}
+        {tab === "progress" ? <ProgressView release={release} /> : null}
         {tab === "compare" ? <ComparePanel release={release} /> : null}
         {tab === "export" ? <ExportPanel release={release} /> : null}
       </div>

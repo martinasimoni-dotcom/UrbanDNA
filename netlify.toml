@@ -1,0 +1,35 @@
+# Netlify settings for The Moreless City.
+#
+# The site is published from the command line, from the folder that `npm run build` produced
+# WITH the generated data and the basemaps inside it (see README, "Deploying"). Those files are
+# not in git, so a build started by Netlify from the repository cannot have them. The `ignore`
+# command below makes every Git-triggered build exit as "nothing to build" instead of failing.
+# (Exit code 0 stops the build; see https://docs.netlify.com/build/configure-builds/ignore-builds/.)
+
+[build]
+  publish = "apps/web/dist"
+  ignore = "exit 0"
+
+# The site is a thesis demo, not for search engines.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# PMTiles are read with HTTP Range requests. Netlify sets Accept-Ranges and Content-Range itself
+# (custom values for those are ignored); the CORS headers matter only if the files are ever read
+# from another origin.
+[[headers]]
+  for = "/basemap/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Expose-Headers = "Content-Length, Content-Range, Accept-Ranges, ETag"
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=300"

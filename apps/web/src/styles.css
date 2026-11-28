@@ -1046,3 +1046,32 @@ a {
 .band__header .band__name { grid-column: 2; }
 .band__header .band__count { grid-column: 2; grid-row: 2; font-size: 0.74rem; white-space: normal; }
 .band__header .band__color { grid-row: 1 / span 2; height: 100%; min-height: 34px; }
+
+/* Progress tab */
+.progress h3 { margin: 1.6rem 0 0.5rem; font-size: 1rem; font-weight: 500; }
+.pdims { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.pdim { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-sunken); }
+.pdim__head { display: grid; grid-template-columns: 10px minmax(8rem, 14rem) minmax(6rem, 1fr) auto; align-items: center; gap: 0.8rem; width: 100%;
+  font: inherit; color: var(--text); background: none; border: 0; padding: 0.55rem 0.8rem; cursor: pointer; text-align: left; }
+.pdim__counts { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
+.pbar { display: flex; height: 10px; gap: 2px; min-width: 6rem; }
+.pbar__seg { min-width: 0; border-radius: 2px; }
+.pbar__seg--published { background: var(--accent, #46d6b3); }
+.pbar__seg--planned { border: 1.5px solid #c9d2de; background: transparent; }
+.pbar__seg--na { background: repeating-linear-gradient(90deg, #7b8696 0 3px, transparent 3px 6px); height: 2px; align-self: center; }
+.pdim__list { list-style: none; margin: 0; padding: 0.2rem 0.8rem 0.8rem 2rem; display: grid; gap: 0.45rem; font-size: 0.85rem; }
+.pdim__list li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.7rem; align-items: baseline; }
+.pstate { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; border-radius: 999px; padding: 0.1rem 0.5rem; text-align: center; border: 1px solid var(--line-strong); }
+.pstate--published { color: #000; background: var(--accent, #46d6b3); border-color: transparent; }
+.pstate--planned { color: #c9d2de; }
+.pstate--not_available { color: var(--text-muted); border-style: dashed; }
+.ptimeline { list-style: none; margin: 0; padding: 0 0 0 1rem; display: grid; gap: 0.5rem; border-left: 1px solid var(--line-strong); }
+.ptl { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.8rem; font-size: 0.88rem; }
+.ptl__date { font-family: var(--mono); color: var(--text-muted); }
+.ptl--done .ptl__date { color: var(--accent, #46d6b3); }
+.ptl--conditional .ptl__body { font-style: italic; }
+@media (max-width: 760px) {
+  .pdim__head { grid-template-columns: 10px 1fr; }
+  .pdim__head .pbar, .pdim__head .pdim__counts { grid-column: 2; }
+  .pdim__list li { grid-template-columns: 1fr; gap: 0.2rem; }
+}

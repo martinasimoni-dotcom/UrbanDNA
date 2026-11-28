@@ -1,0 +1,25 @@
+# The Moreless City — timeline shown in the Progress tab and written to docs/STATUS.md
+#
+# Dates are those of the project (data close 9 December, delivery 14 December) and of the work plan
+# in docs/INDICATOR_PLAN.md. `state` is one of: done, in_progress, planned, conditional.
+# "conditional" means the item waits for something the project does not control yet (an account or
+# a permission): it is on the line but it promises nothing. Nothing here is computed from the data;
+# whatever the data can say (which indicators are published) comes from the release itself.
+
+schema_version: "1.0.0"
+updated: "2026-11-28"
+
+milestones:
+  - { date: "2026-11-26", label: "GHS-POP 2020 downloaded; population per cell computed for the eleven cities", tier: null, state: done }
+  - { date: "2026-11-27", label: "City basemaps (PMTiles) and the world basemap cut from a pinned Protomaps build", tier: null, state: done }
+  - { date: "2026-11-28", label: "Planned / Not available labels; Progress view; first deployment", tier: null, state: in_progress }
+  - { date: "2026-12-06", label: "Tier 1: OpenStreetMap networks and access indicators, GHS-BUILT, Landsat surface temperature, Copernicus DEM", tier: 1, state: planned }
+  - { date: "2026-12-08", label: "Tier 2, if there is time: Overture buildings, GTFS for cities with a free feed, Rotterdam and Barcelona local data, EU survey for six cities", tier: 2, state: planned }
+  - { date: "2026-12-08", label: "Tier 3, only after the accounts and the permission exist: ERA5-Land; shade and wind on one sample area per city", tier: 3, state: conditional }
+  - { date: "2026-12-09", label: "Data close: no new data after this date", tier: null, state: planned }
+  - { date: "2026-12-14", label: "Delivery", tier: null, state: planned }
+
+tiers:
+  1: "Indispensable"
+  2: "If there is time"
+  3: "Sample test, conditional"

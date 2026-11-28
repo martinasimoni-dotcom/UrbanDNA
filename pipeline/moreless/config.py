@@ -54,6 +54,11 @@ def plan_status_config() -> dict[str, Any]:
     return _load("plan_status.yml")
 
 
+@lru_cache(maxsize=1)
+def timeline_config() -> dict[str, Any]:
+    return _load("timeline.yml")
+
+
 def plan_status(indicator_id: str) -> dict[str, Any]:
     """Plan status of an indicator: `planned` or `not_available`, with scope or reason.
 

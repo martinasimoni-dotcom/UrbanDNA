@@ -239,6 +239,14 @@ REGENERATE_FETCHES: list[tuple[str, str | None]] = [
 ]
 
 
+def cmd_status(args: argparse.Namespace) -> int:
+    """Writes docs/STATUS.md from the manifest of a release."""
+    from .export import status as status_module
+
+    print(status_module.write(args.release), file=sys.stderr)
+    return 0
+
+
 def cmd_basemap(args: argparse.Namespace) -> int:
     """Cuts one PMTiles basemap per city from the pinned Protomaps build."""
     from . import basemap
@@ -296,6 +304,7 @@ def cmd_regenerate(args: argparse.Namespace) -> int:
     for label, run in (
         ("export", lambda: cmd_export(argparse.Namespace(release=args.release))),
         ("validate", lambda: cmd_validate(argparse.Namespace(release=args.release))),
+        ("status", lambda: cmd_status(argparse.Namespace(release=args.release))),
     ):
         code = step(f"{label} --release {args.release}", run)
         if code:
@@ -329,6 +338,10 @@ def build_parser() -> argparse.ArgumentParser:
     export_parser = sub.add_parser("export", help="Esportazione atomica della release")
     export_parser.add_argument("--release", default="draft")
     export_parser.set_defaults(func=cmd_export)
+
+    status_parser = sub.add_parser("status", help="Write docs/STATUS.md from the release manifest")
+    status_parser.add_argument("--release", default="draft")
+    status_parser.set_defaults(func=cmd_status)
 
     basemap_parser = sub.add_parser("basemap", help="Cut one PMTiles basemap per city (Protomaps build, pinned)")
     basemap_parser.set_defaults(func=cmd_basemap)

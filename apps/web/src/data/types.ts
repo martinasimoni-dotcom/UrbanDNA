@@ -309,7 +309,52 @@ export interface CellRule {
   text: string;
 }
 
+export interface ProgressIndicator {
+  id: string;
+  name: string;
+  state: "published" | "planned" | "not_available";
+  published_cities: number;
+  scope: string | null;
+  source: string | null;
+  reason: string | null;
+}
+
+export interface ProgressDimension {
+  id: string;
+  key: string;
+  name: string;
+  color: string;
+  total: number;
+  published: number;
+  planned: number;
+  not_available: number;
+  indicators: ProgressIndicator[];
+}
+
+export interface Milestone {
+  date: string;
+  label: string;
+  tier: number | null;
+  state: "done" | "in_progress" | "planned" | "conditional";
+}
+
+/** Built by the pipeline from the release and from config/plan_status.yml and config/timeline.yml. */
+export interface Progress {
+  dimensions: ProgressDimension[];
+  totals: { indicators: number; published: number; planned: number; not_available: number };
+  sources: Array<{
+    source_id: string;
+    ref?: string | null;
+    producer: string;
+    scope: string;
+    license?: string | null;
+    acquisition: AcquisitionState;
+  }>;
+  timeline: { updated: string; tiers: Record<string, string>; milestones: Milestone[] };
+}
+
 export interface Manifest {
+  progress?: Progress;
   release_id: string;
   built_at: string;
   method_version: string;
