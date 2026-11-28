@@ -78,6 +78,23 @@ The `pmtiles` tool (go-pmtiles) is not downloaded by the pipeline: put the Windo
 <https://github.com/protomaps/go-pmtiles/releases> in `tools/pmtiles/` (or on the PATH). The files land in `apps/web/public/basemap/`.
 The build used, with each file's hash, is recorded in `data/raw/basemap-extracts.json` and in [`docs/SOURCES_LOG.md`](docs/SOURCES_LOG.md).
 
+### Deploying
+
+The site is <https://morelessdna.netlify.app> (Netlify, team `martina-simoni`). It is published **from the command line, from the built
+folder**, because the generated data and the basemaps are not in git and a build started by Netlify from the repository would not have them.
+`netlify.toml` makes every Git-triggered build exit as "nothing to build" (it shows as a cancelled build in the deploy list: that is expected).
+
+```bash
+cd apps/web && npm run build          # copies public/ (data and basemaps) into dist/
+cd ../..
+netlify login                         # once; authorise in the browser, no token is ever pasted or committed
+netlify deploy --prod --dir apps/web/dist --site <site id> --no-build
+```
+
+`netlify sites:list` shows the site id. The `dist` folder is about 573 MB; the largest file is the São Paulo basemap (107 MB), and
+Netlify serves it with HTTP Range requests (`206 Partial Content`), which PMTiles needs. The Free plan has a monthly credit allowance
+(bandwidth 20 credits per GB, 15 credits per production deploy): check <https://www.netlify.com/pricing/> before deploying often.
+
 ### Checks
 
 ```bash

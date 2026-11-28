@@ -79,3 +79,9 @@ cd apps/web && npx tsc --noEmit && npm run build && npx vitest run
 - Le celle di sola acqua si gestiscono per città (`cells_without_land` in `cities.yml`): `exclude`
   solo dove il perimetro include il mare (Singapore, Jakarta), `keep` altrove. Una regola
   uniforme cancellava invasi e fiumi (São Paulo, Rotterdam).
+- Deploy su Netlify: dalla CLI, dalla cartella `apps/web/dist` già costruita (contiene dati e basemap, che non
+  sono in git). `netlify.toml` salta le build da Git (`ignore = "exit 0"`): nella lista dei deploy compaiono come
+  annullate, ed è voluto. Il sito è `morelessdna` (id in `netlify sites:list`). Il login lo fa l'utente nel browser.
+- Cambiare branch fra uno che traccia i file generati e uno che non li traccia li sovrascrive o li cancella
+  (è successo con `main` prima dell'allineamento). Dopo un cambio di branch controllare `apps/web/public/data/releases/`
+  e, se manca `active.json`, rieseguire `python -m moreless export --release draft`.
