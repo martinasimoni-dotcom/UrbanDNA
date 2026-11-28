@@ -19,10 +19,10 @@ interface Props {
 
 export function LayerPicker({ release, cityId, activeIndicatorId, areaId }: Props) {
   const selectIndicator = useStore((state) => state.selectIndicator);
+  const cityLayers = release.manifest.layers.filter((layer) => layer.city_id === cityId);
+  const supportLayers = cityLayers.filter((layer) => layer.layer_kind === "support");
   const publishedIds = new Set(
-    release.manifest.layers
-      .filter((layer) => layer.city_id === cityId)
-      .map((layer) => layer.indicator_id),
+    cityLayers.filter((layer) => layer.layer_kind !== "support").map((layer) => layer.indicator_id),
   );
 
   return (
@@ -69,6 +69,30 @@ export function LayerPicker({ release, cityId, activeIndicatorId, areaId }: Prop
           </ul>
         </details>
       ))}
+      {supportLayers.length > 0 ? (
+        <details className="layer-picker__group" open={supportLayers.some((l) => l.indicator_id === activeIndicatorId)}>
+          <summary>
+            <span className="legend__chip" style={{ backgroundColor: "#c9d2de" }} aria-hidden="true" />
+            Support layers (not indicators)
+          </summary>
+          <ul>
+            {supportLayers.map((layer) => (
+              <li key={layer.id}>
+                <button
+                  type="button"
+                  className={layer.indicator_id === activeIndicatorId ? "layer-option layer-option--active" : "layer-option"}
+                  aria-current={layer.indicator_id === activeIndicatorId ? "true" : undefined}
+                  onClick={() => selectIndicator(layer.indicator_id)}
+                >
+                  <span className="layer-option__id">{layer.indicator_id}</span>
+                  <span className="layer-option__name">{layer.label}</span>
+                  <span className="pill pill--ok" title={layer.note}>support</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
     </nav>
   );
 }

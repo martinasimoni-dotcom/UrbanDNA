@@ -31,7 +31,7 @@ def calls(monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
 
         return run
 
-    for name in ("fetch", "basemap", "build", "export", "validate", "status"):
+    for name in ("fetch", "basemap", "build", "support", "export", "validate", "status"):
         monkeypatch.setattr(cli, f"cmd_{name}", make(name))
     return recorded
 
@@ -58,7 +58,7 @@ class TestRegenerate:
         assert names.index("basemap") > max(i for i, n in enumerate(names) if n == "fetch")
         assert names.index("basemap") < names.index("build")
         assert [c[2] for c in calls if c[0] == "build"] == config.city_ids()
-        assert names[-3:] == ["export", "validate", "status"]
+        assert names[-4:] == ["support", "export", "validate", "status"]
 
     def test_no_fetch_skips_every_download(self, calls) -> None:
         assert cli.cmd_regenerate(args(no_fetch=True)) == 0
@@ -75,6 +75,7 @@ class TestRegenerate:
         monkeypatch.setattr(cli, "cmd_fetch", fetch)
         monkeypatch.setattr(cli, "cmd_basemap", lambda a: 0)
         monkeypatch.setattr(cli, "cmd_status", lambda a: 0)
+        monkeypatch.setattr(cli, "cmd_support", lambda a: 0)
         for name in ("build", "export", "validate"):
             monkeypatch.setattr(cli, f"cmd_{name}", lambda a, n=name: recorded.append(n) or 0)
         assert cli.cmd_regenerate(args()) == 1
@@ -91,6 +92,7 @@ class TestRegenerate:
         monkeypatch.setattr(cli, "cmd_fetch", lambda a: 0)
         monkeypatch.setattr(cli, "cmd_basemap", lambda a: 0)
         monkeypatch.setattr(cli, "cmd_status", lambda a: 0)
+        monkeypatch.setattr(cli, "cmd_support", lambda a: 0)
         monkeypatch.setattr(cli, "cmd_build", build)
         exported: list[str] = []
         monkeypatch.setattr(cli, "cmd_export", lambda a: exported.append("export") or 0)
@@ -99,17 +101,19 @@ class TestRegenerate:
         assert built == ["rotterdam", "barcelona"]
         assert exported == []   # nothing is exported from a half-built set
 
-    def test_a_failed_validation_is_a_failure(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        for name in ("fetch", "basemap", "build", "export", "status"):
+    def test_a_failed_validation_is_reported_and_does_not_stop_the_release(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        for name in ("fetch", "basemap", "build", "support", "export", "status"):
             monkeypatch.setattr(cli, f"cmd_{name}", lambda a: 0)
         monkeypatch.setattr(cli, "cmd_validate", lambda a: 1)
-        assert cli.cmd_regenerate(args()) == 1
+        # The owner's rule: a failed check never blocks publication; the release stays a draft.
+        assert cli.cmd_regenerate(args()) == 0
 
     def test_builds_every_declared_indicator(self, monkeypatch: pytest.MonkeyPatch) -> None:
         seen: list[str] = []
         monkeypatch.setattr(cli, "cmd_fetch", lambda a: 0)
         monkeypatch.setattr(cli, "cmd_basemap", lambda a: 0)
         monkeypatch.setattr(cli, "cmd_status", lambda a: 0)
+        monkeypatch.setattr(cli, "cmd_support", lambda a: 0)
         monkeypatch.setattr(cli, "cmd_build", lambda a: seen.append(a.indicators) or 0)
         monkeypatch.setattr(cli, "cmd_export", lambda a: 0)
         monkeypatch.setattr(cli, "cmd_validate", lambda a: 0)

@@ -58,7 +58,11 @@ body { font-family: var(--font); font-weight: 400; letter-spacing: 0.005em; back
 .map-canvas { position: absolute; inset: 0; width: auto; height: auto; }
 .world__hint { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); margin: 0; color: var(--text-muted); font-size: 0.85rem; pointer-events: none; }
 .world__bottomleft { position: absolute; left: 1.2rem; bottom: 1.2rem; display: flex; gap: 0.5rem; z-index: 2; }
-.pin { position: relative; width: 22px; height: 22px; border: 0; background: none; padding: 0; cursor: pointer; }
+.pin { width: 22px; height: 22px; border: 0; background: none; padding: 0; cursor: pointer; }
+/* MapLibre positions a marker with `position: absolute; top: 0; left: 0` on `.maplibregl-marker`. A bare
+   `position: relative` on `.pin` would override it, and every city point would sit in the wrong place.
+   The extra class makes the intent explicit and keeps it from being overridden by rule order. */
+.maplibregl-marker.pin { position: absolute; }
 .pin__core { position: absolute; inset: 6px; border-radius: 50%; background: var(--pin); box-shadow: 0 0 10px var(--pin); }
 .pin__ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--pin); opacity: 0.5; transition: transform 0.2s, opacity 0.2s; }
 .pin:hover .pin__ring, .pin--selected .pin__ring { transform: scale(1.35); opacity: 1; }

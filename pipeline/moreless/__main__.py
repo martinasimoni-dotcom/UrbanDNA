@@ -239,6 +239,28 @@ REGENERATE_FETCHES: list[tuple[str, str | None]] = [
 ]
 
 
+def cmd_support(args: argparse.Namespace) -> int:
+    """Support layers and city-level statistics that are not indicators of the grid: GHS-POP and CBS housing."""
+    import json as _json
+
+    from .adapters import ghspop
+    from .indicators import housing_cbs, population
+
+    if not getattr(args, "no_fetch", False):
+        print(f"GHS-POP: {len(ghspop.acquire_all(progress=lambda line: print(line, file=sys.stderr, flush=True)))} tiles", file=sys.stderr)
+    for city_id in config.city_ids():
+        bundle = store.load(city_id, "landcover")
+        if bundle is None:
+            print(f"population {city_id}: no grid yet (build first)", file=sys.stderr)
+            continue
+        payload = population.compute(city_id, bundle)
+        population.save(city_id, payload)
+        print(f"population {city_id}: {payload['city_total']:,.0f} people", file=sys.stderr, flush=True)
+    housing_cbs.build()
+    print("housing (Rotterdam, CBS): H01, H05, H07", file=sys.stderr)
+    return 0
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     """Writes docs/STATUS.md from the manifest of a release."""
     from .export import status as status_module
@@ -301,9 +323,13 @@ def cmd_regenerate(args: argparse.Namespace) -> int:
         if code:
             return code
 
+    code = step("support layers (population, CBS housing)", lambda: cmd_support(args))
+    if code:
+        return code
+
     for label, run in (
         ("export", lambda: cmd_export(argparse.Namespace(release=args.release))),
-        ("validate", lambda: cmd_validate(argparse.Namespace(release=args.release))),
+        ("validate", lambda: (cmd_validate(argparse.Namespace(release=args.release)), 0)[1]),
         ("status", lambda: cmd_status(argparse.Namespace(release=args.release))),
     ):
         code = step(f"{label} --release {args.release}", run)
@@ -338,6 +364,10 @@ def build_parser() -> argparse.ArgumentParser:
     export_parser = sub.add_parser("export", help="Esportazione atomica della release")
     export_parser.add_argument("--release", default="draft")
     export_parser.set_defaults(func=cmd_export)
+
+    support_parser = sub.add_parser("support", help="Population per cell (GHS-POP) and the CBS housing of Rotterdam")
+    support_parser.add_argument("--no-fetch", action="store_true")
+    support_parser.set_defaults(func=cmd_support)
 
     status_parser = sub.add_parser("status", help="Write docs/STATUS.md from the release manifest")
     status_parser.add_argument("--release", default="draft")

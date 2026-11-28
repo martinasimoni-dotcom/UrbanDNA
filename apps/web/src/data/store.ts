@@ -237,6 +237,28 @@ export function findIndicator(
     const indicator = category.indicators.find((entry) => entry.id === indicatorId);
     if (indicator) return { category, indicator };
   }
+  // A support layer (modelled population) is not in the catalogue of indicators; it is described by its layer.
+  const layer = release.manifest?.layers?.find(
+    (entry) => entry.layer_kind === "support" && entry.indicator_id === indicatorId,
+  );
+  if (layer) {
+    return {
+      category: { id: "S", key: "support", name: "Support layer, not an indicator", color: "#c9d2de", indicators: [] },
+      indicator: {
+        id: layer.indicator_id,
+        name: layer.label ?? layer.indicator_id,
+        formula: layer.note ?? "",
+        unit: layer.unit ?? null,
+        support: layer.native_support ?? null,
+        evidence_default: "P",
+        default_missing_reason: null,
+        sources: [],
+        limits: layer.note ?? "",
+        subseries: [],
+        compute_implemented: true,
+      },
+    };
+  }
   return null;
 }
 

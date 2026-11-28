@@ -31,6 +31,7 @@ from ..paths import DOCS_DIR, RELEASES_DIR, release_dir
 from ..quality import validate as validate_module
 from . import boundaries as boundaries_module
 from . import layers as layers_module
+from ..indicators import population as population_module
 from . import limits as limits_module
 from . import progress as progress_module
 from .rules import CELL_RULES
@@ -351,12 +352,18 @@ def _write_coverage_csv(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 def write_bundle_artefacts(
-    staging: Path, bundles: list[dict[str, Any]], release_id: str
+    staging: Path,
+    bundles: list[dict[str, Any]],
+    release_id: str,
+    issues: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Griglia, dettagli per cella e descrittori di layer per ogni bundle."""
     descriptors: list[dict[str, Any]] = []
+    issues = issues if issues is not None else []
 
     for bundle in bundles:
+        if "grid" not in bundle:
+            continue  # a bundle of city-level records only (for example the CBS housing of Rotterdam)
         city_id = bundle["city_id"]
         grid = bundle["grid"]
         series = bundle["series"]
@@ -364,8 +371,12 @@ def write_bundle_artefacts(
         qa = bundle["qa"]
 
         grid_path = staging / "layers" / city_id / f"grid-{grid['size_m']}m.geojson"
+        population = population_module.load(city_id)
+        series_for_grid = dict(series)
+        if population is not None:
+            series_for_grid["POP"] = {cell: {"v": value} for cell, value in population["cells"].items()}
         grid_stats = layers_module.write_grid_geojson(
-            target=grid_path, grid=grid, series=series, gaps=gaps
+            target=grid_path, grid=grid, series=series_for_grid, gaps=gaps
         )
 
         # Drawn cells are the ones with land, the ones kept for having only water, and the gaps.
@@ -373,7 +384,7 @@ def write_bundle_artefacts(
         if grid_stats["features"] != analysed or (
             qa["cells_with_aoi"] != analysed + qa["cells_excluded_no_land"]
         ):
-            raise RuntimeError(
+            issues.append(
                 f"{city_id}: cell counts do not add up: {grid_stats['features']} drawn, "
                 f"{qa['cells_published']} with land, {qa['cells_water_only']} water only, "
                 f"{qa['cells_gap']} gap, {qa['cells_excluded_no_land']} excluded, "
@@ -393,10 +404,16 @@ def write_bundle_artefacts(
         for indicator_id in bundle["indicator_ids"]:
             indicator = config.indicator(indicator_id)
             city_record = next(
-                record
-                for record in bundle["city_records"]
-                if record["indicator_id"] == indicator_id
+                (
+                    record
+                    for record in bundle["city_records"]
+                    if record["indicator_id"] == indicator_id
+                ),
+                None,
             )
+            if city_record is None:
+                issues.append(f"{city_id}/{indicator_id}: no city record; its layer is not published")
+                continue
             values = [entry["v"] for entry in series[indicator_id].values()]
 
             # I valori per cella vengono verificati prima di essere pubblicati:
@@ -409,8 +426,9 @@ def write_bundle_artefacts(
                 coverage_threshold=qa["coverage_threshold"],
             )
             if cell_errors:
-                raise RuntimeError(
-                    f"invalid cell values, nothing published: "
+                # Published anyway: the release is labelled draft and the problem is written into it.
+                issues.append(
+                    f"{city_id}/{indicator_id}: invalid cell values: "
                     f"{cell_errors[:3]} ({len(cell_errors)} errors)"
                 )
 
@@ -458,6 +476,37 @@ def write_bundle_artefacts(
                     "unit": indicator.unit,
                     "attribution": attribution,
                     "legend": layers_module.legend_for(indicator_id, indicator.unit, values),
+                }
+            )
+
+        if population is not None:
+            cells = population["cells"]
+            descriptors.append(
+                {
+                    "id": f"{city_id}-POP-grid{grid['size_m']}",
+                    "indicator_id": "POP",
+                    "city_id": city_id,
+                    "layer_kind": "support",
+                    "label": population["label"],
+                    "note": population["note"],
+                    "kind": "geojson",
+                    "url": f"data/releases/{release_id}/layers/{city_id}/grid-{grid['size_m']}m.geojson",
+                    "value_property": "POP",
+                    "feature_id_property": "id",
+                    "features": grid_stats["features"],
+                    "published_cells": len(cells),
+                    "gap_cells": 0,
+                    "not_applicable_cells": 0,
+                    "excluded_cells": qa["cells_excluded_no_land"],
+                    "focus_bbox_wgs84": layers_module.focus_bbox_wgs84(grid, set(cells)),
+                    "native_support": f"grid_{grid['size_m']}m",
+                    "native_resolution_m": population["resolution_m"],
+                    "period": str(population["epoch"]),
+                    "unit": population["unit"],
+                    "attribution": [
+                        "GHS-POP R2023A (CC BY 4.0). Pesaresi et al. (2024), https://doi.org/10.1080/17538947.2024.2390454"
+                    ],
+                    "legend": layers_module.legend_for("POP", "people per cell", list(cells.values())),
                 }
             )
 
@@ -657,11 +706,15 @@ def build_release(release_id: str = "draft", *, activate: bool = True) -> dict[s
         shutil.rmtree(staging)
     staging.mkdir(parents=True)
 
-    descriptors = write_bundle_artefacts(staging, bundles, release_id)
+    issues: list[str] = []
+    descriptors = write_bundle_artefacts(staging, bundles, release_id, issues)
     published_boundaries = boundaries_module.write_boundaries(staging, release_id)
     manifest = build_manifest(release_id, record_list, coverage_rows, descriptors, bundles)
     manifest["counts"]["records_replaced_by_compute"] = replaced
     manifest["counts"]["boundaries"] = len(published_boundaries)
+    # Nothing stops a release from being published: a failed check is written into it and the release stays a draft.
+    manifest["draft"] = True
+    manifest["validation"] = {"passed": not issues, "problems": issues[:100]}
 
     manifest["progress"] = progress_module.build(record_list, build_sources_payload(bundles)["sources"])
     _write_json(staging / "manifest.json", manifest)

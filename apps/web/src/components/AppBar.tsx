@@ -23,6 +23,18 @@ export function AppBar({ onMethod }: Props) {
         <button type="button" className="bar__brand" onClick={() => setView("landing")}>
           The Moreless City
         </button>
+        {release?.manifest.draft ? (
+          <span
+            className="bar__draft"
+            title={
+              release.manifest.validation?.passed === false
+                ? `Draft. ${release.manifest.validation.problems.length} automatic check(s) failed and the release was published anyway: ${release.manifest.validation.problems.slice(0, 3).join(" | ")}`
+                : "Draft: the data are not final and are published as they stand. No automatic check failed."
+            }
+          >
+            Draft
+          </span>
+        ) : null}
         {view === "city" && city ? (
           <>
             <span className="bar__sep" aria-hidden="true" />

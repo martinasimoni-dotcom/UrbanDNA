@@ -31,10 +31,12 @@ from pyproj import Transformer
 RAMPS: dict[str, list[str]] = {
     "vegetation": ["#0f2e1c", "#17572f", "#23913f", "#46c855", "#92e854", "#d9ff5e"],
     "water": ["#11385c", "#0f5a96", "#1678c2", "#2eaef0", "#6fdcff", "#c2f6ff"],
+    "population": ["#1c0f16", "#4a1a30", "#8a2b4c", "#d1475c", "#ff8c4a", "#ffd56b"],
     "fragmentation": ["#2a1850", "#47267f", "#6e38b8", "#a255f0", "#dc8dff", "#f7cdff"],
 }
 
 RAMP_BY_INDICATOR: dict[str, str] = {
+    "POP": "population",
     "G01": "vegetation",
     "G02": "vegetation",
     "G03": "water",
