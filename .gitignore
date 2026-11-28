@@ -30,3 +30,4 @@ docs/coverage.csv
 tools/
 *.pmtiles
 apps/web/public/basemap/
+shots/

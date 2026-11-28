@@ -178,3 +178,18 @@ body { font-family: var(--font); font-weight: 400; letter-spacing: 0.005em; back
   .city--dna .boundary-key { display: none; }
   .city--dna .city__bottomleft .legend { padding: 0.45rem 0.6rem; }
 }
+
+/* Phone: the bar may wrap (brand, Draft label and links no longer collide), and the map credits sit above
+   the host's own corner badge instead of under it. */
+@media (max-width: 760px) {
+  .bar { flex-wrap: wrap; row-gap: 0.15rem; }
+  .bar__draft { margin-left: 0.4rem; font-size: 0.6rem; padding: 0.05rem 0.4rem; }
+  .maplibregl-ctrl-bottom-right { bottom: 3.6rem; }
+}
+
+/* Phone: the legend sits above the credits, and with the DNA panel open the legend steps aside
+   (it is one tap away: close the panel) so the credits stay readable. */
+@media (max-width: 760px) {
+  .city__bottomleft { bottom: 8.6rem; }
+  .city--dna .city__bottomleft { display: none; }
+}

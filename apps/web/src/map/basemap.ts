@@ -64,6 +64,11 @@ export const CITY_BASEMAP_ATTRIBUTION =
   '<a href="https://protomaps.com" target="_blank" rel="noreferrer noopener">Protomaps</a> © <a href="https://openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap</a>';
 
 /** One PMTiles file per city, served from the app's own static folder: it works offline. */
+export function cityContextUrl(cityId: string): string {
+  const root = new URL(import.meta.env.BASE_URL, window.location.origin);
+  return `pmtiles://${new URL(`basemap/${cityId}-context.pmtiles`, root).href}`;
+}
+
 export function cityBasemapUrl(cityId: string): string {
   const root = new URL(import.meta.env.BASE_URL, window.location.origin);
   return `pmtiles://${new URL(`basemap/${cityId}.pmtiles`, root).href}`;
@@ -157,7 +162,19 @@ function protomapsStyle(name: string, url: string): StyleSpecification {
  * server, which would break the offline demo, and the data layers carry the information.
  */
 export function cityStyle(cityId: string): StyleSpecification {
-  return protomapsStyle(`Moreless - ${cityId} basemap`, cityBasemapUrl(cityId));
+  // Two files of the same basemap: a wide square at zoom 0-12 under the detailed city file (zoom 0-15), so the
+  // window never shows a bare edge where the detailed file ends. Same flavour, same colours: no seam.
+  const context = basemapLayers("context").map((layer) => ({ ...layer, id: `ctx-${layer.id}` }) as LayerSpecification);
+  const detail = basemapLayers("protomaps").filter((layer: LayerSpecification) => layer.type !== "background");
+  return {
+    version: 8,
+    name: `Moreless - ${cityId} basemap`,
+    sources: {
+      context: { type: "vector", url: cityContextUrl(cityId), attribution: CITY_BASEMAP_ATTRIBUTION },
+      protomaps: { type: "vector", url: cityBasemapUrl(cityId) },
+    },
+    layers: [...context, ...detail],
+  };
 }
 
 /** The world at zoom 0 to 6 (about 45 MB), for the world view. No city names: the pins carry them. */

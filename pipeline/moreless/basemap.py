@@ -31,6 +31,9 @@ BUILD_VERSION = "4.15.2"
 MAXZOOM = 15
 WORLD_MAXZOOM = 6
 WORLD_FILE = "world.pmtiles"
+CONTEXT_MAXZOOM = 12
+CONTEXT_FACTOR = 1.3
+CONTEXT_PAD_DEG = 0.06
 MARGIN_DEG = 0.03
 OUTPUT_DIR = WEB_PUBLIC / "basemap"
 REPORT = DATA_RAW / "basemap-extracts.json"
@@ -65,6 +68,26 @@ def output_path(city_id: str) -> Path:
     return OUTPUT_DIR / f"{city_id}.pmtiles"
 
 
+def context_path(city_id: str) -> Path:
+    return OUTPUT_DIR / f"{city_id}-context.pmtiles"
+
+
+def context_bbox(city_id: str) -> tuple[float, float, float, float]:
+    """A square around the city, large enough that any window of the map shows basemap, never a bare edge.
+
+    The detailed city file is cut tight (zoom 15, the perimeter plus a margin). Around it the map used to show a
+    flat background wherever the window was taller or wider than the city. This square, cut only to zoom 12,
+    fills that ground cheaply: about 80 MB for all eleven cities.
+    """
+    aoi = aoi_module.load(city_id)
+    if aoi is None:
+        raise GapError(SOURCE_ID, "not_sourced", f"no perimeter for {city_id}: the box comes from it")
+    west, south, east, north = aoi.bbox_wgs84
+    side = max(east - west, north - south) * CONTEXT_FACTOR + CONTEXT_PAD_DEG
+    cx, cy = (west + east) / 2, (south + north) / 2
+    return (cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2)
+
+
 def extract_city(city_id: str) -> dict[str, Any]:
     """Cuts one city. A file already there is kept: the cache is immutable, and the build is pinned."""
     target = output_path(city_id)
@@ -85,6 +108,32 @@ def extract_city(city_id: str) -> dict[str, Any]:
             raise GapError(SOURCE_ID, "download_failed", f"{city_id}: pmtiles extract failed: {result.stderr[-300:]}")
     return {
         "city": city_id,
+        "bbox": box,
+        "bytes": target.stat().st_size,
+        "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+        "from_cache": from_cache,
+        "seconds": round(time.time() - started),
+    }
+
+
+def extract_context(city_id: str) -> dict[str, Any]:
+    target = context_path(city_id)
+    box = ",".join(f"{value:.3f}" for value in context_bbox(city_id))
+    started = time.time()
+    from_cache = target.exists() and target.stat().st_size > 0
+    if not from_cache:
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        result = subprocess.run(
+            [str(binary()), "extract", BUILD_URL, str(target), f"--bbox={box}", f"--maxzoom={CONTEXT_MAXZOOM}", "--quiet"],
+            capture_output=True,
+            text=True,
+            timeout=1800,
+        )
+        if result.returncode != 0 or not target.exists():
+            target.unlink(missing_ok=True)
+            raise GapError(SOURCE_ID, "download_failed", f"{city_id} context: pmtiles extract failed: {result.stderr[-300:]}")
+    return {
+        "city": f"{city_id}-context",
         "bbox": box,
         "bytes": target.stat().st_size,
         "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
@@ -126,6 +175,10 @@ def extract_all(progress: Any = None) -> list[dict[str, Any]]:
         done.append(entry)
         if progress:
             progress(f"{city_id:10s} {entry['bytes']:>12,d} B  {'cache' if entry['from_cache'] else 'cut'}  {entry['sha256'][:12]}")
+        context = extract_context(city_id)
+        done.append(context)
+        if progress:
+            progress(f"{city_id + '-ctx':10s} {context['bytes']:>12,d} B  {'cache' if context['from_cache'] else 'cut'}  {context['sha256'][:12]}")
     world = extract_world()
     done.append(world)
     if progress:

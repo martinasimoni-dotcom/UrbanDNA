@@ -277,6 +277,7 @@ goes to the 250 m cell that holds its centre, and only if the centre is inside t
 - **Build:** https://build.protomaps.com/20261127.pmtiles — 139,845,132,696 bytes, version 4.15.2, uploaded 2026-11-27T09:04:43Z (from https://build-metadata.protomaps.dev/builds.json, read from the builds page's own script). Only the byte ranges of the eleven boxes were transferred; the build itself was not downloaded.
 - **Licence and credit:** the docs say the basemap is "distributed as an Open Database License Produced Work (OpenStreetMap attribution required)"; the project is "released under the BSD and ODbL licenses" (https://docs.protomaps.com/basemaps/downloads, https://docs.protomaps.com/). Credit shown on the city map: "Protomaps © OpenStreetMap".
 - **Tool:** go-pmtiles v1.31.2, Windows x86_64 zip, 17,842,310 bytes, SHA-256 `a658baa4d7e55020aef6ca17bd9ff9faa1582671266b36f58c52db0ac8e785a1`, from https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Windows_x86_64.zip (kept in `tools/`, not in git).
+- **Context files (2026-11-28):** one more file per city, `<city>-context.pmtiles`, cut from the same build with a square box around the city (side = 1.3 x the larger side of the perimeter plus 0.06 degrees) to zoom 12 only. Total 80,654,890 bytes (80.7 MB). The city map lays the detailed file (zoom 15) over it, so the window never shows a bare edge where the detailed file ends. Hashes are in `data/raw/basemap-extracts.json`.
 - **Files** (`apps/web/public/basemap/`, not in git; rebuilt by `python -m moreless basemap`). Total 481,077,397 bytes (481.1 MB):
 
 | City | Box (W,S,E,N) | Bytes | SHA-256 |
@@ -356,3 +357,4 @@ They are generated from the data, so the numbers below are the ones computed on 
 - 2026-11-26 — GHS-POP R2023A epoch 2020, 100 m: nine tiles, 329,421,882 bytes, downloaded after the owner saw the exact URLs and sizes; population per cell computed for the eleven cities (not yet in the release).
 - 2026-11-27 — City basemaps: eleven PMTiles files (481,077,397 bytes) cut from Protomaps build 20261127; tool go-pmtiles v1.31.2 installed in `tools/`.
 - 2026-11-27 — World basemap (zoom 0–6, 45 MB) cut from Protomaps build 20261127; two Landsat scenes probed with small window reads (Singapore, Jakarta), nothing stored.
+- 2026-11-28 — Basemap context files (eleven, 80.7 MB, zoom 0-12) cut from Protomaps build 20261127.
