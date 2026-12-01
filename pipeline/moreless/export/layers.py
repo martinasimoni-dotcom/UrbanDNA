@@ -31,15 +31,24 @@ from pyproj import Transformer
 RAMPS: dict[str, list[str]] = {
     "vegetation": ["#0f2e1c", "#17572f", "#23913f", "#46c855", "#92e854", "#d9ff5e"],
     "water": ["#11385c", "#0f5a96", "#1678c2", "#2eaef0", "#6fdcff", "#c2f6ff"],
+    "walk": ["#0f1806", "#26400d", "#467515", "#74ad22", "#a8dc46", "#e3ff8f"],
+    "transit": ["#06101f", "#0c2850", "#134a8f", "#1f78d1", "#5aaaff", "#bfe0ff"],
+    "access": ["#120a1f", "#2c1652", "#4f2894", "#7e45d6", "#b78cff", "#e7d6ff"],
+    "heat": ["#1c0a05", "#4d1408", "#8f220b", "#d1400f", "#ff7a1a", "#ffd166"],
     "morphology": ["#1f0d1c", "#4a1640", "#82206e", "#c22f9c", "#f070d0", "#ffc2f0"],
     "builtup": ["#1a1408", "#4a3510", "#8a5c16", "#c98a24", "#f2b84b", "#ffe39a"],
     "population": ["#1c0f16", "#4a1a30", "#8a2b4c", "#d1475c", "#ff8c4a", "#ffd56b"],
     "fragmentation": ["#2a1850", "#47267f", "#6e38b8", "#a255f0", "#dc8dff", "#f7cdff"],
 }
 
+# Fallback by the first letter of the indicator id (its dimension), then a neutral access ramp.
+RAMP_BY_DIMENSION: dict[str, str] = {"W": "walk", "T": "transit", "A": "access", "R": "access", "M": "morphology", "C": "heat", "S": "access"}
+
 RAMP_BY_INDICATOR: dict[str, str] = {
     "POP": "population",
     "M03": "morphology",
+    "C01": "heat",
+    "C02": "heat",
     "M04": "morphology",
     "M02S": "morphology",
     "G07P": "builtup",
@@ -72,7 +81,7 @@ def legend_for(indicator_id: str, unit: str | None, values: list[float]) -> dict
     dati di questa release e cambierebbero con un'altra popolazione di
     riferimento.
     """
-    ramp = RAMPS[RAMP_BY_INDICATOR[indicator_id]]
+    ramp = RAMPS[RAMP_BY_INDICATOR.get(indicator_id, RAMP_BY_DIMENSION.get(indicator_id[:1], "access"))]
     if unit == "%":
         breaks = PERCENT_BREAKS
         basis = "fixed_percent_breaks"

@@ -83,6 +83,7 @@ sources:
     auth_required: true
     license: "Use without restrictions declared on the page; citation required"
     license_status: V
+    attribution_text: "Landsat Collection 2 Level-2 courtesy of the U.S. Geological Survey (via Microsoft Planetary Computer)"
     native_resolution_m: 30
     notes: >
       Scene and date are part of the data. Use the thermal band of the product
@@ -195,8 +196,9 @@ sources:
     verification_status: I
     access_error: timeout
     auth_required: null
-    license: "To be checked"
-    license_status: N
+    license: "Copernicus DEM licence (ESA, issue 21/02/2025): public, non-commercial display of altered products with the credit"
+    license_status: V
+    attribution_text: "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
     notes: >
       Product and access conditions to be checked. A DSM includes objects above
       the ground: it is not a survey of kerbs nor a certification of walkability.

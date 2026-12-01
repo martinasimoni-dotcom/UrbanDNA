@@ -74,10 +74,10 @@ class TestAttributionTexts:
         assert "CBS" in texts[0] and "ESA" in texts[1]
 
     def test_a_source_without_a_credit_line_stops_the_release(self) -> None:
-        # Landsat has no attribution_text in the registry yet: publishing it must fail.
-        assert not (config.source("src-G03-landsat-st").get("attribution_text") or "").strip()
+        # ERA5-Land has no attribution_text in the registry yet: publishing it must fail.
+        assert not (config.source("src-G06-era5-land").get("attribution_text") or "").strip()
         with pytest.raises(ValueError, match="attribution_text missing"):
-            boundaries.attribution_texts(["src-G03-landsat-st"])
+            boundaries.attribution_texts(["src-G06-era5-land"])
 
     def test_every_source_already_published_has_a_credit_line(self) -> None:
         for source_id in ("src-G02-worldcover", "src-L17-cbs-wijkbuurtkaart-2024"):
