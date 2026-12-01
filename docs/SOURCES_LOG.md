@@ -402,6 +402,28 @@ goes to the 250 m cell that holds its centre, and only if the centre is inside t
 | rotterdam | `3.9661, 51.8378, 4.6012, 52.0058` | 94,446,842 | `4a4309c81111d920d9948c5e4cd9f09204f1eb87bca58c30b4179d9d2a6a5b95` |
 | barcelona | `2.0541, 41.3161, 2.2276, 41.4682` | 29,701,734 | `05bc27deea1dfa1c509144f70e089938041abe9f20a146c14019cb5796cc7a7b` |
 
+
+### 3.8 OpenStreetMap regional extracts from Geofabrik (downloaded 2026-12-01)
+
+- **Source:** the region page of each city on https://download.geofabrik.de/ (the `-latest.osm.pbf` link and its `.md5` read from the page). Each file checked against Geofabrik's published MD5.
+- **Licence:** ODbL 1.0 ("Data processed by Geofabrik GmbH and created by OpenStreetMap Contributors"; "License: ODbL 1.0"). Credit shown: © OpenStreetMap contributors. Pre-approved by the owner on 2026-12-01.
+- **Used for:** W01, W02, W03, W06 (with the DEM), W07 (city), M05, G04, G05, T01, T06, A01–A07, R01, R02, R05, R06, S05, W04, W05. Read with pyosmium; only ways and nodes inside each perimeter's box are used.
+- **Total:** 3,686,616,494 bytes (3.69 GB), 11 files.
+
+| City | URL | Bytes | SHA-256 | MD5 checked | Server date |
+|---|---|---|---|---|---|
+| barcelona | https://download.geofabrik.de/europe/spain/cataluna/cataluna-latest.osm.pbf | 275,052,838 | `94038dc13e1f1d7a6c4f3677be0b2e8fe170a29c644cd5c2a8b675a5bf44c6af` | yes | Tue, 01 Dec 2026 01:12:16 GMT |
+| bogota | https://download.geofabrik.de/south-america/colombia/colombia-latest.osm.pbf | 335,377,799 | `98a7dc993cafad4647464dbde5ee89aae05c043b400e5c9c8f0a820eafb22325` | yes | Tue, 01 Dec 2026 00:05:49 GMT |
+| jakarta | https://download.geofabrik.de/asia/indonesia/java/java-latest.osm.pbf | 899,848,132 | `8113d199e4e96ed9d2be1daf57a95c86480802e343eb758b4def3d751457e1a2` | yes | Tue, 01 Dec 2026 00:30:42 GMT |
+| krakow | https://download.geofabrik.de/europe/poland/malopolskie/malopolskie-latest.osm.pbf | 204,282,861 | `802b1f75282633922d7c400a931487d948d8d2be50f17d3f152a12a335b1678c` | yes | Tue, 01 Dec 2026 01:06:59 GMT |
+| nairobi | https://download.geofabrik.de/africa/kenya/kenya-latest.osm.pbf | 352,888,420 | `5ef3d9c8182287840ad72300b89fe5f01ee4509943d6b4a13928102fe7b4f426` | yes | Mon, 30 Nov 2026 23:55:01 GMT |
+| rotterdam | https://download.geofabrik.de/europe/netherlands/zuid-holland/zuid-holland-latest.osm.pbf | 213,222,478 | `d42b7edf1964a3bbaf659bb599bf780544686981487d9c5b612c0689685d07aa` | yes | Tue, 01 Dec 2026 01:11:23 GMT |
+| sao-paulo | https://download.geofabrik.de/south-america/brazil/sudeste/sudeste-latest.osm.pbf | 864,657,074 | `6b35ef98355d58189f00ac51c4189d370b755bb35eb7980ccd00128337354c83` | yes | Tue, 01 Dec 2026 00:06:42 GMT |
+| singapore | https://download.geofabrik.de/asia/malaysia-singapore-brunei/malaysia-singapore-brunei-latest.osm.pbf | 254,074,601 | `6d4885dd6b89462b55ce56f518a78c0665f0b9e8c9621e31f2ad25916e7f2fcf` | yes | Mon, 30 Nov 2026 23:59:20 GMT |
+| skopje | https://download.geofabrik.de/europe/macedonia/macedonia-latest.osm.pbf | 29,992,734 | `408268ca20d0e1ade344ef72fe1e237a13bf6889f679df1f82a25a875e4245ab` | yes | Tue, 01 Dec 2026 00:08:43 GMT |
+| tirana | https://download.geofabrik.de/europe/albania/albania-latest.osm.pbf | 54,668,711 | `d62364024944f416f5183ff5a2b66e0417597f12687a02255e2bf84b61bce846` | yes | Tue, 01 Dec 2026 00:51:01 GMT |
+| zagreb | https://download.geofabrik.de/europe/croatia/croatia-latest.osm.pbf | 202,550,846 | `8b614a569cbd78f2d147ef52d499e7bc369853127fbb889163a9a8096bd287a7` | yes | Tue, 01 Dec 2026 00:57:24 GMT |
+
 ---
 
 ## 4. Known limits
@@ -459,3 +481,4 @@ They are generated from the data, so the numbers below are the ones computed on 
 - 2026-12-01 — Landsat C2 L2 surface temperature: 128 scenes read by window for 11 cities; C01, C02, C04 published.
 - 2026-12-01 — Copernicus DEM GLO-30: 739,997,513 bytes; licence read in full and recorded.
 - 2026-12-01 — Overture buildings 2026-11-18.0 for Rotterdam and Barcelona; M01, M06, M07 for these two cities.
+- 2026-12-01 — OpenStreetMap extracts (Geofabrik) for 11 cities, 3,686,616,494 bytes; networks and amenities computed.
