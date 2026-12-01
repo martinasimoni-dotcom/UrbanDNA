@@ -354,6 +354,54 @@ goes to the 250 m cell that holds its centre, and only if the centre is inside t
 - **nairobi** (8 scenes, 2024-12-07 to 2026-02-12; reference LST 36.02 °C; P90 39.14 °C): `LC09_L2SP_168061_20250108_02_T1`, `LC09_L2SP_168061_20260212_02_T1`, `LC09_L2SP_168061_20241207_02_T1`, `LC09_L2SP_168061_20250209_02_T1`, `LC09_L2SP_168061_20260111_02_T1`, `LC08_L2SP_168061_20260103_02_T1`, `LC08_L2SP_168061_20250305_02_T1`, `LC08_L2SP_168061_20250116_02_T1`
 - **jakarta** (14 scenes, 2023-07-12 to 2025-08-26; reference LST 41.58 °C; P90 45.67 °C): `LC09_L2SP_122064_20240831_02_T1`, `LC09_L2SP_122064_20240730_02_T1`, `LC08_L2SP_122064_20250826_02_T1`, `LC08_L2SP_122064_20230906_02_T1`, `LC09_L2SP_122064_20230712_02_T1`, `LC08_L2SP_122064_20230805_02_T1`, `LC08_L2SP_122064_20230922_02_T1`, `LC08_L2SP_122064_20230821_02_T1`, `LC08_L2SP_122065_20230906_02_T1`, `LC08_L2SP_122065_20230720_02_T1`, `LC08_L2SP_122065_20230922_02_T1`, `LC08_L2SP_122065_20240722_02_T1`, `LC09_L2SP_122065_20240815_02_T1`, `LC08_L2SP_122065_20230821_02_T1`
 
+
+### 3.6 Copernicus DEM GLO-30, public instance (downloaded 2026-12-01)
+
+- **Source:** AWS Open Data bucket `copernicus-dem-30m` (https://registry.opendata.aws/copernicus-dem/), keys from the bucket listing, each file checked against the listing's size and MD5 ETag. Pre-approved by the owner on 2026-12-01.
+- **Licence, read in full:** "Copernicus Contributing Mission Data Access Licence" with the annexed "Licence for the use of Copernicus DEM instances COP-DEM-GLO-30-R and COP-DEM-EEA-10-R" (ESA, issue date 21/02/2025), https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf, linked from https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM. Article 3.5.1.6 allows publishing altered products "in printed or digital media and internet websites in 2D or 3D, also as part of web-mapping, for the purpose of ... research reporting or any other kind of public non-commercial information or services ... with the display of the following credit". The Data Space page states for the public GLO-30: "available worldwide with a free license"; notice for modified data: "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved". **Use is non-commercial**: the thesis app qualifies; a commercial reuse would not.
+- **The model is a surface model** (buildings and trees included): W06 is noisy and flagged.
+- **Total:** 739,997,513 bytes (740.0 MB), 23 tiles; 2 tiles over open sea are not published by the bucket. More than the 524.5 MB estimated earlier: the estimate counted one tile per city, the perimeters touch more.
+
+| Tile | Bytes | SHA-256 | URL |
+|---|---|---|---|
+| Copernicus_DSM_COG_10_N51_00_E003_00_DEM | 17,445,980 | `69c5cdedec45ae2ac7c2f13f4f12e3a9f2a0f604899f66fc89da44b910274fb9` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N51_00_E003_00_DEM/Copernicus_DSM_COG_10_N51_00_E003_00_DEM.tif |
+| Copernicus_DSM_COG_10_N51_00_E004_00_DEM | 34,273,340 | `69bbfc6613a8dc5a85eae139f1476ec2507228d38d7ca718c61a1de3d129cbd8` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N51_00_E004_00_DEM/Copernicus_DSM_COG_10_N51_00_E004_00_DEM.tif |
+| Copernicus_DSM_COG_10_N52_00_E003_00_DEM | — | — | absent from the bucket listing (sea) |
+| Copernicus_DSM_COG_10_N52_00_E004_00_DEM | 17,037,271 | `edb307664fd717ca1805e77e8e16ad3267f1992f2614b2d0127193dfdf6851f1` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_E004_00_DEM/Copernicus_DSM_COG_10_N52_00_E004_00_DEM.tif |
+| Copernicus_DSM_COG_10_N41_00_E002_00_DEM | 22,233,652 | `1e32cf23530c6d820dc1e0dafbb15bdf7ae7058271f7a39f0fe375842a5609c3` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E002_00_DEM/Copernicus_DSM_COG_10_N41_00_E002_00_DEM.tif |
+| Copernicus_DSM_COG_10_N49_00_E019_00_DEM | 42,275,885 | `5447343ad28e0cbd87ebe60c4edcd560f0c1dec3b8496c090dbcf5bcc716c690` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N49_00_E019_00_DEM/Copernicus_DSM_COG_10_N49_00_E019_00_DEM.tif |
+| Copernicus_DSM_COG_10_N49_00_E020_00_DEM | 42,876,432 | `97b3cab2fba6af094b0ee8a15a2d978ae8c7ad1a89004049cdb282f9897656de` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N49_00_E020_00_DEM/Copernicus_DSM_COG_10_N49_00_E020_00_DEM.tif |
+| Copernicus_DSM_COG_10_N50_00_E019_00_DEM | 29,085,111 | `1c5d9c9ebf4a5048a4ce6291ff1c1c13c8e20d2f638f5fd0b3d573d25225f879` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E019_00_DEM/Copernicus_DSM_COG_10_N50_00_E019_00_DEM.tif |
+| Copernicus_DSM_COG_10_N50_00_E020_00_DEM | 29,213,209 | `0f4ea07e394ac7e5ae595b9ff2b344f813621b211fdd5c31239cf415900ac532` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E020_00_DEM/Copernicus_DSM_COG_10_N50_00_E020_00_DEM.tif |
+| Copernicus_DSM_COG_10_S25_00_W047_00_DEM | 4,813,491 | `45e0292a615a5f4024de1963092fbfb4bc46da2ee60650b1b8747d78bbe8a4a9` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S25_00_W047_00_DEM/Copernicus_DSM_COG_10_S25_00_W047_00_DEM.tif |
+| Copernicus_DSM_COG_10_S24_00_W047_00_DEM | 42,276,212 | `cc3b187c19e797e3068dd6d68e962ba961f021a243513964b84659056b5cfe29` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S24_00_W047_00_DEM/Copernicus_DSM_COG_10_S24_00_W047_00_DEM.tif |
+| Copernicus_DSM_COG_10_N01_00_E103_00_DEM | 31,871,871 | `fe2cf9dbc8a06ac328fb6d3d11a3764adac203e91adfae6cb066e07390480417` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N01_00_E103_00_DEM/Copernicus_DSM_COG_10_N01_00_E103_00_DEM.tif |
+| Copernicus_DSM_COG_10_N01_00_E104_00_DEM | 12,044,289 | `b33db33b7610096f6eff53d3662513ff12e71837d86682490ca094de189b3d08` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N01_00_E104_00_DEM/Copernicus_DSM_COG_10_N01_00_E104_00_DEM.tif |
+| Copernicus_DSM_COG_10_N41_00_E019_00_DEM | 26,914,417 | `51faf559c4de2ded1a6d9a5e98b24b8e708bdcc6d91fe4815e552ef7569b6270` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E019_00_DEM/Copernicus_DSM_COG_10_N41_00_E019_00_DEM.tif |
+| Copernicus_DSM_COG_10_N41_00_E020_00_DEM | 42,107,694 | `13c80382a49fdefc20c57e64590d2e41c4b4a033ae0d540586c107dc3a2f2ec6` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E020_00_DEM/Copernicus_DSM_COG_10_N41_00_E020_00_DEM.tif |
+| Copernicus_DSM_COG_10_N41_00_E021_00_DEM | 42,682,670 | `1e63efb6a04244d85c05ee4a4ebcd3c1cbf237ee0d924bc64464b0c19d68fb86` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E021_00_DEM/Copernicus_DSM_COG_10_N41_00_E021_00_DEM.tif |
+| Copernicus_DSM_COG_10_N42_00_E021_00_DEM | 42,891,674 | `9be204057e6d8632c5199f214b0177de1534ff12fb1b94457cae5e7a9e98eeaa` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E021_00_DEM/Copernicus_DSM_COG_10_N42_00_E021_00_DEM.tif |
+| Copernicus_DSM_COG_10_N45_00_E015_00_DEM | 46,066,681 | `7cb00ff0bf52fa96177147f4a5110fd11a3e9f90c49b26e19b2c5cfa1be6d3da` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E015_00_DEM/Copernicus_DSM_COG_10_N45_00_E015_00_DEM.tif |
+| Copernicus_DSM_COG_10_N45_00_E016_00_DEM | 46,435,418 | `f3fc3d32ef735e7414f01dcb5f5af78240fe0f0620f6a7082ee1ab9979d7924e` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E016_00_DEM/Copernicus_DSM_COG_10_N45_00_E016_00_DEM.tif |
+| Copernicus_DSM_COG_10_N04_00_W075_00_DEM | 42,787,983 | `01434300ecd2be4a226fb863b9a88df15e01e42c07ba02bf8aed2125049d1da8` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N04_00_W075_00_DEM/Copernicus_DSM_COG_10_N04_00_W075_00_DEM.tif |
+| Copernicus_DSM_COG_10_S02_00_E036_00_DEM | 38,977,060 | `e7984d6826564293fff54b518250b9e3f8b0fd68b119d618ae6f66a515d145ed` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S02_00_E036_00_DEM/Copernicus_DSM_COG_10_S02_00_E036_00_DEM.tif |
+| Copernicus_DSM_COG_10_S02_00_E037_00_DEM | 39,043,864 | `4d65f18cdbe9b3f74b8f4400abbd3072b1984ac375c3472c9da74039f948ef53` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S02_00_E037_00_DEM/Copernicus_DSM_COG_10_S02_00_E037_00_DEM.tif |
+| Copernicus_DSM_COG_10_S07_00_E106_00_DEM | 45,527,867 | `4ef7f2d546047858ca149c5888c3217de61d7610edb2acbbf7e35f44697be82a` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S07_00_E106_00_DEM/Copernicus_DSM_COG_10_S07_00_E106_00_DEM.tif |
+| Copernicus_DSM_COG_10_S06_00_E106_00_DEM | 1,115,442 | `ebf06910cdca6b235e805028d4008e4b28df4db459e18cd91029fd20c10287fb` | https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S06_00_E106_00_DEM/Copernicus_DSM_COG_10_S06_00_E106_00_DEM.tif |
+| Copernicus_DSM_COG_10_S05_00_E106_00_DEM | — | — | absent from the bucket listing (sea) |
+
+
+### 3.7 Overture Maps buildings, release 2026-11-18.0 (Rotterdam and Barcelona only, downloaded 2026-12-01)
+
+- **Source:** `s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/`, read with the official `overturemaps` CLI (`download --bbox ... -t building -r 2026-11-18.0 -f geoparquet`), which transfers only the row groups inside the box. Release pinned; Overture keeps releases for 60 days.
+- **Licence:** "the buildings theme is published under the ODbL license" (https://docs.overturemaps.org/guides/buildings/); attribution "© OpenStreetMap contributors, Overture Maps Foundation". Pre-approved by the owner on 2026-12-01 for these two cities only.
+- **Used for:** M01, M06, M07 (Proxy). Heights are present for about 13% of Rotterdam's buildings, so M07 uses area classes only.
+
+| City | Box (W,S,E,N) | Bytes | SHA-256 |
+|---|---|---|---|
+| rotterdam | `3.9661, 51.8378, 4.6012, 52.0058` | 94,446,842 | `4a4309c81111d920d9948c5e4cd9f09204f1eb87bca58c30b4179d9d2a6a5b95` |
+| barcelona | `2.0541, 41.3161, 2.2276, 41.4682` | 29,701,734 | `05bc27deea1dfa1c509144f70e089938041abe9f20a146c14019cb5796cc7a7b` |
+
 ---
 
 ## 4. Known limits
@@ -409,3 +457,5 @@ They are generated from the data, so the numbers below are the ones computed on 
 - 2026-11-28 — Basemap context files (eleven, 80.7 MB, zoom 0-12) cut from Protomaps build 20261127.
 - 2026-12-01 — GHS-BUILT-S and -V R2023A E2020 100 m: 18 tiles, 314,996,423 bytes; M03 and M04 published for 11 cities.
 - 2026-12-01 — Landsat C2 L2 surface temperature: 128 scenes read by window for 11 cities; C01, C02, C04 published.
+- 2026-12-01 — Copernicus DEM GLO-30: 739,997,513 bytes; licence read in full and recorded.
+- 2026-12-01 — Overture buildings 2026-11-18.0 for Rotterdam and Barcelona; M01, M06, M07 for these two cities.

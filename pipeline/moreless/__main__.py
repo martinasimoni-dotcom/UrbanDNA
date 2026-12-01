@@ -264,6 +264,16 @@ def cmd_support(args: argparse.Namespace) -> int:
     if not getattr(args, "no_fetch", False):
         ghsbuilt.acquire_all(progress=lambda line: print(line, file=sys.stderr, flush=True))
     print(f"GHS-BUILT (M03, M04 and two support layers): {', '.join(built.build_all())}", file=sys.stderr)
+    from .adapters import copdem, geofabrik
+    from .indicators import landsat, network
+
+    log = lambda line: print(line, file=sys.stderr, flush=True)  # noqa: E731
+    if not getattr(args, "no_fetch", False):
+        copdem.acquire_all(progress=log)
+        for city_id in config.city_ids():
+            geofabrik.acquire(city_id, progress=log)
+    print(f"OSM networks and amenities: {', '.join(network.build_all())}", file=sys.stderr)
+    print(f"Landsat surface temperature: {', '.join(landsat.build_all(progress=log))}", file=sys.stderr)
     return 0
 
 

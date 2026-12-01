@@ -103,8 +103,9 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: false
-    license: "Per theme and source: to be kept separately, not a single licence for all of Overture"
-    license_status: N
+    license: "Buildings theme: ODbL (other themes have their own licences)"
+    license_status: V
+    attribution_text: "© OpenStreetMap contributors, Overture Maps Foundation (buildings theme, ODbL)"
     format: GeoParquet
     notes: >
       Extract by bounding box, then filter to the true AOI. Freeze release and
