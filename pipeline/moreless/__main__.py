@@ -258,6 +258,12 @@ def cmd_support(args: argparse.Namespace) -> int:
         print(f"population {city_id}: {payload['city_total']:,.0f} people", file=sys.stderr, flush=True)
     housing_cbs.build()
     print("housing (Rotterdam, CBS): H01, H05, H07", file=sys.stderr)
+    from .adapters import ghsbuilt
+    from .indicators import built
+
+    if not getattr(args, "no_fetch", False):
+        ghsbuilt.acquire_all(progress=lambda line: print(line, file=sys.stderr, flush=True))
+    print(f"GHS-BUILT (M03, M04 and two support layers): {', '.join(built.build_all())}", file=sys.stderr)
     return 0
 
 

@@ -252,7 +252,27 @@ def load_computed_bundles() -> list[dict[str, Any]]:
             continue
         payload["_bundle"] = bundle
         bundles.append(payload)
-    return bundles
+    return merge_bundles(bundles)
+
+
+def merge_bundles(bundles: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A bundle with `merge_into` adds its series to another bundle of the same city, so that one grid file
+    carries every layer of the city. Its city records, lineage and support layers go along with it."""
+    by_key = {(b["city_id"], b["_bundle"]): b for b in bundles}
+    kept: list[dict[str, Any]] = []
+    for bundle in bundles:
+        target_name = bundle.get("merge_into")
+        target = by_key.get((bundle["city_id"], target_name)) if target_name else None
+        if target is None:
+            kept.append(bundle)
+            continue
+        target["indicator_ids"] = list(target["indicator_ids"]) + [i for i in bundle["indicator_ids"] if i not in target["indicator_ids"]]
+        target["city_records"] = list(target["city_records"]) + list(bundle["city_records"])
+        target["series"] = {**target["series"], **bundle["series"]}
+        target["gaps"] = {**target["gaps"], **bundle["gaps"]}
+        target["lineage"] = list(target.get("lineage", [])) + list(bundle.get("lineage", []))
+        target["support_layers"] = {**target.get("support_layers", {}), **bundle.get("support_layers", {})}
+    return kept
 
 
 def merge_records(
@@ -375,6 +395,8 @@ def write_bundle_artefacts(
         series_for_grid = dict(series)
         if population is not None:
             series_for_grid["POP"] = {cell: {"v": value} for cell, value in population["cells"].items()}
+        for layer_id, layer in bundle.get("support_layers", {}).items():
+            series_for_grid[layer_id] = {cell: {"v": value} for cell, value in layer["cells"].items()}
         grid_stats = layers_module.write_grid_geojson(
             target=grid_path, grid=grid, series=series_for_grid, gaps=gaps
         )
@@ -507,6 +529,40 @@ def write_bundle_artefacts(
                         "GHS-POP R2023A (CC BY 4.0). Pesaresi et al. (2024), https://doi.org/10.1080/17538947.2024.2390454"
                     ],
                     "legend": layers_module.legend_for("POP", "people per cell", list(cells.values())),
+                }
+            )
+
+        support_attribution = boundaries_module.attribution_texts(
+            sorted({e["source_id"] for e in bundle.get("lineage", []) if e.get("source_id")})
+        )
+        for layer_id, layer in bundle.get("support_layers", {}).items():
+            cells = layer["cells"]
+            if not cells:
+                continue
+            descriptors.append(
+                {
+                    "id": f"{city_id}-{layer_id}-grid{grid['size_m']}",
+                    "indicator_id": layer_id,
+                    "city_id": city_id,
+                    "layer_kind": "support",
+                    "label": layer["label"],
+                    "note": layer["note"],
+                    "kind": "geojson",
+                    "url": f"data/releases/{release_id}/layers/{city_id}/grid-{grid['size_m']}m.geojson",
+                    "value_property": layer_id,
+                    "feature_id_property": "id",
+                    "features": grid_stats["features"],
+                    "published_cells": len(cells),
+                    "gap_cells": 0,
+                    "not_applicable_cells": 0,
+                    "excluded_cells": qa["cells_excluded_no_land"],
+                    "focus_bbox_wgs84": layers_module.focus_bbox_wgs84(grid, set(cells)),
+                    "native_support": f"grid_{grid['size_m']}m",
+                    "native_resolution_m": 100.0,
+                    "period": "2020",
+                    "unit": layer["unit"],
+                    "attribution": support_attribution,
+                    "legend": layers_module.legend_for(layer_id, layer["unit"], list(cells.values())),
                 }
             )
 

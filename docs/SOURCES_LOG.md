@@ -305,6 +305,35 @@ goes to the 250 m cell that holds its centre, and only if the centre is inside t
 - **What it shows:** surface temperature is produced over water as well as land; the missing pixels are fill (outside the scene) and cloud. See `docs/INDICATOR_PLAN.md` §6.2 for the numbers.
 - **The rest of the plan (128 scenes) is not read yet.**
 
+
+### 3.4 GHS-BUILT-S and GHS-BUILT-V R2023A, epoch 2020, 100 m (downloaded 2026-12-01)
+
+- **Licence:** CC BY 4.0 (the GHSL `copyright.txt`); citation Pesaresi et al. (2024), https://doi.org/10.1080/17538947.2024.2390454. Pre-approved by the owner on 2026-12-01.
+- **Listings:** https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/ and the same path for `GHS_BUILT_V`. File names read from the listings; each size checked against the server's `Content-Length`.
+- **Total:** 314,996,423 bytes (315.0 MB), 18 files, same tile grid as GHS-POP; cities as for GHS-POP (R4_C20 covers Kraków, Zagreb and Skopje).
+- **Used for:** M03 and M04 for the eleven cities, and two support layers with their own names (floor-area ratio, height/3 m scenario; built-up surface share). All Proxy.
+
+| Product | Tile | Bytes | SHA-256 | URL |
+|---|---|---|---|---|
+| GHS-BUILT-S | R3_C19 | 17,382,451 | `c0253465a6740b233d0d99655a17d8ab1a70a30d8f519c02f3178bf0c0239154` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R3_C19.zip |
+| GHS-BUILT-S | R4_C20 | 29,827,066 | `be8b88ffb1547118750bad7b441ba7c50ddc5634cb60b4854d807e104bb19570` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C20.zip |
+| GHS-BUILT-S | R5_C19 | 13,123,770 | `ae0ad4f88c08f85a3f311d5527c4af23a1732abad86fd6252ee22aa228985d0b` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R5_C19.zip |
+| GHS-BUILT-S | R5_C20 | 9,866,105 | `11aff3296bcfdaba79eb234613e24db879596ee55e1fe8adace3f47a3061b266` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R5_C20.zip |
+| GHS-BUILT-S | R9_C11 | 6,909,386 | `d1112b36402a4fcf4e42bade73e969ef0e90b2cdc3d7db44c4b571e42a984507` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R9_C11.zip |
+| GHS-BUILT-S | R9_C29 | 7,215,640 | `414749f7dc310c42e95e9cb18f6b199ce23d778b11543b36a6404610c91c77b2` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R9_C29.zip |
+| GHS-BUILT-S | R10_C22 | 29,935,080 | `ca01eca64583eb947545efb38de2dec12c63d102f25b9b08e3f6667cfed69a1c` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R10_C22.zip |
+| GHS-BUILT-S | R10_C29 | 9,783,923 | `99b4afbace679ec12bf4f54de30dead3a720c6f7b9cf00a558a1d385383e441f` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R10_C29.zip |
+| GHS-BUILT-S | R12_C14 | 16,979,179 | `e9bd17f638f14f11b9748fb6627a9a3133378fa20ab7e9846207624e41164d70` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R12_C14.zip |
+| GHS-BUILT-V | R3_C19 | 21,848,805 | `a9d267922c781747a058950967ccbafe3d86564b195ca25f7889cbb874d4b009` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_V_GLOBE_R2023A/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100_V1_0_R3_C19.zip |
+| GHS-BUILT-V | R4_C20 | 37,294,327 | `55b92b36bc6506749490cdb9c8523f64cd5544c81c0a9a733799344b5a39de18` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_V_GLOBE_R2023A/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C20.zip |
+| GHS-BUILT-V | R5_C19 | 16,010,996 | `6585ca5beb1d734a6c2b76ffe1ce637764b7cf55e2abff3eaa68a55f10086598` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_V_GLOBE_R2023A/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100_V1_0_R5_C19.zip |
+| GHS-BUILT-V | R5_C20 | 12,112,566 | `bfdd61f5ed861a157ed60c264e6e871962e20050c8da2102c9228a016d80f6cf` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_V_GLOBE_R2023A/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100_V1_0_R5_C20.zip |
+| GHS-BUILT-V | R9_C11 | 8,268,161 | `f1c841f681a0e8534dc2e681d2d8c87748ebfdb062f0a3542c902d2684e30c89` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_V_GLOBE_R2023A/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100_V1_0_R9_C11.zip |
+| GHS-BUILT-V | R9_C29 | 8,836,815 | `48986ab3f337f70ef5b5ae6986c0160057c99f76a0537366f13b831d499fd89a` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_V_GLOBE_R2023A/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100_V1_0_R9_C29.zip |
+| GHS-BUILT-V | R10_C22 | 36,527,729 | `04d15e3c24605a58cf07f41dfdca2c40f17e8661e552478ba1d8f2918325085e` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_V_GLOBE_R2023A/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100_V1_0_R10_C22.zip |
+| GHS-BUILT-V | R10_C29 | 12,061,546 | `2887ad8606639ff4d35cbdee23c3fe9e57d286b15c197139276184f8aa367606` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_V_GLOBE_R2023A/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100_V1_0_R10_C29.zip |
+| GHS-BUILT-V | R12_C14 | 21,012,878 | `0e37db9fd5cf56aa03b4a5d98dd0068ebd80c78ca84f4036dbc9e86f4abbdd2d` | https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_V_GLOBE_R2023A/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_V_E2020_GLOBE_R2023A_54009_100_V1_0_R12_C14.zip |
+
 ---
 
 ## 4. Known limits
@@ -358,3 +387,4 @@ They are generated from the data, so the numbers below are the ones computed on 
 - 2026-11-27 — City basemaps: eleven PMTiles files (481,077,397 bytes) cut from Protomaps build 20261127; tool go-pmtiles v1.31.2 installed in `tools/`.
 - 2026-11-27 — World basemap (zoom 0–6, 45 MB) cut from Protomaps build 20261127; two Landsat scenes probed with small window reads (Singapore, Jakarta), nothing stored.
 - 2026-11-28 — Basemap context files (eleven, 80.7 MB, zoom 0-12) cut from Protomaps build 20261127.
+- 2026-12-01 — GHS-BUILT-S and -V R2023A E2020 100 m: 18 tiles, 314,996,423 bytes; M03 and M04 published for 11 cities.

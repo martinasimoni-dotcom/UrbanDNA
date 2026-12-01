@@ -30,8 +30,9 @@ sources:
     resource_url: null
     verification_status: V
     auth_required: false
-    license: "Reuse authorised with acknowledgement of the source (to be archived in full)"
+    license: "CC BY 4.0 (copyright.txt in the GHSL data folders); citation required"
     license_status: V
+    attribution_text: "GHSL R2023A © European Union, 1995-2026 (CC BY 4.0); Pesaresi et al. 2024, https://doi.org/10.1080/17538947.2024.2390454"
     products: [GHS-BUILT-S, GHS-BUILT-H, GHS-BUILT-V, GHS-POP]
     release: R2023A
     native_support: raster
