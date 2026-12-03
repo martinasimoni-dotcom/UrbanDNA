@@ -7,15 +7,16 @@
 # whatever the data can say (which indicators are published) comes from the release itself.
 
 schema_version: "1.0.0"
-updated: "2026-11-28"
+updated: "2026-12-03"
 
 milestones:
   - { date: "2026-11-26", label: "GHS-POP 2020 downloaded; population per cell computed for the eleven cities", tier: null, state: done }
   - { date: "2026-11-27", label: "City basemaps (PMTiles) and the world basemap cut from a pinned Protomaps build", tier: null, state: done }
-  - { date: "2026-11-28", label: "Planned / Not available labels; Progress view; first deployment", tier: null, state: in_progress }
-  - { date: "2026-12-06", label: "Tier 1: OpenStreetMap networks and access indicators, GHS-BUILT, Landsat surface temperature, Copernicus DEM", tier: 1, state: planned }
-  - { date: "2026-12-08", label: "Tier 2, if there is time: Overture buildings, GTFS for cities with a free feed, Rotterdam and Barcelona local data, EU survey for six cities", tier: 2, state: planned }
-  - { date: "2026-12-08", label: "Tier 3, only after the accounts and the permission exist: ERA5-Land; shade and wind on one sample area per city", tier: 3, state: conditional }
+  - { date: "2026-11-28", label: "Planned / Not available labels; Progress view; first deployment", tier: null, state: done }
+  - { date: "2026-12-03", label: "Tier 1: OpenStreetMap networks and access indicators, GHS-BUILT, Landsat surface temperature, Copernicus DEM", tier: 1, state: done }
+  - { date: "2026-12-03", label: "Tier 2: Overture buildings for 11 cities, GTFS for 10 cities, local data for Rotterdam, Barcelona and Zagreb, EU survey for six cities, S01 from WorldPop", tier: 2, state: done }
+  - { date: "2026-12-08", label: "Accessible and multimodal routing (T05, S03, S04, R03), if there is time", tier: 2, state: planned }
+  - { date: "2026-12-08", label: "Tier 3, only after the accounts and the permission exist: TMB, SPTrans, LTA DataMall, ERA5-Land; shade and wind on one sample area per city (adapters ready: docs/ACCOUNTS.md)", tier: 3, state: conditional }
   - { date: "2026-12-09", label: "Data close: no new data after this date", tier: null, state: planned }
   - { date: "2026-12-14", label: "Delivery", tier: null, state: planned }
 
