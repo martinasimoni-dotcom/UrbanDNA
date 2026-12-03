@@ -65,8 +65,9 @@ cd apps/web && npx tsc --noEmit && npm run build && npx vitest run
 - Verso OpenStreetMap: al massimo una richiesta al secondo per host, User-Agent che
   identifica l'app e nessun contatto personale (email) dentro. Il limite sta in
   `adapters/base.py` (`MIN_INTERVAL_S`).
-- Ogni download va mostrato (URL, dimensione, licenza) e approvato prima; ogni fonte
-  scaricata va in `docs/SOURCES_LOG.md` con data, dimensione e città.
+- I download delle fonti elencate in `docs/SOURCES_LOG.md` e `docs/INDICATOR_PLAN.md` sono
+  pre-approvati dal proprietario (1 dicembre 2026); per fonti nuove si chiede. Ogni fonte scaricata
+  va in `docs/SOURCES_LOG.md` con URL, data, dimensione, SHA-256, licenza e città.
 - `build` non scarica mai: legge le tile da `worldcover.cached_tiles`. I download di tile
   passano da `download_tiles`, che li fa uno alla volta, li confronta con dimensione ed ETag del
   listing (multiparte, parti da 8 MiB) e si ferma al primo errore.
