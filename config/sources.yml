@@ -216,6 +216,7 @@ sources:
     auth_required: false
     license: "Specification standard; the licence applies to individual feeds"
     license_status: V
+    attribution_text: "Transit schedules: OVapi (NL), FGC and Renfe (Barcelona, partial), ZTP Kraków, Municipality of Tirana, JSP Skopje, ZET Zagreb, TransMilenio/SITP, Digital Matatus (2019-2020, historical), TransJakarta, Singapore GTFS from LTA DataMall (unofficial, Singapore Open Data Licence)"
     notes: >
       GTFS is a standard, not a global dataset available for all cities. Ask the
       producer for a feed with licence, calendar and validity. `stops`, `trips`,

@@ -391,17 +391,25 @@ goes to the 250 m cell that holds its centre, and only if the centre is inside t
 | Copernicus_DSM_COG_10_S05_00_E106_00_DEM | — | — | absent from the bucket listing (sea) |
 
 
-### 3.7 Overture Maps buildings, release 2026-11-18.0 (Rotterdam and Barcelona only, downloaded 2026-12-01)
+### 3.7 Overture Maps buildings, release 2026-11-18.0 (Rotterdam and Barcelona on 2026-12-01, the other nine cities on 2026-12-03)
 
 - **Source:** `s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/`, read with the official `overturemaps` CLI (`download --bbox ... -t building -r 2026-11-18.0 -f geoparquet`), which transfers only the row groups inside the box. Release pinned; Overture keeps releases for 60 days.
-- **Licence:** "the buildings theme is published under the ODbL license" (https://docs.overturemaps.org/guides/buildings/); attribution "© OpenStreetMap contributors, Overture Maps Foundation". Pre-approved by the owner on 2026-12-01 for these two cities only.
+- **Licence:** "the buildings theme is published under the ODbL license" (https://docs.overturemaps.org/guides/buildings/); attribution "© OpenStreetMap contributors, Overture Maps Foundation". Pre-approved by the owner on 2026-12-01 (Rotterdam, Barcelona) and 2026-12-03 (all cities).
 - **Used for:** M01, M06, M07 (Proxy). Heights are present for about 13% of Rotterdam's buildings, so M07 uses area classes only.
 
-| City | Box (W,S,E,N) | Bytes | SHA-256 |
-|---|---|---|---|
-| rotterdam | `3.9661, 51.8378, 4.6012, 52.0058` | 94,446,842 | `4a4309c81111d920d9948c5e4cd9f09204f1eb87bca58c30b4179d9d2a6a5b95` |
-| barcelona | `2.0541, 41.3161, 2.2276, 41.4682` | 29,701,734 | `05bc27deea1dfa1c509144f70e089938041abe9f20a146c14019cb5796cc7a7b` |
-
+| City | Bytes | SHA-256 |
+|---|---|---|
+| rotterdam | 94,446,842 | `4a4309c81111d920d9948c5e4cd9f09204f1eb87bca58c30b4179d9d2a6a5b95` |
+| barcelona | 29,701,734 | `05bc27deea1dfa1c509144f70e089938041abe9f20a146c14019cb5796cc7a7b` |
+| krakow | 39,733,498 | `980e568826a140bf7285bdcb8033a9db2979c30f80bc6a55f231d10840d3e4e6` |
+| bogota | 369,714,752 | `51c79acc8cee4e1d46c25d256f070a808a90a4b344464bfe5ca54bcb76dd344b` |
+| skopje | 20,650,837 | `7ad3ed54dcefe1319c1610d6831381cdf97111d7cc21ad8f15a3c55ee399874a` |
+| nairobi | 181,817,222 | `4f1392a3a9d12210bd48c519305b3315d7f283c703920e15c8e17dd4d4aba3b8` |
+| zagreb | 39,405,739 | `f8902fcd5075bf69851382ea6704bcdfb1468736f67e687359e03bb9c169e3bf` |
+| tirana | 28,546,012 | `f6b6123d17d41e342a8c1cce1a590bcb937d71ca9d2ad98aa9d0161c61067e15` |
+| sao-paulo | 733,108,306 | `d958646fa465cc4d8aeb4a23126c2200238827bdba66b5940f94da02dd0060e2` |
+| singapore | 97,985,186 | `7dd3a7122e28b37a277d2a30d953c37939b802b5ce18d82be010553d3dd54c7e` |
+| jakarta | 571,049,441 | `47ccb4ab4836b1ab139b9ed64346332c63a62d6bdcb2f08d991378668b94dab1` |
 
 ### 3.8 OpenStreetMap regional extracts from Geofabrik (downloaded 2026-12-01)
 
@@ -423,6 +431,33 @@ goes to the 250 m cell that holds its centre, and only if the centre is inside t
 | skopje | https://download.geofabrik.de/europe/macedonia/macedonia-latest.osm.pbf | 29,992,734 | `408268ca20d0e1ade344ef72fe1e237a13bf6889f679df1f82a25a875e4245ab` | yes | Tue, 01 Dec 2026 00:08:43 GMT |
 | tirana | https://download.geofabrik.de/europe/albania/albania-latest.osm.pbf | 54,668,711 | `d62364024944f416f5183ff5a2b66e0417597f12687a02255e2bf84b61bce846` | yes | Tue, 01 Dec 2026 00:51:01 GMT |
 | zagreb | https://download.geofabrik.de/europe/croatia/croatia-latest.osm.pbf | 202,550,846 | `8b614a569cbd78f2d147ef52d499e7bc369853127fbb889163a9a8096bd287a7` | yes | Tue, 01 Dec 2026 00:57:24 GMT |
+
+
+### 3.9 GTFS Schedule feeds (downloaded 2026-12-03)
+
+- **Source:** the feed URL of each catalogue entry (Mobility Database, Transitous, World Bank catalogue, operator pages and listings), read on 2026-11-26. Pre-approved by the owner on 2026-12-01; Nairobi's historical feed and Singapore's unofficial feed by the owner's instruction of 2026-12-03.
+- **Singapore:** third-party feed derived from LTA DataMall, "Data is derived from LTA DataMall under the Singapore Open Data Licence" (its README). Its README says MRT timetables are synthetic ("typical frequencies are used"), so only bus services (route_type 3) are used, labelled "unofficial feed".
+- **Nairobi:** Digital Matatus, calendar 2019-01-01 to 2020-12-31, published as historical; the comparison refuses it against current feeds (different period).
+- **Barcelona:** TMB needs a key; the FGC and Rodalies feeds cover part of the network only (flagged). **São Paulo:** SPTrans needs a login: no value.
+
+| City | Feed | Status | URL | Bytes | SHA-256 | Licence as stated | Result |
+|---|---|---|---|---|---|---|---|
+| barcelona | TMB metro and bus | needs_key | https://api.tmb.cat/v1/static/datasets/gtfs.zip (key needed) | — | — | not stated (developer.tmb.cat) | skipped: needs an account key (TMB_APP_ID, TMB_APP_KEY) |
+| barcelona | FGC (partial network) | official_partial | https://www.fgc.cat/google/google_transit.zip | 1,212,879 | `7cf8cdb6aa7cf2bc53ee98328a091f2e90267aa9e296b79e6b3ff5c0a6d9ac06` | FGC open data portal (dadesobertes.fgc.cat), licence not named on the catalogue | ok |
+| barcelona | Renfe Cercanias/Rodalies (partial network) | official_partial | https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip | 15,949,206 | `01392b8c49d6f6a533002288e95e0725e9bbaae05b1be81c5d275b71fbfb0094` | Renfe data portal, licence not read | ok |
+| bogota | TransMilenio and SITP | official | https://storage.googleapis.com/gtfs-estaticos/GTFS_20260929.zip | 120,071,811 | `08d14e0b3a5b9caa5451b722659871fd554e3273b94bdd770fdf81a26bf02097` | CC BY 4.0 according to the World Bank catalogue | ok |
+| jakarta | TransJakarta | official | https://gtfs.transjakarta.co.id/files/file_gtfs.zip | 2,499,759 | `6f0c4f9161f3e930efe72d0cefc205dcbcb5fd74d9b8f013a3343d23131fc297` | not stated; an OSM community thread says to check permission | ok |
+| krakow | ZTP buses | official | https://gtfs.ztp.krakow.pl/GTFS_KRK_A.zip | 20,419,498 | `76e33dbc0673efd8eed4cf4aaf9f86733d4ea0b01af550115fb3643993d0a3ad` | not stated | ok |
+| krakow | ZTP trams | official | https://gtfs.ztp.krakow.pl/GTFS_KRK_T.zip | 4,886,221 | `1c68b6728fe31b10cd6fa097da79f098da0587f844f59c919818d51331fb9313` | not stated | ok |
+| krakow | ZTP mobile (M) | official | https://gtfs.ztp.krakow.pl/GTFS_KRK_M.zip | 2,785,331 | `227b0173bb44af5bf81dacc173adeb6c468de2138c0781184388ee6b5017d055` | not stated | ok |
+| nairobi | Digital Matatus (historical) | historical | https://gitlab.com/digitaltransport/data/africa/nairobi/-/raw/master/Data/GTFS.zip?inline=false | 479,515 | `d18b4890281efeb54b1bb02e45db8adc26b54c6f39c991124ef5a896aa0c68c4` | not stated | ok |
+| rotterdam | OVapi national feed (includes RET) | official | https://gtfs.ovapi.nl/nl/gtfs-nl.zip | 301,508,284 | `131ffbcd85a1f7e9a5ef33c097910143b3dbb7782c17c97b6364d661bea88370` | OVapi README: 'You are free to use this data, but there is no service level agreement (best-effort)'; no licence name | ok |
+| sao-paulo | SPTrans buses | needs_key | https://www.sptrans.com.br/umbraco/Surface/PerfilDesenvolvedor/BaixarGTFS?memberName=sptrans (key needed) | — | — | CC BY 4.0 according to the Transitous aggregator, not stated by SPTrans | skipped: needs an account key (SPTRANS_LOGIN, SPTRANS_PASSWORD) |
+| singapore | Singapore GTFS 2026 (third party, from LTA DataMall) | unofficial | https://github.com/thecrapone/singapore-gtfs-2026/raw/main/singapore-gtfs.zip | 335,668,255 | `1fcc6f5f2766d34aab08d40adabbb094f9124feba6e39aba671e5f532d4eb3cd` | README: 'Data is derived from LTA DataMall under the Singapore Open Data Licence' | ok |
+| singapore | LTA DataMall (official API, not GTFS) | needs_key | https://datamall2.mytransport.sg/ltaodataservice/ (key needed) | — | — | Singapore Open Data Licence | skipped: needs an account key (LTA_ACCOUNT_KEY) |
+| skopje | JSP Skopje | official | https://www.modeshift.app/api/v1/9814b106-2afe-47c8-919b-bdec6a5e521e/transport/gtfs/gtfs.zip | 1,288,217 | `0d9c75c778cfefe31c0fb05244a33ae2c8d64043c5915ade80a3f660ce3c2126` | not stated | ok |
+| tirana | Municipality of Tirana | official | https://pt.tirana.al/gtfs/gtfs.zip | 1,242,442 | `783e917721aa5350496a5b6e6a1e101f1659b7228890d0d8445d28df5641d847` | CC BY-SA 4.0 according to Transitous | ok |
+| zagreb | ZET trams and buses | official | https://zet.hr/gtfs-scheduled/latest | 9,990,853 | `04f86825d5056f003afc61a0849c8b7cea51de7b6c964e8f185958c4012851ee` | Otvorena dozvola / Open Licence – The Republic of Croatia (ZET page) | ok |
 
 ---
 
@@ -482,3 +517,4 @@ They are generated from the data, so the numbers below are the ones computed on 
 - 2026-12-01 — Copernicus DEM GLO-30: 739,997,513 bytes; licence read in full and recorded.
 - 2026-12-01 — Overture buildings 2026-11-18.0 for Rotterdam and Barcelona; M01, M06, M07 for these two cities.
 - 2026-12-01 — OpenStreetMap extracts (Geofabrik) for 11 cities, 3,686,616,494 bytes; networks and amenities computed.
+- 2026-12-03 — Overture buildings for the other nine cities; GTFS feeds for ten cities (São Paulo needs a key).

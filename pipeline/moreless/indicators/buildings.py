@@ -1,4 +1,4 @@
-"""Building footprints from Overture Maps (release 2026-11-18.0, theme buildings, ODbL), Rotterdam and Barcelona only.
+"""Building footprints from Overture Maps (release 2026-11-18.0, theme buildings, ODbL), all eleven cities.
 
 Per 250 m cell (footprints assigned by their representative point, the share of the cell's land from WorldCover):
 
@@ -31,7 +31,7 @@ from . import store
 
 SOURCE_ID = "src-G04-overture"
 RELEASE = "2026-11-18.0"
-CITIES = ("rotterdam", "barcelona")
+CITIES = ("rotterdam", "barcelona", "krakow", "sao-paulo", "singapore", "tirana", "skopje", "zagreb", "bogota", "nairobi", "jakarta")
 AREA_CLASSES = [0, 50, 100, 200, 500, 1000, 5000, math.inf]   # m2
 
 
