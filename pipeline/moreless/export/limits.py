@@ -38,7 +38,8 @@ def area_checks(bundles: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     land derived from the classification. They are never mixed.
     """
     checks = config.official_areas_config()["checks"]
-    qa_by_city = {bundle["city_id"]: bundle["qa"] for bundle in bundles}
+    # only the grid bundle of a city carries the perimeter; city-only bundles (local statistics, S01) do not
+    qa_by_city = {bundle["city_id"]: bundle["qa"] for bundle in bundles if "aoi_area_km2" in (bundle.get("qa") or {})}
     result: dict[str, dict[str, Any]] = {}
     for city in config.cities():
         city_id = city["id"]

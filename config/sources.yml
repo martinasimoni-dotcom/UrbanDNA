@@ -176,12 +176,17 @@ sources:
     scope: global
     producer: WorldPop
     landing_url: https://www.worldpop.org/datacatalog/
-    resource_url: null
+    resource_url: https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/
     verification_status: V
     auth_required: false
-    license: "To be recorded from the selected product"
-    license_status: N
+    license: "CC BY 4.0"
+    license_status: V
+    attribution_text: "WorldPop (www.worldpop.org), Global2 R2025A, CC BY 4.0"
+    feeds_indicators: [S01]
     notes: >
+      Selected product: Global2 R2025A, 2020, 100 m, constrained, total population and population under 18 (one
+      country file each; the server does not answer range requests). The release statement calls R2025A an alpha
+      version. Used only for S01, where both shares come from WorldPop.
       Modelled population and demography: explicitly select product, country,
       year, constrained/unconstrained and resolution. The catalogue lists Global 2
       with years up to 2030, but projections are not observations. Status P. Do
@@ -268,6 +273,7 @@ sources:
     auth_required: false
     license: CC BY 4.0
     license_status: V
+    attribution_text: "CBS, Kerncijfers wijken en buurten 2024 (85984NED), CC BY 4.0"
     license_catalog_url: https://data.overheid.nl/dataset/ae1f9113-9a72-4d2b-9459-729d19bd8897
     native_support: gemeenten/wijken/buurten
     reference_table_year: 2024
@@ -631,3 +637,75 @@ sources:
       The description covers Central Jakarta only: do not extend it to South,
       North, East, West Jakarta or the islands. Endpoint, file, year and licence
       to be checked. Housing, affordability and the accessible network stay M.
+
+  - source_id: src-L18-bcn-opendata
+    ref: L18
+    scope: local
+    city_ids: [barcelona]
+    producer: Ajuntament de Barcelona — Open Data BCN (income atlas, cadastre statistics)
+    landing_url: https://opendata-ajuntament.barcelona.cat/
+    resource_url: null
+    verification_status: R
+    auth_required: false
+    license: CC BY 4.0
+    license_status: V
+    attribution_text: "Ajuntament de Barcelona, Open Data BCN (CC BY 4.0); INE Atlas de Distribución de Renta de los Hogares"
+    native_support: "secció censal, barri"
+    feeds_indicators: [F05, H02, H04]
+    notes: >
+      Datasets atles-renda-mediana, est-cadastre-habitatges-superficie-mitjana and est-cadastre-habitatges-edat-mitjana,
+      read through the CKAN API (package_show); the latest CSV of each is used.
+
+  - source_id: src-L19-icaen-epc
+    ref: L19
+    scope: local
+    city_ids: [barcelona]
+    producer: Institut Català d'Energia (ICAEN) — Certificats d'eficiència energètica d'edificis
+    landing_url: https://analisi.transparenciacatalunya.cat/d/j6ii-t3w2
+    resource_url: null
+    verification_status: R
+    auth_required: false
+    license: "Llicència oberta d'ús d'informació - Catalunya"
+    license_status: V
+    attribution_text: "Institut Català d'Energia (ICAEN), Llicència oberta d'ús d'informació - Catalunya"
+    native_support: building
+    feeds_indicators: [H06]
+    notes: >
+      Read by an aggregate SoQL query (count of residential certificates by energy class, municipality Barcelona).
+      Certified dwellings are a self-selected sample, not the stock.
+
+  - source_id: src-L20-eu-qol-2023
+    ref: L20
+    scope: local
+    city_ids: [rotterdam, barcelona, krakow, zagreb, tirana, skopje]
+    producer: European Commission, DG REGIO — Survey on the Quality of Life in European Cities 2023
+    landing_url: https://ec.europa.eu/regional_policy/information-sources/maps/quality-of-life_en
+    resource_url: https://ec.europa.eu/regional_policy/sources/reports/qol2023/quality_of_life_european_cities_2023_aggregated_data.xlsx
+    verification_status: R
+    auth_required: false
+    license: "Reuse of Commission documents (general EU reuse notice in the report); no dataset-specific licence stated"
+    license_status: N
+    attribution_text: "European Commission, DG REGIO, Survey on the Quality of Life in European Cities 2023"
+    native_support: city
+    feeds_indicators: [R07]
+    notes: >
+      Aggregated file revised on 18 September 2024. R07 uses the Top-2 share of "I feel safe walking alone at night
+      in my neighbourhood". The five cities outside Europe are not in the survey.
+
+  - source_id: src-L21-dzs-census-2021
+    ref: L21
+    scope: local
+    city_ids: [zagreb]
+    producer: Croatian Bureau of Statistics (DZS) — Census of Population, Households and Dwellings 2021
+    landing_url: https://podaci.dzs.hr/hr/podaci/stanovnistvo/popis-stanovnistva/
+    resource_url: https://podaci.dzs.hr/media/ryynjuzk/popis-2021-stambene-jedinice-po-gradovima-i-opcinama.xlsx
+    verification_status: R
+    auth_required: false
+    license: "Use with the source stated (note in the file: 'Users are kindly requested to state the source')"
+    license_status: N
+    attribution_text: "Croatian Bureau of Statistics, Census 2021"
+    native_support: city
+    feeds_indicators: [H01, H02, H03, H05]
+    notes: >
+      Housing units by town/municipality; the "Grad Zagreb" total row is the City of Zagreb, the same unit as the
+      perimeter. City values only.

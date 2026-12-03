@@ -97,7 +97,7 @@ def _service_day(archive: zipfile.ZipFile) -> tuple[date, set[str], tuple[date, 
 
 
 def compute(city_id: str) -> dict[str, Any] | None:
-    feeds = [(f, p) for f, p in gtfs.cached(city_id) if f["status"] != "needs_key"]
+    feeds = gtfs.usable(city_id)
     if not feeds:
         return None
     landcover = store.load(city_id, "landcover")
@@ -128,6 +128,7 @@ def compute(city_id: str) -> dict[str, Any] | None:
                 flags.add("unofficial_feed")
             if feed["status"] == "official_partial":
                 flags.add("partial_network_feeds_only")
+            flags.update(feed.get("flags", []))
             allowed_types = set(feed.get("route_types", [])) or None
             routes = {r["route_id"]: int(r.get("route_type") or 3) for r in _rows(archive, "routes.txt")}
             prefix = f"{len(used)}:"

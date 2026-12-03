@@ -461,6 +461,56 @@ goes to the 250 m cell that holds its centre, and only if the centre is inside t
 
 ---
 
+### 3.10 WorldPop Global2 R2025A, 2020, 100 m constrained: total and under 18 (downloaded 2026-12-03)
+Licence CC BY 4.0 ("WorldPop datasets are licensed under the Creative Commons Attribution 4.0 International License").
+File names read from the open directory listings; whole country files (the server answers no range requests).
+The release statement calls R2025A an alpha version. Used only for S01. Total 2,000,904,343 bytes (2.00 GB).
+
+| City | Kind | URL | Bytes | SHA-256 |
+|---|---|---|---|---|
+| singapore | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/SGP/v1/100m/constrained/sgp_pop_2020_CN_100m_R2025A_v1.tif | 268,809 | `887fe5c05338e755d1e1e9b7df98d1262c79e9f5f2a8a8606793a6df92922a43` |
+| singapore | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/SGP/v1/100m/constrained_U18/sgp_T_Under_18_2020_CN_100m_R2025A_v1.tif | 266,428 | `2cba9c3c9e6029e1bcd83528a2c37b4361366c203fa35416d31f419947cf2009` |
+| skopje | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/MKD/v1/100m/constrained/mkd_pop_2020_CN_100m_R2025A_v1.tif | 2,943,267 | `4a68781da42413ba68e4461d76b0d90a3dc3b27d8b6050679cfa658dc6c3d263` |
+| skopje | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/MKD/v1/100m/constrained_U18/mkd_T_Under_18_2020_CN_100m_R2025A_v1.tif | 2,888,810 | `86743e2bc762c2a5e77e677c631e88d24d5c44e1391210b0e2302f74f4844ea8` |
+| tirana | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/ALB/v1/100m/constrained/alb_pop_2020_CN_100m_R2025A_v1.tif | 5,286,777 | `06104f49305687df1ee9a0bb7d343b9931a2e597f9d5958f9785714b038d8300` |
+| tirana | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/ALB/v1/100m/constrained_U18/alb_T_Under_18_2020_CN_100m_R2025A_v1.tif | 5,284,052 | `49395fb3ec3cb81c8c580685646740fd6e6f69b179c98abfef7cd6b658469c44` |
+| zagreb | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/HRV/v1/100m/constrained/hrv_pop_2020_CN_100m_R2025A_v1.tif | 12,835,179 | `db73123af9b669f27eb7d3f09a73aa7d6fd8be70cbbb29be1f557c6b57c2c82a` |
+| zagreb | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/HRV/v1/100m/constrained_U18/hrv_T_Under_18_2020_CN_100m_R2025A_v1.tif | 12,570,438 | `10096320e0610f13293a42382fdcc26fe04303ee58f45dbbb9c00584f8154de5` |
+| rotterdam | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/NLD/v1/100m/constrained/nld_pop_2020_CN_100m_R2025A_v1.tif | 18,455,849 | `6325f1486add76d61cfe944736e116f24b4b9c8a2555d83a6eb67462508bfe13` |
+| rotterdam | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/NLD/v1/100m/constrained_U18/nld_T_Under_18_2020_CN_100m_R2025A_v1.tif | 18,442,388 | `d3dec24121318b52df4930f12a1dd08cd35cd11bbf9a59fb21634aab283c902d` |
+| bogota | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/COL/v1/100m/constrained/col_pop_2020_CN_100m_R2025A_v1.tif | 63,696,209 | `f71cd40fc76e841b888ab987d0f146d1d52a5d0f133e8a05cec6e4b943b9ec6d` |
+| bogota | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/COL/v1/100m/constrained_U18/col_T_Under_18_2020_CN_100m_R2025A_v1.tif | 63,380,998 | `d1b152620012855b0c6b15370f82ec310e85a1a65319e9fc29d0ab9f9927c8ea` |
+| nairobi | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/KEN/v1/100m/constrained/ken_pop_2020_CN_100m_R2025A_v1.tif | 68,815,833 | `29d0759d376a523c75231974e83110dee39f43e276843ca074af22aedab7eaf8` |
+| nairobi | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/KEN/v1/100m/constrained_U18/ken_T_Under_18_2020_CN_100m_R2025A_v1.tif | 68,763,672 | `8e512eeb979d96aef5458e305a3d2d7ff8fcf47d7bdb5822e61c2a9207628d7f` |
+| barcelona | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/ESP/v1/100m/constrained/esp_pop_2020_CN_100m_R2025A_v1.tif | 92,454,361 | `adbe3f768618967472fe8020044a35b411df203a668d93b14e501bfcf80aae1e` |
+| barcelona | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/ESP/v1/100m/constrained_U18/esp_T_Under_18_2020_CN_100m_R2025A_v1.tif | 89,896,064 | `513634609c421a778317a71c689e07136f3a42d6bfef81e441c52bbc2c069b55` |
+| krakow | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/POL/v1/100m/constrained/pol_pop_2020_CN_100m_R2025A_v1.tif | 92,624,251 | `830a6f34c0d71927c9a0e3b1b53ceb25c41a89fcf29b41aa7a34cf6624f8ed0a` |
+| krakow | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/POL/v1/100m/constrained_U18/pol_T_Under_18_2020_CN_100m_R2025A_v1.tif | 92,622,638 | `4a63e0ccf9d5a748b43e7b2dffd5de6d3f365521b9925fba59cc9998663683ab` |
+| jakarta | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/IDN/v1/100m/constrained/idn_pop_2020_CN_100m_R2025A_v1.tif | 167,745,725 | `f0ccedc4e6323385002ac0f7772ffd590ffdfd2a898c77244603505bca6a6b90` |
+| jakarta | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/IDN/v1/100m/constrained_U18/idn_T_Under_18_2020_CN_100m_R2025A_v1.tif | 167,152,614 | `4f9bd3da2fbb7dddcae0cc18a5c1bd133773bd43850ecd5f3a0a5cebb799fae6` |
+| sao-paulo | pop | https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2020/BRA/v1/100m/constrained/bra_pop_2020_CN_100m_R2025A_v1.tif | 477,903,799 | `d315be7c653c235696cfa11d10701c0595bd96520b39bc362f34295aeb3fbaf1` |
+| sao-paulo | under18 | https://data.worldpop.org/GIS/AgeSex_structures/Global_2015_2030/R2025A/2020/BRA/v1/100m/constrained_U18/bra_T_Under_18_2020_CN_100m_R2025A_v1.tif | 476,606,182 | `dee8275c5af64987e7f8590a6f037a92782aa10d78a87e35dfbe342f1a41d023` |
+
+**Finding:** WorldPop's age structure is resolved by administrative unit. In Rotterdam, Tirana, Kraków, Barcelona,
+Zagreb and São Paulo one under-18 share covers 80% or more of the residents, so S01 would be zero by construction:
+those six are published as Missing (insufficient_coverage) with the reason in the flags. S01 has a value in
+Singapore, Skopje, Bogotá, Nairobi and Jakarta.
+
+### 3.11 Local statistics (downloaded 2026-12-02 and 2026-12-03)
+
+| City | Used for | URL | Bytes | SHA-256 | Licence |
+|---|---|---|---|---|---|
+| rotterdam | F05, F06, H04 | https://datasets.cbs.nl/odata/v1/CBS/85984NED/Observations?%24filter=WijkenEnBuurten+eq+%27GM0599%27&%24top=500 | 14,277 | `61f89711de0f3363df587a330c4ac1cb040ac62d76edbd3ef46467f2711dcafc` | CC BY 4.0 (CBS) |
+| barcelona | catalogue entry | https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=atles-renda-mediana | 19,794 | `d17d64b70e7dc3cfd072512709ca7bac3db9350304f71160322c531a3faebfa2` | CC BY 4.0 (Ajuntament de Barcelona) |
+| barcelona | F05 | https://opendata-ajuntament.barcelona.cat/data/dataset/147d27cf-13a0-49e4-812e-1decc3cb4736/resource/9bf3933d-1d2c-43a9-8ac6-21df9f6df070/download | 53,552 | `1deabdbe43ce60d895df98f170e0c2d4428419b310d369934b17205389725e80` | CC BY 4.0 (Ajuntament de Barcelona) |
+| barcelona | catalogue entry | https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=est-cadastre-habitatges-superficie-mitjana | 20,089 | `a738b5de46987fecd1f4357858b8a16ab3256ec5d1c9d9306a4f30659466c88b` | CC BY 4.0 |
+| barcelona | H02 | https://opendata-ajuntament.barcelona.cat/data/dataset/b1c57236-9d41-4aef-b103-ef1f21da285c/resource/b4fd608e-6d4a-4435-81f3-d865ca63b3b5/download/2026_loc_hab_sup_mitjana.csv | 52,382 | `68396f958407249cc4fe8a13e4c760fbcea0627a03cdb5d5d202a54439ea62d9` | CC BY 4.0 |
+| barcelona | catalogue entry | https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=est-cadastre-habitatges-edat-mitjana | 18,354 | `b1d5449cf15e12565675b532e64281ff1c0ce339f3704b43ac1292d35715c480` | CC BY 4.0 |
+| barcelona | H04 | https://opendata-ajuntament.barcelona.cat/data/dataset/9001c49e-c4e5-4ffb-a2f3-47edd94982d1/resource/dd1decdf-7d52-4668-ba0e-33172d759f71/download/2026_loc_hab_edat_mitjana.csv | 52,290 | `9a2cf27d65bc781aa6f30b27ed50b7bc0a970ffa5cc748e8255db210ca7ec268` | CC BY 4.0 |
+| barcelona | H06 | https://analisi.transparenciacatalunya.cat/resource/j6ii-t3w2.json?%24select=qualificaci_de_consum_d%2C+count%28%2A%29+as+n&%24where=poblacio%3D%27Barcelona%27+AND+us_edifici+not+in+%28%27Terciari%27%2C%27Terciario%27%29&%24group=qualificaci_de_consum_d | 313 | `184fc6def9b61db07dd1717bf8881952d8b33c845e2d478173b874b5def10b43` | Llicència oberta d'ús d'informació - Catalunya |
+| 6 European cities | R07 | https://ec.europa.eu/regional_policy/sources/reports/qol2023/quality_of_life_european_cities_2023_aggregated_data.xlsx | 815,216 | `49986134cde7cddd1858ad1536558e66698ae86d28252f4d9b911ee63d79c03c` | Reuse of Commission documents; no dataset-specific licence stated |
+| zagreb | H01, H02, H03, H05 | https://podaci.dzs.hr/media/ryynjuzk/popis-2021-stambene-jedinice-po-gradovima-i-opcinama.xlsx | 477,084 | `38e30ef2a383ecd10aa3dda8795ea907beb6483cc953c9cceef1a49f29afade5` | Use with the source stated (note in the file) |
+
 ## 4. Known limits
 
 The same three limits are written into the release manifest and shown in the Method dialog.

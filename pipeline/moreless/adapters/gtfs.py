@@ -10,9 +10,11 @@ environment, never from a file in git).
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import urllib.request
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -44,9 +46,11 @@ FEEDS: dict[str, list[dict[str, Any]]] = {
                    "catalogue": "https://mobilitydatabase.org/feeds/gtfs/mdb-3051", "status": "unofficial",
                    "licence": "README: 'Data is derived from LTA DataMall under the Singapore Open Data Licence'",
                    "note": "MRT timetables are synthetic in this feed (the README: 'typical frequencies are used'); only bus services, derived from LTA DataMall, are used",
-                   "route_types": [3]},
-                  {"name": "LTA DataMall (official API, not GTFS)", "url": "https://datamall2.mytransport.sg/ltaodataservice/", "catalogue": "https://datamall.lta.gov.sg/",
-                   "status": "needs_key", "key_env": ("LTA_ACCOUNT_KEY",), "licence": "Singapore Open Data Licence"}],
+                   "route_types": [3], "replaced_by": "LTA DataMall buses (derived GTFS)"},
+                  {"name": "LTA DataMall buses (derived GTFS)", "url": "https://datamall2.mytransport.sg/ltaodataservice/", "catalogue": "https://datamall.lta.gov.sg/",
+                   "status": "official", "derived": "lta_datamall", "key_env": ("LTA_ACCOUNT_KEY",),
+                   "licence": "Singapore Open Data Licence version 1.0",
+                   "flags": ["derived_gtfs_from_lta_datamall", "headway_midpoint_of_lta_dispatch_range", "lta_snapshot_week", "buses_only_no_mrt"]}],
     "tirana": [{"name": "Municipality of Tirana", "url": "https://pt.tirana.al/gtfs/gtfs.zip", "catalogue": "https://transitous.org/sources", "status": "official",
                 "licence": "CC BY-SA 4.0 according to Transitous"}],
     "skopje": [{"name": "JSP Skopje", "url": "https://www.modeshift.app/api/v1/9814b106-2afe-47c8-919b-bdec6a5e521e/transport/gtfs/gtfs.zip",
@@ -92,6 +96,36 @@ def _download(url: str, target: Path, headers: dict[str, str] | None = None) -> 
     return {"bytes": size, "sha256": sha.hexdigest()}
 
 
+def usable(city_id: str) -> list[tuple[dict[str, Any], Path]]:
+    """Cached feeds the indicators may read: no keyed placeholder, and no feed replaced by another cached one."""
+    feeds = [(f, p) for f, p in cached(city_id) if f["status"] != "needs_key"]
+    names = {f["name"] for f, _ in feeds}
+    return [(f, p) for f, p in feeds if f.get("replaced_by") not in names]
+
+
+def import_manual(city_id: str, zip_path: str | Path) -> dict[str, Any]:
+    """Copy a feed downloaded by hand (SPTrans: only after logging in on the developer site) into the cache."""
+    feed = next((f for f in FEEDS.get(city_id, []) if f["status"] == "needs_key"), None)
+    if feed is None:
+        raise GapError(SOURCE_ID, "not_sourced", f"{city_id}: no feed that needs an account")
+    data = Path(zip_path).read_bytes()
+    if data[:2] != b"PK":
+        raise GapError(SOURCE_ID, "download_failed", f"{zip_path} is not a zip file")
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        names = {n.split("/")[-1] for n in archive.namelist()}
+    lacking = {"stops.txt", "trips.txt", "stop_times.txt", "routes.txt"} - names
+    if lacking:
+        raise GapError(SOURCE_ID, "download_failed", f"{zip_path} lacks {sorted(lacking)}: not a GTFS feed")
+    target = _target(city_id, feed)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    entry = {"city": city_id, "name": feed["name"], "url": feed["url"], "imported_from": str(zip_path), "bytes": len(data),
+             "sha256": hashlib.sha256(data).hexdigest(), "downloaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+             "result": "ok (manual download)", "licence": feed["licence"]}
+    (target.parent / "manual_import.json").write_text(json.dumps(entry, indent=1), encoding="utf-8")
+    return entry
+
+
 def key_url(feed: dict[str, Any]) -> tuple[str, dict[str, str]] | None:
     """URL and headers for a feed that needs an account, with the keys read from the environment, or None."""
     names = feed.get("key_env", ())
@@ -105,11 +139,27 @@ def key_url(feed: dict[str, Any]) -> tuple[str, dict[str, str]] | None:
     return None   # SPTrans: a login session on the developer site; see docs/ACCOUNTS.md
 
 
-def acquire(city_id: str, progress: Callable[[str], None] | None = None) -> list[dict[str, Any]]:
+def acquire(city_id: str, progress: Callable[[str], None] | None = None, only: str | None = None) -> list[dict[str, Any]]:
+    """Download the city's feeds; `only` limits the run to the feeds whose name starts with it (the keyed ones)."""
     done = []
     for feed in FEEDS.get(city_id, []):
+        if only and not feed["name"].startswith(only):
+            continue
         target = _target(city_id, feed)
         entry = {"city": city_id, **{k: v for k, v in feed.items() if k != "key_env"}, "path": str(target)}
+        if feed.get("derived") == "lta_datamall":
+            from . import lta_datamall
+            if not os.environ.get("LTA_ACCOUNT_KEY"):
+                entry["result"] = "skipped: needs an account key (LTA_ACCOUNT_KEY)"
+                done.append(entry)
+                continue
+            try:
+                lta_datamall.acquire(progress)
+                entry.update(lta_datamall.build_feed(target), result="ok")
+            except Exception as error:
+                entry["result"] = f"failed: {str(error)[:200]}"
+            done.append(entry)
+            continue
         if feed["status"] == "needs_key":
             resolved = key_url(feed)
             if resolved is None or feed["url"].endswith("ltaodataservice/"):
@@ -131,7 +181,7 @@ def acquire(city_id: str, progress: Callable[[str], None] | None = None) -> list
             if progress:
                 progress(f"{city_id}: {feed['name']} FAILED {str(error)[:100]}")
         done.append(entry)
-    report = raw_dir(SOURCE_ID) / city_id / "download_report.json"
+    report = raw_dir(SOURCE_ID) / city_id / ("download_report.json" if not only else f"download_report_{only.split()[0].lower()}.json")
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(done, indent=1), encoding="utf-8")
     return done
