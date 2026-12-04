@@ -274,15 +274,26 @@ def cmd_support(args: argparse.Namespace) -> int:
             geofabrik.acquire(city_id, progress=log)
     print(f"OSM networks and amenities: {', '.join(network.build_all())}", file=sys.stderr)
     print(f"Landsat surface temperature: {', '.join(landsat.build_all(progress=log))}", file=sys.stderr)
-    from .indicators import access_gap, buildings, climate_era5, local_stats, transit
+    from .indicators import access_gap, buildings, climate_era5, elevation, local_stats, transit
 
     cities = config.city_ids()
+    print(f"Elevation support layer: {', '.join(elevation.build_all(config.city_ids()))}", file=sys.stderr)
     print(f"Overture buildings: {', '.join(buildings.build_all())}", file=sys.stderr)
     print(f"GTFS transit: {', '.join(transit.build_all(cities))}", file=sys.stderr)
     local_stats.build()
     print("local statistics: Rotterdam, Barcelona, Zagreb, EU QoL survey", file=sys.stderr)
     print(f"S01 access gap (WorldPop): {', '.join(access_gap.build_all(cities))}", file=sys.stderr)
     print(f"ERA5-Land (C03, C07): {', '.join(climate_era5.build_all(cities)) or 'none downloaded'}", file=sys.stderr)
+    return 0
+
+
+def cmd_blocks(args: argparse.Namespace) -> int:
+    """Blocks drawn on the city map. Display support only: the 250 m grid stays the support of every statistic."""
+    from . import blocks
+
+    cities = config.city_ids() if args.cities == ["all"] else args.cities
+    for city_id in cities:
+        blocks.build(city_id, progress=lambda line: print(line, file=sys.stderr, flush=True))
     return 0
 
 
@@ -461,6 +472,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     basemap_parser = sub.add_parser("basemap", help="Cut one PMTiles basemap per city (Protomaps build, pinned)")
     basemap_parser.set_defaults(func=cmd_basemap)
+
+    blocks_parser = sub.add_parser("blocks", help="Blocks for the map (display only): OSM blocks, WorldCover values, PMTiles")
+    blocks_parser.add_argument("cities", nargs="+", help="city ids, or 'all'")
+    blocks_parser.set_defaults(func=cmd_blocks)
 
     keyed_parser = sub.add_parser("keyed", help="Sources that need the owner's account (docs/ACCOUNTS.md)")
     keyed_parser.add_argument("source", choices=KEYED + ("all",))

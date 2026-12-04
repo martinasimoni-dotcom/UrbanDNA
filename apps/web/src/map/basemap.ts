@@ -156,16 +156,27 @@ function protomapsStyle(name: string, url: string): StyleSpecification {
 }
 
 /**
- * Dark vector basemap for a city: roads, water, buildings and land use.
- *
- * Text and icons are left out on purpose. Labels need glyph and sprite files from a remote
- * server, which would break the offline demo, and the data layers carry the information.
+ * The quiet base under the data: near-black land, dark water (sea, rivers, canals), nothing else.
+ * No roads, buildings, land use or boundaries: on the city map the blocks and buildings draw the street
+ * pattern themselves, and the perimeter is its own layer. Names of water and neighbourhoods are drawn by
+ * `labels.ts` from the same tiles.
  */
+export const QUIET_LAYER_IDS = ["background", "earth", "water", "water_stream", "water_river"] as const;
+const QUIET_EARTH = "#050607";
+const QUIET_WATER = "#0b1a26";
+
+export function quietLayers(sourceName: string): LayerSpecification[] {
+  const quiet = { ...flavour, background: QUIET_EARTH, earth: QUIET_EARTH, water: QUIET_WATER };
+  return protomapsLayers(sourceName, quiet).filter((layer: LayerSpecification) =>
+    (QUIET_LAYER_IDS as readonly string[]).includes(layer.id),
+  );
+}
+
 export function cityStyle(cityId: string): StyleSpecification {
   // Two files of the same basemap: a wide square at zoom 0-12 under the detailed city file (zoom 0-15), so the
-  // window never shows a bare edge where the detailed file ends. Same flavour, same colours: no seam.
-  const context = basemapLayers("context").map((layer) => ({ ...layer, id: `ctx-${layer.id}` }) as LayerSpecification);
-  const detail = basemapLayers("protomaps").filter((layer: LayerSpecification) => layer.type !== "background");
+  // window never shows a bare edge where the detailed file ends. Same colours: no seam.
+  const context = quietLayers("context").map((layer) => ({ ...layer, id: `ctx-${layer.id}` }) as LayerSpecification);
+  const detail = quietLayers("protomaps").filter((layer: LayerSpecification) => layer.type !== "background");
   return {
     version: 8,
     name: `Moreless - ${cityId} basemap`,

@@ -1,117 +1,76 @@
 /**
- * Legend of the active indicator.
- *
- * Unit, period and legend change with the indicator. The categorical palette identifies
- * the dimension and is not a low-to-high scale: quantitative values use a sequential
- * scale declared in the layer descriptor. Periods and the calculation date are folded
- * away, and "Data not available" appears only when the layer has gap cells.
+ * Small legend of the active layer: title, unit, year, state (Observed / Proxy), one continuous colour bar,
+ * and "Data not available" / "Not applicable" only when the layer has such shapes. Sources and the details of
+ * a shape are in the card that opens on click, and the credits behind the "i" of the map.
  */
 
-import { cellCountsSentence } from "../data/cells";
-import { formatPeriods, missingExplanation } from "../data/format";
+import { missingExplanation } from "../data/format";
 import type { Category, Indicator, IndicatorRecord, MapLayerDescriptor } from "../data/types";
+import { gradientCss, stateOf, yearOf } from "../map/mapInfo";
 
 interface Props {
   category: Category;
   indicator: Indicator;
   record: IndicatorRecord | null;
   layer: MapLayerDescriptor | null;
+  /** Shapes drawn: "cells" (250 m grid) or "blocks". */
+  support?: "cells" | "blocks";
+  /** Resolution of the source raster, shown when it is coarser than the blocks themselves. */
+  nativeResolutionM?: number;
 }
 
-export function Legend({ category, indicator, record, layer }: Props) {
+export function Legend({ indicator, record, layer, support = "cells", nativeResolutionM }: Props) {
+  const legend = layer?.legend;
+  const state = stateOf(indicator, record);
+  const stops = legend?.stops ?? [];
+  const lo = stops[0];
+  const hi = stops[stops.length - 1];
+  const mid = stops.length > 2 ? stops[Math.floor((stops.length - 1) / 2)] : null;
+  const span = hi && lo ? hi.value - lo.value || 1 : 1;
   return (
-    <section className="legend" aria-labelledby="legend-title">
+    <section className="legend legend--small" aria-labelledby="legend-title">
       <h3 id="legend-title" className="legend__title">
-        <span
-          className="legend__chip"
-          style={{ backgroundColor: category.color }}
-          aria-hidden="true"
-        />
-        {indicator.id} · {indicator.name}
+        {indicator.name}
       </h3>
       <p className="legend__meta">
-        {category.id} {category.name}
-        {indicator.unit ? ` · unit: ${indicator.unit}` : ""}
-        {indicator.support ? ` · support: ${indicator.support}` : ""}
+        {[layer?.unit ?? indicator.unit, yearOf(layer?.period ?? record?.period ?? null)].filter(Boolean).join(" · ")}
+        <span className={`legend__state legend__state--${state.toLowerCase()}`}>{state}</span>
       </p>
 
-      {layer?.legend ? (
+      {legend ? (
         <>
-          <ol className="legend__bar" aria-label="Colour scale, low to high">
-            {layer.legend.stops.map((stop) => (
-              <li key={stop.value} style={{ backgroundColor: stop.color }}>
-                <span className="legend__tick">{stop.label ?? stop.value}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="legend__ramp" style={{ background: gradientCss(legend) }} role="img"
+            aria-label={`Continuous colour scale from ${lo?.label ?? lo?.value} to ${hi?.label ?? hi?.value}`} />
+          <div className="legend__ticks" aria-hidden="true">
+            {lo ? <span style={{ left: "0%" }}>{lo.label ?? lo.value}</span> : null}
+            {mid ? <span style={{ left: `${((mid.value - lo.value) / span) * 100}%` }}>{mid.label ?? mid.value}</span> : null}
+            {hi ? <span style={{ left: "100%" }}>{hi.label ?? hi.value}</span> : null}
+          </div>
           <ul className="legend__flags">
-            {(layer.gap_cells ?? 0) > 0 ? (
+            {(layer?.gap_cells ?? 0) > 0 || support === "blocks" ? (
               <li>
-                <span className="legend__swatch legend__swatch--missing" aria-hidden="true" />
-                {layer.legend.missing_label ?? "Data not available"}
+                <span className="legend__swatch legend__swatch--hatch" aria-hidden="true" />
+                {legend.missing_label ?? "Data not available"}
               </li>
             ) : null}
-            {(layer.not_applicable_cells ?? 0) > 0 ? (
+            {(layer?.not_applicable_cells ?? 0) > 0 && support === "cells" ? (
               <li>
-                <span
-                  className="legend__swatch legend__swatch--na"
-                  style={{ backgroundColor: layer.legend.not_applicable_color }}
-                  aria-hidden="true"
-                />
-                {layer.legend.not_applicable_label ?? "Not applicable (no land)"}
+                <span className="legend__swatch" style={{ backgroundColor: legend.not_applicable_color }} aria-hidden="true" />
+                {legend.not_applicable_label ?? "Not applicable (no land)"}
               </li>
             ) : null}
           </ul>
-          <p className="muted legend__basis">{cellCountsSentence(layer)}</p>
-          <details className="legend__more">
-            <summary>Scale, periods and sources</summary>
-            <p className="muted">
-              Sequential scale
-              {layer.legend.basis === "fixed_percent_breaks"
-                ? " with fixed percentage breaks"
-                : layer.legend.basis
-                  ? " with quantile breaks over the cells published in this release"
-                  : ""}
-              .{layer.attribution?.length ? ` Sources: ${layer.attribution.join(", ")}.` : ""}
-            </p>
-            {record ? (
-              <dl className="legend__periods">
-                {formatPeriods(record).map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
-          </details>
+          <p className="legend__support">
+            {support === "blocks"
+              ? `Drawn by block${nativeResolutionM && nativeResolutionM > 10 ? ` · ${nativeResolutionM} m source` : ""} · statistics on the 250 m grid`
+              : "250 m grid"}
+          </p>
         </>
       ) : (
-        <>
-          <div className="legend__scale">
-            <p className="legend__empty">
-              <span className="legend__swatch legend__swatch--missing" aria-hidden="true" />
-              {record ? missingExplanation(record) : "Data not available"}
-            </p>
-            <p className="muted">
-              No layer published for this indicator. Hatched grey marks missing data, which is
-              not a zero.
-            </p>
-          </div>
-          {record ? (
-            <details className="legend__more">
-              <summary>Periods</summary>
-              <dl className="legend__periods">
-                {formatPeriods(record).map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
-          ) : null}
-        </>
+        <p className="legend__empty">
+          <span className="legend__swatch legend__swatch--hatch" aria-hidden="true" />
+          {record ? missingExplanation(record) : "Data not available"}
+        </p>
       )}
     </section>
   );

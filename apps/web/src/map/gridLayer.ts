@@ -1,17 +1,17 @@
 /**
  * Grid layer for the active indicator.
  *
- * Visual rules taken from the specification:
+ * Visual rules:
  *
- *  - values use a sequential scale built from the manifest stops, not the categorical
+ *  - values use one continuous sequential scale (viridis, from the manifest stops), never the categorical
  *    palette of the dimensions, which identifies and does not order;
- *  - a cell with no value has no property for the indicator. It is drawn in grey with a
- *    dashed outline and takes no part in the scale, because missing data is not a zero;
- *  - a cell that is not applicable (it has no land, so a land-based indicator has nothing
- *    to measure) is a different thing from missing data. It is drawn flat and dark, with a
- *    plain outline, never hatched;
- *  - selection uses `feature-state`, not a recolouring of the source, so changing the
- *    indicator does not lose the selected cell.
+ *  - no outline on any shape: the colour carries the reading, and the gaps between cells, blocks or
+ *    buildings come from the geometry itself;
+ *  - a cell with no value has no property for the indicator. It is filled with a grey hatch and takes no
+ *    part in the scale, because missing data is not a zero;
+ *  - a cell that is not applicable (no land, so a land-based indicator has nothing to measure) is a
+ *    different thing from missing data: flat, very dark, never hatched;
+ *  - selection uses `feature-state` and is the only line drawn, so changing the indicator keeps it.
  */
 
 import type {
@@ -22,19 +22,32 @@ import type {
 import type { LegendSpec, MapLayerDescriptor } from "../data/types";
 
 export const MISSING_COLOR = "#5b6472";
-export const NOT_APPLICABLE_COLOR = "#4a4f56";
-export const NOT_APPLICABLE_OUTLINE = "#7a8089";
+export const NOT_APPLICABLE_COLOR = "#1b2026";
+export const HATCH_IMAGE = "moreless-hatch";
 
 /**
- * Outlines are drawn only when a cell is big enough on screen to have one. At low zoom
- * thousands of 250 m cells are a few pixels wide, and their outlines and anti-aliased
- * edges interfere (moiré). The ramp is the same fade for every outline.
+ * Diagonal hatch for missing data, built in code (RGBA pixels), so it needs no sprite file and works offline.
+ * Grey lines on a transparent ground: the basemap shows through, and the cell never looks like a value.
  */
+export function hatchImage(color: string = MISSING_COLOR, size = 8): { width: number; height: number; data: Uint8Array } {
+  const hex = color.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const on = (x + y) % size === 0 || (x + y + 1) % size === 0;
+      const i = (y * size + x) * 4;
+      data[i] = r;
+      data[i + 1] = g;
+      data[i + 2] = b;
+      data[i + 3] = on ? 200 : 0;
+    }
+  }
+  return { width: size, height: size, data };
+}
 
-function fadedOpacity(max: number): ExpressionSpecification {
-  return [
-    "interpolate", ["linear"], ["zoom"], 11, 0, 13.5, max,
-  ] as unknown as ExpressionSpecification;
+export function ensureHatch(map: MapLibreMap, color?: string): void {
+  if (!map.hasImage(HATCH_IMAGE)) map.addImage(HATCH_IMAGE, hatchImage(color), { pixelRatio: 2 });
 }
 
 export function sourceId(descriptor: MapLayerDescriptor): string {
@@ -138,57 +151,32 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
     });
   }
 
-  // Not applicable: flat and dark with a plain outline. Not hatched, because it is not missing.
+  // Not applicable: flat and very dark. No outline, never hatched, because it is not missing.
   if (!map.getLayer(ids.notApplicable)) {
     map.addLayer({
       id: ids.notApplicable,
       type: "fill",
       source,
       filter: notApplicableFilter(valueProperty),
-      paint: { "fill-color": naColor, "fill-opacity": 0.95, "fill-antialias": false },
-    });
-    map.addLayer({
-      id: ids.notApplicableLine,
-      type: "line",
-      source,
-      filter: notApplicableFilter(valueProperty),
-      paint: {
-        "line-color": NOT_APPLICABLE_OUTLINE,
-        "line-width": 0.5,
-        "line-opacity": fadedOpacity(1),
-      },
+      paint: { "fill-color": naColor, "fill-opacity": 1, "fill-antialias": false },
     });
   } else {
     map.setFilter(ids.notApplicable, notApplicableFilter(valueProperty));
-    map.setFilter(ids.notApplicableLine, notApplicableFilter(valueProperty));
     map.setPaintProperty(ids.notApplicable, "fill-color", naColor);
   }
 
-  // Missing data: grey and hatched-looking dashed outline, never a colour of the scale.
+  // Missing data: a grey hatch, never a colour of the scale, and no outline.
+  ensureHatch(map, missingColor);
   if (!map.getLayer(ids.missing)) {
     map.addLayer({
       id: ids.missing,
       type: "fill",
       source,
       filter: missingFilter(valueProperty),
-      paint: { "fill-color": missingColor, "fill-opacity": 0.22, "fill-antialias": false },
-    });
-    map.addLayer({
-      id: ids.missingDash,
-      type: "line",
-      source,
-      filter: missingFilter(valueProperty),
-      paint: {
-        "line-color": missingColor,
-        "line-width": 0.6,
-        "line-dasharray": [2, 2],
-        "line-opacity": fadedOpacity(0.8),
-      },
+      paint: { "fill-pattern": HATCH_IMAGE, "fill-antialias": false },
     });
   } else {
     map.setFilter(ids.missing, missingFilter(valueProperty));
-    map.setFilter(ids.missingDash, missingFilter(valueProperty));
-    map.setPaintProperty(ids.missing, "fill-color", missingColor);
   }
 
   if (!map.getLayer(ids.fill)) {
@@ -199,7 +187,7 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
       filter: hasValueFilter(valueProperty),
       paint: {
         "fill-color": colorExpression(valueProperty, legend),
-        "fill-opacity": 0.8,
+        "fill-opacity": 1,
         // No anti-aliased edges: neighbouring cells would show seams and moiré.
         "fill-antialias": false,
       },
@@ -207,24 +195,6 @@ export function applyGridLayer(map: MapLibreMap, options: ApplyOptions): void {
   } else {
     map.setFilter(ids.fill, hasValueFilter(valueProperty));
     map.setPaintProperty(ids.fill, "fill-color", colorExpression(valueProperty, legend));
-  }
-
-  // A thin outline on valued cells, so a cell at 0% reads as a cell and not as background.
-  // It fades in with zoom for the same reason as the other outlines.
-  if (!map.getLayer(ids.outline)) {
-    map.addLayer({
-      id: ids.outline,
-      type: "line",
-      source,
-      filter: hasValueFilter(valueProperty),
-      paint: {
-        "line-color": "#ffffff",
-        "line-width": 0.4,
-        "line-opacity": fadedOpacity(0.16),
-      },
-    });
-  } else {
-    map.setFilter(ids.outline, hasValueFilter(valueProperty));
   }
 
   if (!map.getLayer(ids.selected)) {

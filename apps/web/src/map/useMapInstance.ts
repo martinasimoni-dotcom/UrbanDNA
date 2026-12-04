@@ -57,16 +57,22 @@ export function useMapInstance(
 
     // In a bottom corner the control added last sits on top, so attribution is added
     // first to stay on the map edge with the zoom buttons above it.
+    // Credits behind an "i": compact, and closed at start (MapLibre opens a compact control on load).
     map.addControl(
-      new maplibregl.AttributionControl({ compact: false, customAttribution: [] }),
+      new maplibregl.AttributionControl({ compact: true, customAttribution: [] }),
       "bottom-right",
     );
+    map.once("load", () => {
+      container.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+    });
     map.addControl(
       new maplibregl.NavigationControl({ visualizePitch: false }),
       options.navigation ?? "top-left",
     );
     map.once("load", () => setReady(true));
     mapRef.current = map;
+    // Development only: lets the local screenshot scripts move and query the map. Not in the production build.
+    if (import.meta.env.DEV) (window as unknown as { __map?: MapLibreMap }).__map = map;
 
     return () => {
       map.remove();

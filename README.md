@@ -84,14 +84,27 @@ The site is <https://morelessdna.netlify.app> (Netlify, team `martina-simoni`). 
 folder**, because the generated data and the basemaps are not in git and a build started by Netlify from the repository would not have them.
 `netlify.toml` makes every Git-triggered build exit as "nothing to build" (it shows as a cancelled build in the deploy list: that is expected).
 
+One command, from the repository root:
+
 ```bash
-cd apps/web && npm run build          # copies public/ (data and basemaps) into dist/
-cd ../..
-netlify login                         # once; authorise in the browser, no token is ever pasted or committed
-netlify deploy --prod --dir apps/web/dist --site <site id> --no-build
+node scripts/deploy.mjs              # same as `npm run deploy` inside apps/web
 ```
 
-`netlify sites:list` shows the site id. The `dist` folder is about 573 MB; the largest file is the São Paulo basemap (107 MB), and
+It checks that the release data exists (`apps/web/public/data/releases/active.json`), that the Netlify CLI is installed and logged in,
+then runs the typecheck, the tests and the build, and publishes `apps/web/dist` to production on the site `morelessdna`
+(`netlify deploy --prod --dir apps/web/dist --no-build`). It stops at the first failure and never touches a token.
+
+Steps to launch it:
+
+1. If the data is missing or stale: `cd pipeline && python -m moreless export --release draft`. **Stop the dev server first**: on Windows it
+   holds `apps/web/public/` open and blocks the export.
+2. Once, if you are not logged in: `netlify login` and authorise in the browser (no token is pasted or committed).
+3. `node scripts/deploy.mjs --dry-run` prints every step and runs only the read-only checks: nothing is built or published.
+4. `node scripts/deploy.mjs` deploys. `node scripts/deploy.mjs --draft` publishes a preview URL instead of production.
+
+To use another Netlify site, set `NETLIFY_SITE_ID` for that command.
+
+`netlify sites:list` shows the site id (it is written in `scripts/deploy.mjs`). The `dist` folder is about 573 MB; the largest file is the São Paulo basemap (107 MB), and
 Netlify serves it with HTTP Range requests (`206 Partial Content`), which PMTiles needs. The Free plan has a monthly credit allowance
 (bandwidth 20 credits per GB, 15 credits per production deploy): check <https://www.netlify.com/pricing/> before deploying often.
 
