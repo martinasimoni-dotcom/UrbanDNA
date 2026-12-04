@@ -299,7 +299,7 @@ class TestPublishedRule:
         assert policy["rotterdam"] == "keep" and policy["sao-paulo"] == "keep"
         assert len(policy) == 11
 
-    def test_a_bundle_whose_counts_do_not_add_up_is_not_published(self, tmp_path: Path) -> None:
+    def test_a_bundle_whose_counts_do_not_add_up_is_reported_and_published_as_a_draft(self, tmp_path: Path) -> None:
         bundle = {
             "city_id": "rotterdam",
             "indicator_ids": ["G01"],
@@ -313,8 +313,10 @@ class TestPublishedRule:
             "lineage": [],
             "city_records": [],
         }
-        with pytest.raises(RuntimeError, match="do not add up"):
-            release.write_bundle_artefacts(tmp_path, [bundle], "draft")
+        # The owner's rule: a failed check never stops publication. It is written into the release instead.
+        issues: list[str] = []
+        release.write_bundle_artefacts(tmp_path, [bundle], "draft", issues)
+        assert any("do not add up" in issue for issue in issues)
 
 
 class TestFocusBox:

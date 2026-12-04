@@ -35,6 +35,14 @@ def path_for(city_id: str) -> Path:
     return SUPPORT_DIR / f"{city_id}-population.json"
 
 
+def load(city_id: str) -> dict[str, Any] | None:
+    """The computed population of a city, or None: absent means absent, never zero."""
+    target = path_for(city_id)
+    if not target.exists():
+        return None
+    return json.loads(target.read_text(encoding="utf-8"))
+
+
 def compute(city_id: str, bundle: dict[str, Any]) -> dict[str, Any]:
     aoi = aoi_module.load(city_id)
     if aoi is None:

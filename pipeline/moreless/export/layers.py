@@ -23,18 +23,27 @@ from typing import Any
 
 from pyproj import Transformer
 
-# Sequential scales for a black background: the lowest value is a very dark tone of the
-# dimension's hue, still distinguishable from the black background and from
-# the flat grey of not-applicable cells, and the scale climbs to vivid colours. A light start
-# would turn a whole city into a pale block. Not the categorical palette of the
-# dimensions, which identifies and does not order.
-RAMPS: dict[str, list[str]] = {
-    "vegetation": ["#0f2e1c", "#17572f", "#23913f", "#46c855", "#92e854", "#d9ff5e"],
-    "water": ["#11385c", "#0f5a96", "#1678c2", "#2eaef0", "#6fdcff", "#c2f6ff"],
-    "fragmentation": ["#2a1850", "#47267f", "#6e38b8", "#a255f0", "#dc8dff", "#f7cdff"],
-}
+# One continuous sequential scale for every layer: viridis (matplotlib's perceptually uniform map, purple to
+# yellow), sampled at six evenly spaced points. Its darkest end (#440154) still separates from the near-black
+# background and from the flat not-applicable tone. The ramp orders values; it does not identify a dimension,
+# which is the job of the categorical palette of the dimensions. The per-family names are kept so that a family
+# can get its own scale again without touching the callers.
+VIRIDIS: list[str] = ["#440154", "#414487", "#2a788e", "#22a884", "#7ad151", "#fde725"]
+RAMPS: dict[str, list[str]] = {name: VIRIDIS for name in (
+    "vegetation", "water", "walk", "transit", "access", "heat", "morphology", "builtup", "population", "fragmentation")}
+
+# Fallback by the first letter of the indicator id (its dimension), then a neutral access ramp.
+RAMP_BY_DIMENSION: dict[str, str] = {"W": "walk", "T": "transit", "A": "access", "R": "access", "M": "morphology", "C": "heat", "S": "access"}
 
 RAMP_BY_INDICATOR: dict[str, str] = {
+    "POP": "population",
+    "M03": "morphology",
+    "C01": "heat",
+    "C02": "heat",
+    "M04": "morphology",
+    "M02S": "morphology",
+    "G07P": "builtup",
+    "ELEV": "morphology",
     "G01": "vegetation",
     "G02": "vegetation",
     "G03": "water",
@@ -64,7 +73,7 @@ def legend_for(indicator_id: str, unit: str | None, values: list[float]) -> dict
     dati di questa release e cambierebbero con un'altra popolazione di
     riferimento.
     """
-    ramp = RAMPS[RAMP_BY_INDICATOR[indicator_id]]
+    ramp = RAMPS[RAMP_BY_INDICATOR.get(indicator_id, RAMP_BY_DIMENSION.get(indicator_id[:1], "access"))]
     if unit == "%":
         breaks = PERCENT_BREAKS
         basis = "fixed_percent_breaks"
@@ -94,7 +103,7 @@ def legend_for(indicator_id: str, unit: str | None, values: list[float]) -> dict
         "missing_color": "#5b6472",
         "missing_label": "Data not available",
         # A cell with no land is not missing data: it is drawn flat, not hatched.
-        "not_applicable_color": "#4a4f56",
+        "not_applicable_color": "#1b2026",
         "not_applicable_label": "Not applicable (no land)",
     }
 

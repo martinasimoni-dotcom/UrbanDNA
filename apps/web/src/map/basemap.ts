@@ -64,6 +64,11 @@ export const CITY_BASEMAP_ATTRIBUTION =
   '<a href="https://protomaps.com" target="_blank" rel="noreferrer noopener">Protomaps</a> © <a href="https://openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap</a>';
 
 /** One PMTiles file per city, served from the app's own static folder: it works offline. */
+export function cityContextUrl(cityId: string): string {
+  const root = new URL(import.meta.env.BASE_URL, window.location.origin);
+  return `pmtiles://${new URL(`basemap/${cityId}-context.pmtiles`, root).href}`;
+}
+
 export function cityBasemapUrl(cityId: string): string {
   const root = new URL(import.meta.env.BASE_URL, window.location.origin);
   return `pmtiles://${new URL(`basemap/${cityId}.pmtiles`, root).href}`;
@@ -151,13 +156,36 @@ function protomapsStyle(name: string, url: string): StyleSpecification {
 }
 
 /**
- * Dark vector basemap for a city: roads, water, buildings and land use.
- *
- * Text and icons are left out on purpose. Labels need glyph and sprite files from a remote
- * server, which would break the offline demo, and the data layers carry the information.
+ * The quiet base under the data: near-black land, dark water (sea, rivers, canals), nothing else.
+ * No roads, buildings, land use or boundaries: on the city map the blocks and buildings draw the street
+ * pattern themselves, and the perimeter is its own layer. Names of water and neighbourhoods are drawn by
+ * `labels.ts` from the same tiles.
  */
+export const QUIET_LAYER_IDS = ["background", "earth", "water", "water_stream", "water_river"] as const;
+const QUIET_EARTH = "#050607";
+const QUIET_WATER = "#0b1a26";
+
+export function quietLayers(sourceName: string): LayerSpecification[] {
+  const quiet = { ...flavour, background: QUIET_EARTH, earth: QUIET_EARTH, water: QUIET_WATER };
+  return protomapsLayers(sourceName, quiet).filter((layer: LayerSpecification) =>
+    (QUIET_LAYER_IDS as readonly string[]).includes(layer.id),
+  );
+}
+
 export function cityStyle(cityId: string): StyleSpecification {
-  return protomapsStyle(`Moreless - ${cityId} basemap`, cityBasemapUrl(cityId));
+  // Two files of the same basemap: a wide square at zoom 0-12 under the detailed city file (zoom 0-15), so the
+  // window never shows a bare edge where the detailed file ends. Same colours: no seam.
+  const context = quietLayers("context").map((layer) => ({ ...layer, id: `ctx-${layer.id}` }) as LayerSpecification);
+  const detail = quietLayers("protomaps").filter((layer: LayerSpecification) => layer.type !== "background");
+  return {
+    version: 8,
+    name: `Moreless - ${cityId} basemap`,
+    sources: {
+      context: { type: "vector", url: cityContextUrl(cityId), attribution: CITY_BASEMAP_ATTRIBUTION },
+      protomaps: { type: "vector", url: cityBasemapUrl(cityId) },
+    },
+    layers: [...context, ...detail],
+  };
 }
 
 /** The world at zoom 0 to 6 (about 45 MB), for the world view. No city names: the pins carry them. */

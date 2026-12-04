@@ -35,6 +35,11 @@ geo = [
   "duckdb>=1.1",
   "requests>=2.32",
 ]
+# sources that need the owner's account (python -m moreless keyed ...)
+keyed = [
+  "cdsapi>=0.7.7",
+  "h5py>=3.10",
+]
 dev = [
   "pytest==8.3.3",
   "ruff==0.7.3",

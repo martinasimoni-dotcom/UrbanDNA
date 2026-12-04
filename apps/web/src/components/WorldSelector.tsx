@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import { cityStatus, useStore } from "../data/store";
 import type { City, Release } from "../data/types";
+import { CityTable } from "./CityTable";
 import { useMapInstance } from "../map/useMapInstance";
 import { basemapLayers, cityBasemapUrl, CITY_BASEMAP_ATTRIBUTION } from "../map/basemap";
 import { cityViewport } from "../map/viewport";
@@ -276,72 +277,9 @@ export function WorldSelector({ release, onSelect }: Props) {
         ) : null}
       </div>
 
-      {showTable ? <CityTable release={release} onSelect={onSelect} /> : null}
+      {showTable ? (
+        <CityTable release={release} onSelect={onSelect} onMapView={() => setTableMode(false)} />
+      ) : null}
     </section>
-  );
-}
-
-function CityTable({ release, onSelect }: { release: Release; onSelect: (id: string) => void }) {
-  return (
-    <div className="table-scroll table-scroll--pad">
-      <table className="data-table">
-        <caption>The eleven cities with processing status, perimeter and local sources.</caption>
-        <thead>
-          <tr>
-            <th scope="col">City</th>
-            <th scope="col">Country</th>
-            <th scope="col">Status</th>
-            <th scope="col">Perimeter</th>
-            <th scope="col">Analysis CRS</th>
-            <th scope="col">Local sources</th>
-            <th scope="col" />
-          </tr>
-        </thead>
-        <tbody>
-          {release.cities.map((city) => (
-            <CityRow key={city.id} city={city} release={release} onSelect={onSelect} />
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function CityRow({
-  city,
-  release,
-  onSelect,
-}: {
-  city: City;
-  release: Release;
-  onSelect: (id: string) => void;
-}) {
-  const status = cityStatus(release, city.id);
-  return (
-    <tr>
-      <th scope="row">{city.name}</th>
-      <td>{city.country}</td>
-      <td>
-        <span className={status.awaiting ? "pill pill--awaiting" : "pill"}>{status.label}</span>
-      </td>
-      <td>
-        {city.perimeter.official_boundary ? (
-          <>
-            {city.perimeter.kind} · version {city.perimeter.boundary_version}
-          </>
-        ) : (
-          <span className="missing">Not acquired ({city.perimeter.missing_reason})</span>
-        )}
-      </td>
-      <td>
-        <code>{city.analysis_crs}</code>
-      </td>
-      <td>{city.local_source_ids.length}</td>
-      <td>
-        <button type="button" className="button" onClick={() => onSelect(city.id)}>
-          Open
-        </button>
-      </td>
-    </tr>
   );
 }

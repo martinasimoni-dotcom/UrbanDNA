@@ -158,3 +158,29 @@ def download_tiles(
 
 def write_report(done: list[dict[str, Any]], path: Path) -> None:
     path.write_text(json.dumps(done, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def acquire_all(progress: Callable[[str], None] | None = None) -> list[dict[str, Any]]:
+    """Every tile the eleven perimeters need, one at a time, each checked against the server's own size.
+
+    The size comes from an HTTP HEAD on the same URL, so a truncated or a changed file is caught.
+    """
+    import urllib.request
+
+    from .. import config
+    from .base import USER_AGENT
+
+    needed: dict[tuple[int, int], None] = {}
+    for city_id in config.city_ids():
+        for tile in tiles_for_city(city_id):
+            needed[tile] = None
+    index = tile_index()
+    sizes: dict[tuple[int, int], int] = {}
+    for tile in needed:
+        entry = index.get(tile)
+        if entry is None:
+            raise GapError(SOURCE_ID, "insufficient_coverage", f"tile R{tile[0]}_C{tile[1]} is not in the listing")
+        request = urllib.request.Request(LISTING_URL + entry["name"], method="HEAD", headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            sizes[tile] = int(response.headers["Content-Length"])
+    return download_tiles(sorted(needed), sizes, progress=progress)

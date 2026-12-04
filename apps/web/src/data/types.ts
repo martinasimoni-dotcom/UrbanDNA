@@ -239,6 +239,10 @@ export interface MapLayerDescriptor {
   indicator_id: string;
   city_id: string;
   kind: "pmtiles-vector" | "xyz-raster" | "geojson";
+  /** `support`: a layer that is not an indicator, such as modelled population. Never counted as coverage. */
+  layer_kind?: "support";
+  label?: string;
+  note?: string;
   url: string;
   /** File di dettaglio per cella, con i metadati una volta sola. */
   details_url?: string;
@@ -354,6 +358,9 @@ export interface Progress {
 }
 
 export interface Manifest {
+  /** Every release is a draft; a failed check is written here and the release is published anyway. */
+  draft?: boolean;
+  validation?: { passed: boolean; problems: string[] };
   progress?: Progress;
   release_id: string;
   built_at: string;

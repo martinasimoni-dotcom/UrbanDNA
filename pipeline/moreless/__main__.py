@@ -239,6 +239,125 @@ REGENERATE_FETCHES: list[tuple[str, str | None]] = [
 ]
 
 
+def cmd_support(args: argparse.Namespace) -> int:
+    """Support layers and city-level statistics that are not indicators of the grid: GHS-POP and CBS housing."""
+    import json as _json
+
+    from .adapters import ghspop
+    from .indicators import housing_cbs, population
+
+    if not getattr(args, "no_fetch", False):
+        print(f"GHS-POP: {len(ghspop.acquire_all(progress=lambda line: print(line, file=sys.stderr, flush=True)))} tiles", file=sys.stderr)
+    for city_id in config.city_ids():
+        bundle = store.load(city_id, "landcover")
+        if bundle is None:
+            print(f"population {city_id}: no grid yet (build first)", file=sys.stderr)
+            continue
+        payload = population.compute(city_id, bundle)
+        population.save(city_id, payload)
+        print(f"population {city_id}: {payload['city_total']:,.0f} people", file=sys.stderr, flush=True)
+    housing_cbs.build()
+    print("housing (Rotterdam, CBS): H01, H05, H07", file=sys.stderr)
+    from .adapters import ghsbuilt
+    from .indicators import built
+
+    if not getattr(args, "no_fetch", False):
+        ghsbuilt.acquire_all(progress=lambda line: print(line, file=sys.stderr, flush=True))
+    print(f"GHS-BUILT (M03, M04 and two support layers): {', '.join(built.build_all())}", file=sys.stderr)
+    from .adapters import copdem, geofabrik
+    from .indicators import landsat, network
+
+    log = lambda line: print(line, file=sys.stderr, flush=True)  # noqa: E731
+    if not getattr(args, "no_fetch", False):
+        copdem.acquire_all(progress=log)
+        for city_id in config.city_ids():
+            geofabrik.acquire(city_id, progress=log)
+    print(f"OSM networks and amenities: {', '.join(network.build_all())}", file=sys.stderr)
+    print(f"Landsat surface temperature: {', '.join(landsat.build_all(progress=log))}", file=sys.stderr)
+    from .indicators import access_gap, buildings, climate_era5, elevation, local_stats, transit
+
+    cities = config.city_ids()
+    print(f"Elevation support layer: {', '.join(elevation.build_all(config.city_ids()))}", file=sys.stderr)
+    print(f"Overture buildings: {', '.join(buildings.build_all())}", file=sys.stderr)
+    print(f"GTFS transit: {', '.join(transit.build_all(cities))}", file=sys.stderr)
+    local_stats.build()
+    print("local statistics: Rotterdam, Barcelona, Zagreb, EU QoL survey", file=sys.stderr)
+    print(f"S01 access gap (WorldPop): {', '.join(access_gap.build_all(cities))}", file=sys.stderr)
+    print(f"ERA5-Land (C03, C07): {', '.join(climate_era5.build_all(cities)) or 'none downloaded'}", file=sys.stderr)
+    return 0
+
+
+def cmd_blocks(args: argparse.Namespace) -> int:
+    """Blocks drawn on the city map. Display support only: the 250 m grid stays the support of every statistic."""
+    from . import blocks
+
+    cities = config.city_ids() if args.cities == ["all"] else args.cities
+    for city_id in cities:
+        blocks.build(city_id, progress=lambda line: print(line, file=sys.stderr, flush=True))
+    return 0
+
+
+KEYED = ("tmb", "sptrans", "lta", "era5", "infrared")
+
+
+def cmd_keyed(args: argparse.Namespace) -> int:
+    """Sources that need the owner's account: download with the keys, rebuild the indicators that use them.
+
+    Keys come from the environment (TMB_APP_ID/TMB_APP_KEY, LTA_ACCOUNT_KEY, INFRARED_API_KEY) or from
+    the file .cdsapirc in the user's home folder (ERA5); SPTrans needs a hand download after logging in (--file). docs/ACCOUNTS.md.
+    After a successful run: python -m moreless export --release draft
+    """
+    from .adapters import gtfs
+    from .indicators import transit
+
+    log = lambda line: print(line, file=sys.stderr, flush=True)  # noqa: E731
+    failures = 0
+    for name in (KEYED if args.source == "all" else (args.source,)):
+        try:
+            if name == "tmb":
+                result = [e for e in gtfs.acquire("barcelona", progress=log, only="TMB") if e["name"].startswith("TMB")]
+                ok = bool(result) and result[0].get("result") == "ok"
+                log(f"TMB: {result[0].get('result') if result else 'no feed'}")
+                if ok:
+                    log(f"transit rebuilt: {transit.build_all(['barcelona'])}")
+            elif name == "sptrans":
+                if not args.file:
+                    log("SPTrans: download the GTFS zip by hand after logging in (docs/ACCOUNTS.md), then: keyed sptrans --file <zip>")
+                    ok = False
+                else:
+                    entry = gtfs.import_manual("sao-paulo", args.file)
+                    log(f"SPTrans: imported {entry['bytes']:,} B {entry['sha256'][:12]}")
+                    log(f"transit rebuilt: {transit.build_all(['sao-paulo'])}")
+                    ok = True
+            elif name == "lta":
+                result = [e for e in gtfs.acquire("singapore", progress=log, only="LTA") if e["name"].startswith("LTA")]
+                ok = bool(result) and result[0].get("result") == "ok"
+                log(f"LTA DataMall: {result[0].get('result') if result else 'no feed'}")
+                if ok:
+                    log(f"transit rebuilt: {transit.build_all(['singapore'])}")
+            elif name == "era5":
+                from .adapters import era5
+                from .indicators import climate_era5
+
+                cities = [args.city] if args.city else config.city_ids()
+                for city_id in cities:
+                    era5.acquire(city_id, progress=log)
+                log(f"ERA5-Land C03, C07: {climate_era5.build_all(cities)}")
+                ok = True
+            else:
+                from .adapters import infrared
+
+                steps = infrared.preflight()
+                for step, passed, detail in steps:
+                    log(f"Infrared {step}: {'ok' if passed else 'NOT READY'} - {detail}")
+                ok = False
+        except GapError as error:
+            log(f"{name}: {error}")
+            ok = False
+        failures += not ok
+    return 1 if failures else 0
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     """Writes docs/STATUS.md from the manifest of a release."""
     from .export import status as status_module
@@ -301,9 +420,13 @@ def cmd_regenerate(args: argparse.Namespace) -> int:
         if code:
             return code
 
+    code = step("support layers (population, CBS housing)", lambda: cmd_support(args))
+    if code:
+        return code
+
     for label, run in (
         ("export", lambda: cmd_export(argparse.Namespace(release=args.release))),
-        ("validate", lambda: cmd_validate(argparse.Namespace(release=args.release))),
+        ("validate", lambda: (cmd_validate(argparse.Namespace(release=args.release)), 0)[1]),
         ("status", lambda: cmd_status(argparse.Namespace(release=args.release))),
     ):
         code = step(f"{label} --release {args.release}", run)
@@ -339,12 +462,26 @@ def build_parser() -> argparse.ArgumentParser:
     export_parser.add_argument("--release", default="draft")
     export_parser.set_defaults(func=cmd_export)
 
+    support_parser = sub.add_parser("support", help="Population per cell (GHS-POP) and the CBS housing of Rotterdam")
+    support_parser.add_argument("--no-fetch", action="store_true")
+    support_parser.set_defaults(func=cmd_support)
+
     status_parser = sub.add_parser("status", help="Write docs/STATUS.md from the release manifest")
     status_parser.add_argument("--release", default="draft")
     status_parser.set_defaults(func=cmd_status)
 
     basemap_parser = sub.add_parser("basemap", help="Cut one PMTiles basemap per city (Protomaps build, pinned)")
     basemap_parser.set_defaults(func=cmd_basemap)
+
+    blocks_parser = sub.add_parser("blocks", help="Blocks for the map (display only): OSM blocks, WorldCover values, PMTiles")
+    blocks_parser.add_argument("cities", nargs="+", help="city ids, or 'all'")
+    blocks_parser.set_defaults(func=cmd_blocks)
+
+    keyed_parser = sub.add_parser("keyed", help="Sources that need the owner's account (docs/ACCOUNTS.md)")
+    keyed_parser.add_argument("source", choices=KEYED + ("all",))
+    keyed_parser.add_argument("--file", help="SPTrans: the GTFS zip downloaded by hand")
+    keyed_parser.add_argument("--city", help="ERA5: one city only")
+    keyed_parser.set_defaults(func=cmd_keyed)
 
     regenerate_parser = sub.add_parser(
         "regenerate",

@@ -65,8 +65,9 @@ cd apps/web && npx tsc --noEmit && npm run build && npx vitest run
 - Verso OpenStreetMap: al massimo una richiesta al secondo per host, User-Agent che
   identifica l'app e nessun contatto personale (email) dentro. Il limite sta in
   `adapters/base.py` (`MIN_INTERVAL_S`).
-- Ogni download va mostrato (URL, dimensione, licenza) e approvato prima; ogni fonte
-  scaricata va in `docs/SOURCES_LOG.md` con data, dimensione e città.
+- I download delle fonti elencate in `docs/SOURCES_LOG.md` e `docs/INDICATOR_PLAN.md` sono
+  pre-approvati dal proprietario (1 dicembre 2026); per fonti nuove si chiede. Ogni fonte scaricata
+  va in `docs/SOURCES_LOG.md` con URL, data, dimensione, SHA-256, licenza e città.
 - `build` non scarica mai: legge le tile da `worldcover.cached_tiles`. I download di tile
   passano da `download_tiles`, che li fa uno alla volta, li confronta con dimensione ed ETag del
   listing (multiparte, parti da 8 MiB) e si ferma al primo errore.
@@ -79,3 +80,9 @@ cd apps/web && npx tsc --noEmit && npm run build && npx vitest run
 - Le celle di sola acqua si gestiscono per città (`cells_without_land` in `cities.yml`): `exclude`
   solo dove il perimetro include il mare (Singapore, Jakarta), `keep` altrove. Una regola
   uniforme cancellava invasi e fiumi (São Paulo, Rotterdam).
+- Deploy su Netlify: dalla CLI, dalla cartella `apps/web/dist` già costruita (contiene dati e basemap, che non
+  sono in git). `netlify.toml` salta le build da Git (`ignore = "exit 0"`): nella lista dei deploy compaiono come
+  annullate, ed è voluto. Il sito è `morelessdna` (id in `netlify sites:list`). Il login lo fa l'utente nel browser.
+- Cambiare branch fra uno che traccia i file generati e uno che non li traccia li sovrascrive o li cancella
+  (è successo con `main` prima dell'allineamento). Dopo un cambio di branch controllare `apps/web/public/data/releases/`
+  e, se manca `active.json`, rieseguire `python -m moreless export --release draft`.

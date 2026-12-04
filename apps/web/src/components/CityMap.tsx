@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import type maplibregl from "maplibre-gl";
 import type { MapGeoJSONFeature } from "maplibre-gl";
 import { findIndicator, findLayer, findRecord, useStore } from "../data/store";
 import type { City, Release } from "../data/types";
@@ -20,6 +21,18 @@ import {
 } from "../map/boundaryLayer";
 import { cityStyle } from "../map/basemap";
 import { applyGridLayer, layerIds, removeGridLayer } from "../map/gridLayer";
+import { attachLabels } from "../map/labels";
+import {
+  applyBlocksLayer,
+  BLOCK_LAYER_IDS,
+  blocksFor,
+  type BlocksIndex,
+  loadBlocksIndex,
+  removeBlocksLayer,
+} from "../map/blocksLayer";
+import { formatShapeValue, layerSourceText, stateOf, yearOf } from "../map/mapInfo";
+import { closeShapeCard, showShapeCard } from "../map/shapeCard";
+import { MISSING_REASON_LABELS } from "../data/format";
 import { cityViewport } from "../map/viewport";
 import { useMapInstance } from "../map/useMapInstance";
 import { AreaInspector } from "./AreaInspector";
@@ -56,6 +69,32 @@ export function CityMap({ release, city, onBack }: Props) {
 
   const activeLayer = findLayer(release, city.id, indicatorId);
   const boundary = boundaryState(city);
+  const [blocksIndex, setBlocksIndex] = useState<BlocksIndex | null>(null);
+  const [zoom, setZoom] = useState(10);
+  const blocks = activeLayer ? blocksFor(blocksIndex, city.id, activeLayer.value_property ?? activeLayer.indicator_id) : null;
+  const showingBlocks = Boolean(blocks && zoom >= blocks.min_zoom);
+  const blockProperty = activeLayer ? (activeLayer.value_property ?? activeLayer.indicator_id) : "";
+  const override = blocks?.overrides?.[blockProperty];
+  const nativeM = blocks?.native_resolution_m?.[blockProperty] ?? 10;
+  // The layer as drawn: the blocks' own legend where their unit differs from the 250 m cells (population density).
+  const drawnLayer =
+    activeLayer && showingBlocks && override && activeLayer.legend
+      ? { ...activeLayer, unit: override.unit, legend: { ...activeLayer.legend, basis: "quantiles_of_blocks", stops: override.stops } }
+      : activeLayer;
+
+  useEffect(() => {
+    void loadBlocksIndex().then(setBlocksIndex);
+  }, []);
+
+  useEffect(() => {
+    if (!map || !ready) return;
+    const update = () => setZoom(map.getZoom());
+    update();
+    map.on("zoomend", update);
+    return () => {
+      map.off("zoomend", update);
+    };
+  }, [map, ready]);
 
   // Inquadratura: il bbox dell'AOI quando il perimetro è stato acquisito,
   // altrimenti il punto di etichetta proxy, senza finta precisione.
@@ -101,6 +140,25 @@ export function CityMap({ release, city, onBack }: Props) {
     };
   }, [map, ready, activeLayer, areaId]);
 
+  // Blocks, where the city has them for this indicator: drawn from their minimum zoom, with the grid below it.
+  // Same legend, same states; the grid stays the support of the DNA and of every statistic.
+  useEffect(() => {
+    if (!map || !ready || !activeLayer?.legend) return;
+    const ids = layerIds(activeLayer);
+    const gridLayers = [ids.fill, ids.missing, ids.notApplicable];
+    if (!blocks) {
+      removeBlocksLayer(map);
+      for (const id of gridLayers) if (map.getLayer(id)) map.setLayerZoomRange(id, 0, 24);
+      return;
+    }
+    const legendForBlocks = override ? { ...activeLayer.legend, stops: override.stops } : activeLayer.legend;
+    applyBlocksLayer(map, blocks, activeLayer.value_property ?? activeLayer.indicator_id, legendForBlocks, ids.selected);
+    for (const id of gridLayers) if (map.getLayer(id)) map.setLayerZoomRange(id, 0, blocks.min_zoom);
+    return () => {
+      if (map.getStyle()) removeBlocksLayer(map);
+    };
+  }, [map, ready, activeLayer, blocks, override]);
+
   // Declared after the grid effect on purpose: effects run in order, so the
   // boundary is raised above the cells each time the grid is redrawn.
   useEffect(() => {
@@ -112,9 +170,35 @@ export function CityMap({ release, city, onBack }: Props) {
   // lacuna, perché il motivo della lacuna è parte del risultato.
   useEffect(() => {
     if (!map || !ready || !activeLayer) return;
-    const handler = (event: { features?: MapGeoJSONFeature[] }) => {
-      const id = event.features?.[0]?.id;
-      if (typeof id === "string") setAreaId(id);
+    const handler = (event: { features?: MapGeoJSONFeature[]; lngLat: maplibregl.LngLat }) => {
+      const feature = event.features?.[0];
+      const id = feature?.id;
+      if (typeof id !== "string") return;
+      setAreaId(id);
+      const found = findIndicator(release, activeLayer.indicator_id);
+      if (!found) return;
+      const record = findRecord(release, city.id, activeLayer.indicator_id, null, "city");
+      const property = activeLayer.value_property ?? activeLayer.indicator_id;
+      const raw = feature?.properties?.[property];
+      const notApplicable = String(feature?.properties?.na ?? "").split(",").includes(property);
+      const details = useStore.getState().cellDetails[`${city.id}/${activeLayer.indicator_id}`];
+      const reason = details?.gaps?.[id];
+      const hasValue = typeof raw === "number";
+      showShapeCard(map, event.lngLat, {
+        title: `${found.indicator.name} · 250 m cell`,
+        value: hasValue
+          ? formatShapeValue(raw, activeLayer.unit ?? found.indicator.unit)
+          : notApplicable
+            ? "Not applicable (no land)"
+            : `Data not available${reason ? ` — ${MISSING_REASON_LABELS[reason as keyof typeof MISSING_REASON_LABELS] ?? reason}` : ""}`,
+        missing: !hasValue,
+        rows: [
+          ["Unit", activeLayer.unit ?? found.indicator.unit ?? "—"],
+          ["Year", yearOf(activeLayer.period ?? record?.period)],
+          ["Source", layerSourceText(release, found.indicator, record, activeLayer.attribution)],
+          ["State", hasValue ? stateOf(found.indicator, record) : notApplicable ? "Not applicable" : "Missing"],
+        ],
+      });
     };
     const enter = () => {
       map.getCanvas().style.cursor = "pointer";
@@ -122,6 +206,39 @@ export function CityMap({ release, city, onBack }: Props) {
     const leave = () => {
       map.getCanvas().style.cursor = "";
     };
+
+    const blockHandler = (event: { features?: MapGeoJSONFeature[]; lngLat: maplibregl.LngLat }) => {
+      const feature = event.features?.[0];
+      const found = findIndicator(release, activeLayer.indicator_id);
+      if (!feature || !found) return;
+      const record = findRecord(release, city.id, activeLayer.indicator_id, null, "city");
+      const property = activeLayer.value_property ?? activeLayer.indicator_id;
+      const raw = feature.properties?.[property];
+      const notApplicable = String(feature.properties?.na ?? "").split(",").includes(property);
+      const hasValue = typeof raw === "number";
+      showShapeCard(map, event.lngLat, {
+        title: `${found.indicator.name} · block`,
+        value: hasValue
+          ? formatShapeValue(raw, override?.unit ?? activeLayer.unit ?? found.indicator.unit)
+          : notApplicable
+            ? "Not applicable"
+            : "Data not available — too few readable pixels in the block",
+        missing: !hasValue,
+        rows: [
+          ["Unit", override?.unit ?? activeLayer.unit ?? found.indicator.unit ?? "—"],
+          ["Year", yearOf(activeLayer.period ?? record?.period)],
+          ["Source", layerSourceText(release, found.indicator, record, activeLayer.attribution)],
+          ["State", hasValue ? stateOf(found.indicator, record) : notApplicable ? "Not applicable" : "Missing"],
+          ["Support", `Block from OSM streets; ${nativeM} m source pixels; DNA and statistics use the 250 m grid`],
+        ],
+      });
+    };
+    const blockTargets = Object.values(BLOCK_LAYER_IDS).filter((id) => map.getLayer(id));
+    for (const id of blockTargets) {
+      map.on("click", id, blockHandler);
+      map.on("mouseenter", id, () => (map.getCanvas().style.cursor = "pointer"));
+      map.on("mouseleave", id, () => (map.getCanvas().style.cursor = ""));
+    }
 
     // I gestori vanno legati ai layer: un `click` sulla mappa non porta
     // `features`, e le celle senza valore devono restare cliccabili.
@@ -133,13 +250,24 @@ export function CityMap({ release, city, onBack }: Props) {
       map.on("mouseleave", id, leave);
     }
     return () => {
+      for (const id of blockTargets) map.off("click", id, blockHandler);
       for (const id of targets) {
         map.off("click", id, handler);
         map.off("mouseenter", id, enter);
         map.off("mouseleave", id, leave);
       }
     };
-  }, [map, ready, activeLayer, setAreaId]);
+  }, [map, ready, activeLayer, setAreaId, release, city.id, blocks, override, nativeM]);
+
+  // Names of water and neighbourhoods, from the basemap tiles, in the app's font.
+  useEffect(() => {
+    if (!map || !ready) return;
+    const detach = attachLabels(map, "protomaps");
+    return () => {
+      detach();
+      closeShapeCard();
+    };
+  }, [map, ready]);
 
   // Dettagli per cella di tutti gli indicatori con un layer: servono al DNA
   // Profile, che deve mostrare la cella selezionata su tutte le dimensioni.
@@ -250,7 +378,9 @@ export function CityMap({ release, city, onBack }: Props) {
                 category={found.category}
                 indicator={found.indicator}
                 record={record}
-                layer={activeLayer}
+                layer={drawnLayer}
+                support={showingBlocks ? "blocks" : "cells"}
+                nativeResolutionM={showingBlocks ? nativeM : undefined}
               />
             ) : null}
           </div>

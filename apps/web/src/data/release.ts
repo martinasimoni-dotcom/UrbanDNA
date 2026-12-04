@@ -16,7 +16,7 @@ export class ReleaseLoadError extends Error {
   readonly status: number | null;
 
   constructor(artefact: string, status: number | null, detail: string) {
-    super(`Impossibile caricare ${artefact}: ${detail}`);
+    super(`Could not load ${artefact}: ${detail}`);
     this.name = "ReleaseLoadError";
     this.artefact = artefact;
     this.status = status;
